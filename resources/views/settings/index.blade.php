@@ -164,7 +164,6 @@
                     <span>Service charge</span>
                     <select name="service_charge_id" required>
                         <option value="">Select charge</option>
-                        @foreach ($serviceCharges as $charge)
                         @forelse ($serviceCharges as $charge)
                             <option value="{{ $charge->id }}" @selected((int) old('service_charge_id') === $charge->id)>
                                 {{ $charge->name }} (KES {{ number_format((float) $charge->amount, 2) }})
