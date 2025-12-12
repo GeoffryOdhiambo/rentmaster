@@ -24,14 +24,14 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
     Route::get('/businesses', [BusinessController::class, 'index'])->name('businesses.index');
     Route::post('/businesses/{business}/switch', [BusinessController::class, 'switch'])->name('businesses.switch');
+    Route::get('/residents/categories', [ResidentCategoryController::class, 'index'])->name('resident-categories.index');
+    Route::post('/residents/categories', [ResidentCategoryController::class, 'store'])->name('resident-categories.store');
     Route::get('/residents', [ResidentController::class, 'index'])->name('residents.index');
     Route::get('/residents/create', [ResidentController::class, 'create'])->name('residents.create');
     Route::post('/residents', [ResidentController::class, 'store'])->name('residents.store');
+    Route::post('/residents/import', [ResidentController::class, 'import'])->name('residents.import');
     Route::get('/residents/{resident}', [ResidentController::class, 'show'])->name('residents.show');
     Route::put('/residents/{resident}', [ResidentController::class, 'update'])->name('residents.update');
-    Route::post('/residents/import', [ResidentController::class, 'import'])->name('residents.import');
-    Route::get('/residents/categories', [ResidentCategoryController::class, 'index'])->name('resident-categories.index');
-    Route::post('/residents/categories', [ResidentCategoryController::class, 'store'])->name('resident-categories.store');
 
     Route::get('/charges', [ServiceChargeController::class, 'index'])->name('charges.index');
     Route::post('/charges', [ServiceChargeController::class, 'store'])->name('charges.store');
