@@ -5,26 +5,27 @@ namespace App\Models\Concerns;
 use App\Models\Business;
 use App\Support\BusinessContext;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 trait BelongsToBusiness
 {
     public static function bootBelongsToBusiness(): void
     {
-        static::creating(function (): void {
-            if (empty(->business_id) && ( = BusinessContext::get())) {
-                ->business_id = ->id;
+        static::creating(function ($model): void {
+            if (empty($model->business_id) && ($business = BusinessContext::get())) {
+                $model->business_id = $business->id;
             }
         });
 
-        static::addGlobalScope('business', function (Builder ): void {
-            if ( = BusinessContext::get()) {
-                ->where(->getModel()->getTable() . '.business_id', ->id);
+        static::addGlobalScope('business', function (Builder $builder): void {
+            if ($business = BusinessContext::get()) {
+                $builder->where($builder->getModel()->getTable() . '.business_id', $business->id);
             }
         });
     }
 
-    public function business()
+    public function business(): BelongsTo
     {
-        return ->belongsTo(Business::class);
+        return $this->belongsTo(Business::class);
     }
 }
