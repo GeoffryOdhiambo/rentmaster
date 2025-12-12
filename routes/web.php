@@ -1,0 +1,41 @@
+<?php
+
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\InvoiceController;
+use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\ResidentController;
+use App\Http\Controllers\ServiceChargeController;
+use App\Http\Controllers\TrialController;
+use Illuminate\Support\Facades\Route;
+
+Route::view('/', 'landing')->name('landing');
+Route::post('/trial', [TrialController::class, 'store'])->name('trial.store');
+
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])->name('login.attempt');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::get('/dashboard', DashboardController::class)->name('dashboard');
+    Route::get('/residents', [ResidentController::class, 'index'])->name('residents.index');
+    Route::get('/residents/create', [ResidentController::class, 'create'])->name('residents.create');
+    Route::post('/residents', [ResidentController::class, 'store'])->name('residents.store');
+    Route::get('/residents/{resident}', [ResidentController::class, 'show'])->name('residents.show');
+    Route::post('/residents/import', [ResidentController::class, 'import'])->name('residents.import');
+
+    Route::get('/charges', [ServiceChargeController::class, 'index'])->name('charges.index');
+    Route::post('/charges', [ServiceChargeController::class, 'update'])->name('charges.update');
+
+    Route::get('/payments', [PaymentController::class, 'index'])->name('payments.index');
+    Route::post('/payments', [PaymentController::class, 'store'])->name('payments.store');
+
+    Route::get('/invoices', [InvoiceController::class, 'index'])->name('invoices.index');
+    Route::get('/invoices/create', [InvoiceController::class, 'create'])->name('invoices.create');
+    Route::post('/invoices', [InvoiceController::class, 'store'])->name('invoices.store');
+    Route::get('/invoices/{invoice}', [InvoiceController::class, 'show'])->name('invoices.show');
+    Route::get('/invoices/{invoice}/print', [InvoiceController::class, 'print'])->name('invoices.print');
+
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+});

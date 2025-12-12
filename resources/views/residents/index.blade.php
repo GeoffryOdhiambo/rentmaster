@@ -1,0 +1,143 @@
+@extends('layouts.app')
+
+@section('title', 'Residents - EstateAdmin')
+@section('page-breadcrumb', 'Residents / Register')
+@section('page-title', 'Residents register')
+@section('page-subtitle', 'Search, filter, and import households in bulk.')
+
+@php
+    $count = $residents->count();
+    $hasSearch = $search !== '';
+@endphp
+
+@section('content')
+    <section class="card">
+        <div class="card-header">
+            <div>
+                <h2 style="margin:0;">Resident directory</h2>
+                <p class="muted">{{ $count }} record{{ $count === 1 ? '' : 's' }}</p>
+            </div>
+            <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+                <a class="btn btn-secondary" href="{{ route('residents.create') }}">+ Add member</a>
+                <button class="btn btn-secondary" type="button" id="openImportModal">⇪ Import from Excel</button>
+            </div>
+        </div>
+
+        <form class="search" action="{{ route('residents.index') }}" method="GET" style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+            <input
+                type="search"
+                name="search"
+                value="{{ $search }}"
+                placeholder="Search by name, phone, plot, email"
+            >
+            <button class="btn btn-secondary" type="submit">Search</button>
+            @if ($hasSearch)
+                <a href="{{ route('residents.index') }}" class="btn btn-primary" style="background:#0f172a;color:#fff;">Clear</a>
+            @endif
+        </form>
+
+        @if (session('status'))
+            <div class="alert" style="margin-top:1rem;">{{ session('status') }}</div>
+        @endif
+
+        @error('import_file')
+            <div class="alert" style="margin-top:1rem;border-left-color:#f87171;background:#fef2f2;color:#b91c1c;">
+                {{ $message }}
+            </div>
+        @enderror
+
+        @if ($residents->isEmpty())
+            <p class="empty-state" style="margin-top:1rem;">
+                @if ($hasSearch)
+                    No residents match "{{ $search }}". Try another search.
+                @else
+                    No residents have been added yet.
+                @endif
+            </p>
+        @else
+            <div class="table-wrapper" style="margin-top:1rem;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>No.</th>
+                            <th>Name</th>
+                            <th>Plot Number</th>
+                            <th>Mobile</th>
+                            <th>Email</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($residents as $resident)
+                            <tr>
+                                <td data-label="No.">{{ $loop->iteration }}</td>
+                                <td data-label="Name">
+                                    <a href="{{ route('residents.show', $resident) }}" style="text-decoration:none;color:#0f172a;font-weight:600;">
+                                        {{ $resident->name }}
+                                    </a>
+                                </td>
+                                <td data-label="Plot Number">{{ $resident->plot_number ?? 'N/A' }}</td>
+                                <td data-label="Mobile">{{ $resident->mobile_number ?? 'N/A' }}</td>
+                                <td data-label="Email">{{ $resident->email ?? 'N/A' }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @endif
+    </section>
+@endsection
+
+@push('modals')
+    <div class="modal" id="importModal" aria-hidden="true">
+        <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="importTitle">
+            <button class="modal-close" type="button" data-close-modal aria-label="Close import modal">&times;</button>
+            <h2 class="modal-title" id="importTitle">Import residents</h2>
+            <p class="muted" style="margin-bottom:1.5rem;">Upload .xlsx, .xls, or .csv files that use headers such as Name, Plot Number, Mobile No., Email, and Receipt No.</p>
+            <form method="POST" action="{{ route('residents.import') }}" enctype="multipart/form-data">
+                @csrf
+                <label class="field" style="display:grid;gap:0.3rem;margin-bottom:1rem;">
+                    <span>Excel file</span>
+                    <input type="file" name="import_file" accept=".xlsx,.xls,.csv" required>
+                </label>
+                <label class="checkbox" style="display:flex;gap:0.5rem;align-items:center;">
+                    <input type="checkbox" name="clear_existing" value="1" {{ old('clear_existing') ? 'checked' : '' }}>
+                    Replace existing residents before importing
+                </label>
+                <div class="modal-actions">
+                    <button class="btn btn-secondary" type="button" data-close-modal>Cancel</button>
+                    <button class="btn btn-primary" type="submit">Upload</button>
+                </div>
+            </form>
+        </div>
+    </div>
+@endpush
+
+@push('scripts')
+    <script>
+        const modal = document.getElementById('importModal');
+        const openBtn = document.getElementById('openImportModal');
+        const closeButtons = modal?.querySelectorAll('[data-close-modal]') ?? [];
+
+        function openModal() {
+            modal?.classList.add('open');
+            modal?.setAttribute('aria-hidden', 'false');
+        }
+
+        function closeModal() {
+            modal?.classList.remove('open');
+            modal?.setAttribute('aria-hidden', 'true');
+        }
+
+        openBtn?.addEventListener('click', openModal);
+        closeButtons.forEach((btn) => btn.addEventListener('click', closeModal));
+        modal?.addEventListener('click', (event) => {
+            if (event.target === modal) {
+                closeModal();
+            }
+        });
+
+        @if ($errors->has('import_file'))
+            openModal();
+        @endif
+    </script>
+@endpush

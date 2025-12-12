@@ -1,0 +1,43 @@
+<?php
+
+namespace App\Models;
+
+use App\Models\Concerns\BelongsToBusiness;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class Payment extends Model
+{
+    use BelongsToBusiness;
+    protected $fillable = [
+        'business_id',
+        'resident_id',
+        'service_charge_id',
+        'amount',
+        'paid_on',
+        'reference',
+        'method',
+        'notes',
+        'invoice_id',
+    ];
+
+    protected $casts = [
+        'amount' => 'decimal:2',
+        'paid_on' => 'date',
+    ];
+
+    public function resident(): BelongsTo
+    {
+        return $this->belongsTo(Resident::class);
+    }
+
+    public function serviceCharge(): BelongsTo
+    {
+        return $this->belongsTo(ServiceCharge::class);
+    }
+
+    public function invoice(): BelongsTo
+    {
+        return $this->belongsTo(Invoice::class);
+    }
+}
