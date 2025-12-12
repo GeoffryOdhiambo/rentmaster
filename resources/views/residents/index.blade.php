@@ -64,6 +64,7 @@
                             <th>Plot Number</th>
                             <th>Mobile</th>
                             <th>Email</th>
+                            <th>Actions</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -78,6 +79,23 @@
                                 <td data-label="Plot Number">{{ $resident->plot_number ?? 'N/A' }}</td>
                                 <td data-label="Mobile">{{ $resident->mobile_number ?? 'N/A' }}</td>
                                 <td data-label="Email">{{ $resident->email ?? 'N/A' }}</td>
+                                <td>
+                                    <button
+                                        type="button"
+                                        class="btn btn-secondary edit-resident"
+                                        data-action="{{ route('residents.update', $resident) }}"
+                                        data-resident='@json([
+                                            'name' => $resident->name,
+                                            'plot_number' => $resident->plot_number,
+                                            'mobile_number' => $resident->mobile_number,
+                                            'email' => $resident->email,
+                                            'receipt_number' => $resident->receipt_number,
+                                            'amount' => $resident->amount,
+                                        ])'
+                                    >
+                                        Edit
+                                    </button>
+                                </td>
                             </tr>
                         @endforeach
                     </tbody>
@@ -110,6 +128,44 @@
             </form>
         </div>
     </div>
+    <div class="modal" id="editResidentModal" aria-hidden="true">
+        <div class="modal-panel" role="dialog" aria-modal="true">
+            <button class="modal-close" type="button" data-close-edit aria-label="Close edit modal">&times;</button>
+            <h2 class="modal-title">Edit resident</h2>
+            <form method="POST" id="editResidentForm" style="display:grid;gap:0.8rem;">
+                @csrf
+                @method('PUT')
+                <label>
+                    <span>Name</span>
+                    <input type="text" name="name" required>
+                </label>
+                <label>
+                    <span>Plot number</span>
+                    <input type="text" name="plot_number">
+                </label>
+                <label>
+                    <span>Mobile</span>
+                    <input type="text" name="mobile_number">
+                </label>
+                <label>
+                    <span>Email</span>
+                    <input type="email" name="email">
+                </label>
+                <label>
+                    <span>Receipt number</span>
+                    <input type="text" name="receipt_number">
+                </label>
+                <label>
+                    <span>Default amount</span>
+                    <input type="number" step="0.01" name="amount">
+                </label>
+                <div class="modal-actions">
+                    <button class="btn btn-secondary" type="button" data-close-edit>Cancel</button>
+                    <button class="btn btn-primary" type="submit">Save changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
 @endpush
 
 @push('scripts')
@@ -117,6 +173,9 @@
         const modal = document.getElementById('importModal');
         const openBtn = document.getElementById('openImportModal');
         const closeButtons = modal?.querySelectorAll('[data-close-modal]') ?? [];
+        const editModal = document.getElementById('editResidentModal');
+        const editForm = document.getElementById('editResidentForm');
+        const editCloseButtons = editModal?.querySelectorAll('[data-close-edit]') ?? [];
 
         function openModal() {
             modal?.classList.add('open');
@@ -133,6 +192,35 @@
         modal?.addEventListener('click', (event) => {
             if (event.target === modal) {
                 closeModal();
+            }
+        });
+
+        function openEditModal(button) {
+            const data = JSON.parse(button.dataset.resident || '{}');
+            editForm.action = button.dataset.action;
+            editForm.name.value = data.name || '';
+            editForm.plot_number.value = data.plot_number || '';
+            editForm.mobile_number.value = data.mobile_number || '';
+            editForm.email.value = data.email || '';
+            editForm.receipt_number.value = data.receipt_number || '';
+            editForm.amount.value = data.amount ?? '';
+            editModal?.classList.add('open');
+            editModal?.setAttribute('aria-hidden', 'false');
+        }
+
+        function closeEditModal() {
+            editModal?.classList.remove('open');
+            editModal?.setAttribute('aria-hidden', 'true');
+        }
+
+        document.querySelectorAll('.edit-resident').forEach((button) => {
+            button.addEventListener('click', () => openEditModal(button));
+        });
+
+        editCloseButtons.forEach((button) => button.addEventListener('click', closeEditModal));
+        editModal?.addEventListener('click', (event) => {
+            if (event.target === editModal) {
+                closeEditModal();
             }
         });
 

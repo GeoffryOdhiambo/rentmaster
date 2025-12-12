@@ -454,6 +454,10 @@
                         <span>Payments</span>
                         <span class="menu-count">{{ $navStats['payments'] ?? 0 }}</span>
                     </a>
+                    <a href="{{ route('users.index') }}" class="menu-item menu-item--plain {{ request()->routeIs('users.*') ? 'active' : '' }}">
+                        <span>Users</span>
+                        <span class="menu-count">&gt;</span>
+                    </a>
                     <a href="{{ route('settings.index') }}" class="menu-item menu-item--plain {{ request()->routeIs('settings.*') ? 'active' : '' }}">
                         <span>Settings</span>
                         <span class="menu-count">&gt;</span>

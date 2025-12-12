@@ -100,6 +100,29 @@ class ResidentController extends Controller
         ]);
     }
 
+    public function update(Request $request, Resident $resident): RedirectResponse
+    {
+        $businessId = BusinessContext::get()?->id ?? auth()->user()?->business_id;
+        if ($businessId && $resident->business_id !== $businessId) {
+            abort(403);
+        }
+
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'amount' => ['nullable', 'numeric', 'min:0'],
+            'plot_number' => ['nullable', 'string', 'max:100'],
+            'mobile_number' => ['nullable', 'string', 'max:40'],
+            'email' => ['nullable', 'email', 'max:255'],
+            'receipt_number' => ['nullable', 'string', 'max:50'],
+        ]);
+
+        $resident->update($data);
+
+        return redirect()
+            ->route('residents.index')
+            ->with('status', 'Resident updated.');
+    }
+
     public function import(Request $request): RedirectResponse
     {
         $data = $request->validate([

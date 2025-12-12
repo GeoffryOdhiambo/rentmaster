@@ -62,24 +62,29 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('payments', function (Blueprint $table) {
-            $table->dropConstrainedForeignId('business_id');
+            $table->dropForeign(['business_id']);
+            $table->dropColumn('business_id');
         });
 
         Schema::table('invoice_items', function (Blueprint $table) {
-            $table->dropConstrainedForeignId('business_id');
+            $table->dropForeign(['business_id']);
+            $table->dropColumn('business_id');
         });
 
         Schema::table('invoices', function (Blueprint $table) {
-            $table->dropConstrainedForeignId('business_id');
+            $table->dropForeign(['business_id']);
+            $table->dropColumn('business_id');
         });
 
         Schema::table('service_charges', function (Blueprint $table) {
             $table->dropUnique('service_charges_business_id_code_unique');
-            $table->dropConstrainedForeignId('business_id');
+            $table->dropForeign(['business_id']);
+            $table->dropColumn('business_id');
         });
 
         Schema::table('residents', function (Blueprint $table) {
-            $table->dropConstrainedForeignId('business_id');
+            $table->dropForeign(['business_id']);
+            $table->dropColumn('business_id');
         });
     }
 };

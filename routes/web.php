@@ -23,6 +23,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/residents/create', [ResidentController::class, 'create'])->name('residents.create');
     Route::post('/residents', [ResidentController::class, 'store'])->name('residents.store');
     Route::get('/residents/{resident}', [ResidentController::class, 'show'])->name('residents.show');
+    Route::put('/residents/{resident}', [ResidentController::class, 'update'])->name('residents.update');
     Route::post('/residents/import', [ResidentController::class, 'import'])->name('residents.import');
 
     Route::get('/charges', [ServiceChargeController::class, 'index'])->name('charges.index');
@@ -38,6 +39,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/invoices/{invoice}/print', [InvoiceController::class, 'print'])->name('invoices.print');
 
     Route::view('/settings', 'settings.index')->name('settings.index');
+    Route::view('/users', 'users.index')->name('users.index');
 
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 });
