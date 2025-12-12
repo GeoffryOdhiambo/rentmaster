@@ -77,7 +77,12 @@
                 </label>
                 <label>
                     <span>Frequency</span>
-                    <input type="text" name="frequency" value="{{ old('frequency') }}" placeholder="e.g. Monthly">
+                    <select name="frequency">
+                        <option value="">Select frequency</option>
+                        @foreach ($frequencyOptions as $value => $label)
+                            <option value="{{ $value }}" @selected(old('frequency') === $value)>{{ $label }}</option>
+                        @endforeach
+                    </select>
                     @error('frequency') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
                 </label>
                 <label>

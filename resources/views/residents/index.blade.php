@@ -84,14 +84,7 @@
                                         type="button"
                                         class="btn btn-secondary edit-resident"
                                         data-action="{{ route('residents.update', $resident) }}"
-                                        data-resident="@json([
-                                            'name' => $resident->name,
-                                            'plot_number' => $resident->plot_number,
-                                            'mobile_number' => $resident->mobile_number,
-                                            'email' => $resident->email,
-                                            'receipt_number' => $resident->receipt_number,
-                                            'amount' => $resident->amount,
-                                        ])"
+                                        data-resident='@json($resident->only(["name","plot_number","mobile_number","email","receipt_number","amount"]))'
                                     >
                                         Edit
                                     </button>
