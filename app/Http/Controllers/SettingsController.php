@@ -11,9 +11,10 @@ class SettingsController extends Controller
     public function __invoke(): View
     {
         $business = BusinessContext::get() ?? auth()->user()?->business;
+        $businessId = $business?->id ?? auth()->user()?->business_id;
 
-        $serviceCharges = ServiceCharge::query()
-            ->when($business, fn ($query) => $query->where('business_id', $business->id))
+        $serviceCharges = ServiceCharge::withoutGlobalScopes()
+            ->when($businessId, fn ($query) => $query->where('business_id', $businessId))
             ->orderBy('name')
             ->get();
 
