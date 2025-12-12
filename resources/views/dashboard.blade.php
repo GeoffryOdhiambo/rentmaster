@@ -2,14 +2,14 @@
 
 @section('title', 'EstateAdmin - Dashboard')
 @section('page-breadcrumb', 'Home / Dashboard')
-@section('page-title', 'Migaa Golf Estate overview')
+@section('page-title', ($currentBusiness->name ?? 'Estate') . ' overview')
 @section('page-subtitle', 'Stay ahead of occupancy, inflows, and open balances.')
 
 @section('hero')
     <section class="hero">
         <div>
             <p class="eyebrow">MTD view ({{ now()->startOfMonth()->format('M d') }} - {{ now()->format('M d') }})</p>
-            <h2 style="margin:0;font-size:2rem;">Migaa Golf Estate overview</h2>
+            <h2 style="margin:0;font-size:2rem;">{{ $currentBusiness->name ?? 'Estate' }} overview</h2>
             <p>Use quick actions to nudge collections or onboard a new resident.</p>
             <div class="hero-tags">
                 <span class="tag">Occupancy {{ $stats['occupancyRate'] }}%</span>

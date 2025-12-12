@@ -415,15 +415,18 @@
         @include('partials.logout')
         @php
             $navStats = $navStats ?? ['residents' => 0, 'charges' => 0, 'invoices' => 0, 'payments' => 0];
+            $workspace = $currentBusiness ?? auth()->user()?->business;
         @endphp
         <div class="app-shell">
             <aside class="sidebar">
                 <div class="brand">EstateAdmin</div>
                 <div class="workspace-card">
                     <p>WORKSPACE</p>
-                    <h2>Migaa Golf Estate</h2>
-                    <p>Slug: migaa-golf-estate-1</p>
-                    <span class="status-pill status-pill--success">Signed in</span>
+                    <h2>{{ $workspace->name ?? 'No workspace linked' }}</h2>
+                    <p>Slug: {{ $workspace->slug ?? '—' }}</p>
+                    <span class="status-pill {{ $workspace ? 'status-pill--success' : 'status-pill--warning' }}">
+                        {{ $workspace ? 'Signed in' : 'Connect estate' }}
+                    </span>
                 </div>
                 <nav class="menu">
                     <a href="{{ route('dashboard') }}" class="menu-item {{ request()->routeIs('dashboard') ? 'active' : '' }}">
@@ -465,7 +468,7 @@
                     </div>
                     <div class="user-pill">
                         <div class="user-chip">{{ auth()->user()->email ?? 'admin@example.com' }}</div>
-                        <div class="workspace-switch">Migaa Golf Estate ?</div>
+                        <div class="workspace-switch">{{ $workspace->name ?? 'No workspace' }}</div>
                     </div>
                 </header>
 

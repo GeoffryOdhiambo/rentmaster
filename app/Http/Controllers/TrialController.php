@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Business;
-use App\Models\ServiceCharge;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -41,8 +40,6 @@ class TrialController extends Controller
                 'trial_ends_at' => now()->addDays(14),
             ]);
 
-            $this->seedDefaultCharges($business);
-
             return User::create([
                 'business_id' => $business->id,
                 'name' => $data['admin_name'],
@@ -74,21 +71,5 @@ class TrialController extends Controller
         }
 
         return $slug;
-    }
-
-    protected function seedDefaultCharges(Business $business): void
-    {
-        $definitions = config('service-charges.defaults', []);
-
-        foreach ($definitions as $code => $definition) {
-            ServiceCharge::create([
-                'business_id' => $business->id,
-                'code' => $code,
-                'name' => $definition['label'],
-                'amount' => $definition['amount'],
-                'frequency' => $definition['frequency'],
-                'description' => $definition['description'],
-            ]);
-        }
     }
 }

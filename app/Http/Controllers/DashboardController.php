@@ -6,20 +6,36 @@ use App\Models\Invoice;
 use App\Models\Payment;
 use App\Models\Resident;
 use App\Models\ServiceCharge;
+use App\Support\BusinessContext;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
     public function __invoke(): View
     {
-        $collections = Payment::sum('amount');
-        $arrears = Invoice::sum('balance');
-        $paymentsCount = Payment::count();
-        $invoiceCount = Invoice::count();
-        $residentCount = Resident::count();
-        $chargesCount = ServiceCharge::count();
+        $business = BusinessContext::get();
 
-        $occupiedUnits = Resident::whereNotNull('plot_number')
+        $paymentQuery = Payment::query();
+        $invoiceQuery = Invoice::query();
+        $residentQuery = Resident::query();
+        $chargeQuery = ServiceCharge::query();
+
+        if ($business) {
+            $paymentQuery->where('business_id', $business->id);
+            $invoiceQuery->where('business_id', $business->id);
+            $residentQuery->where('business_id', $business->id);
+            $chargeQuery->where('business_id', $business->id);
+        }
+
+        $collections = $paymentQuery->sum('amount');
+        $arrears = $invoiceQuery->sum('balance');
+        $paymentsCount = $paymentQuery->count();
+        $invoiceCount = $invoiceQuery->count();
+        $residentCount = $residentQuery->count();
+        $chargesCount = $chargeQuery->count();
+
+        $occupiedUnits = (clone $residentQuery)
+            ->whereNotNull('plot_number')
             ->where('plot_number', '!=', '')
             ->count();
 

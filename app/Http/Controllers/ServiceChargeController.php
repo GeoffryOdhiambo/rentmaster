@@ -14,7 +14,11 @@ class ServiceChargeController extends Controller
     public function index(): View
     {
         $definitions = config('service-charges.defaults', []);
-        $charges = ServiceCharge::orderBy('name')->get();
+        $chargeQuery = ServiceCharge::query()->orderBy('name');
+        if ($business = BusinessContext::get()) {
+            $chargeQuery->where('business_id', $business->id);
+        }
+        $charges = $chargeQuery->get();
         $defaultCharges = $charges
             ->whereIn('code', array_keys($definitions))
             ->keyBy('code');
@@ -32,6 +36,8 @@ class ServiceChargeController extends Controller
         $definitions = config('service-charges.defaults', []);
         $rules = [];
 
+        $businessId = BusinessContext::get()?->id;
+
         foreach ($definitions as $code => $definition) {
             $rules["charges.$code.name"] = ['required', 'string', 'max:255'];
             $rules["charges.$code.amount"] = ['required', 'numeric', 'min:0'];
@@ -45,7 +51,10 @@ class ServiceChargeController extends Controller
             $payload = $validated['charges'][$code] ?? [];
 
             ServiceCharge::updateOrCreate(
-                ['code' => $code],
+                [
+                    'code' => $code,
+                    'business_id' => $businessId,
+                ],
                 [
                     'name' => $payload['name'] ?? $definition['label'],
                     'amount' => $payload['amount'] ?? ($definition['amount'] ?? 0),
