@@ -48,7 +48,7 @@
                                 type="button"
                                 class="btn btn-secondary edit-charge"
                                 data-action="{{ route('charges.update', $charge) }}"
-                                data-charge='@json($charge->only(['name','code','amount','frequency','next_due_date','description']))'
+                                data-charge='@json($charge->only([\"name\",\"code\",\"amount\",\"frequency\",\"next_due_date\",\"description\"]))'
                             >
                                 Edit
                             </button>
