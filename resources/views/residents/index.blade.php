@@ -19,7 +19,7 @@
             </div>
             <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
                 <a class="btn btn-secondary" href="{{ route('residents.create') }}">+ Add member</a>
-                <button class="btn btn-secondary" type="button" id="openImportModal">⇪ Import from Excel</button>
+                <button class="btn btn-secondary" type="button" id="openImportModal">Import from Excel</button>
             </div>
         </div>
 
@@ -84,14 +84,14 @@
                                         type="button"
                                         class="btn btn-secondary edit-resident"
                                         data-action="{{ route('residents.update', $resident) }}"
-                                        data-resident='@json([
+                                        data-resident="@json([
                                             'name' => $resident->name,
                                             'plot_number' => $resident->plot_number,
                                             'mobile_number' => $resident->mobile_number,
                                             'email' => $resident->email,
                                             'receipt_number' => $resident->receipt_number,
                                             'amount' => $resident->amount,
-                                        ])'
+                                        ])"
                                     >
                                         Edit
                                     </button>

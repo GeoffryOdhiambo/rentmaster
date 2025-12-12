@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BusinessUserController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\PaymentController;
@@ -38,8 +39,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/invoices/{invoice}', [InvoiceController::class, 'show'])->name('invoices.show');
     Route::get('/invoices/{invoice}/print', [InvoiceController::class, 'print'])->name('invoices.print');
 
+    Route::get('/users', [BusinessUserController::class, 'index'])->name('users.index');
+    Route::post('/users', [BusinessUserController::class, 'store'])->name('users.store');
     Route::view('/settings', 'settings.index')->name('settings.index');
-    Route::view('/users', 'users.index')->name('users.index');
 
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 });
