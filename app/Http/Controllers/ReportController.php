@@ -90,6 +90,31 @@ class ReportController extends Controller
         ]);
     }
 
+    public function residentStatements(Request $request): View
+    {
+        $business = BusinessContext::get() ?? $request->user()?->business;
+        abort_unless($business, 403);
+
+        $residents = \App\Models\Resident::query()
+            ->where('business_id', $business->id)
+            ->with('category')
+            ->withSum('invoices as invoices_total', 'total')
+            ->withSum('payments as payments_total', 'amount')
+            ->orderBy('name')
+            ->get()
+            ->map(function ($resident) {
+                $resident->invoices_total = $resident->invoices_total ?? 0;
+                $resident->payments_total = $resident->payments_total ?? 0;
+                $resident->balance_total = $resident->invoices_total - $resident->payments_total;
+                return $resident;
+            });
+
+        return view('reports.resident-statements', [
+            'residents' => $residents,
+            'navStats' => $this->navigationStats(),
+        ]);
+    }
+
     public function store(Request $request): RedirectResponse
     {
         $business = BusinessContext::get() ?? $request->user()?->business;
