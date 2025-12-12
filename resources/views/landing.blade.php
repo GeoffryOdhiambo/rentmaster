@@ -1,9 +1,17 @@
+@php
+    $systemSettings = \App\Support\SystemSettings::get();
+@endphp
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Estate Admin | Estate SaaS</title>
+    <title>{{ $systemSettings->site_name ?? 'Estate Admin' }} | Estate SaaS</title>
+    @if ($systemSettings->favicon_url)
+        <link rel="icon" type="image/png" href="{{ $systemSettings->favicon_url }}">
+    @else
+        <link rel="icon" href="{{ asset('favicon.ico') }}">
+    @endif
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
