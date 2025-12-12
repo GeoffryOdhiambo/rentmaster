@@ -10,7 +10,7 @@
         <div class="card-header">
             <div>
                 <h2 style="margin:0;">Snapshot</h2>
-                <p class="muted">Receipt {{ $resident->receipt_number ?? 'N/A' }} · Default amount KES {{ number_format((float) $resident->amount, 2) }}</p>
+                <p class="muted">Email {{ $resident->email ?? 'N/A' }} · Mobile {{ $resident->mobile_number ?? 'N/A' }}</p>
             </div>
             <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
                 <a class="btn btn-secondary" href="{{ route('residents.index') }}">Back to register</a>
@@ -32,12 +32,8 @@
                 <strong>{{ $resident->category->name ?? 'Uncategorized' }}</strong>
             </div>
             <div class="panel">
-                <div class="muted" style="text-transform:uppercase;font-size:0.75rem;">Receipt number</div>
-                <strong>{{ $resident->receipt_number ?? 'N/A' }}</strong>
-            </div>
-            <div class="panel">
-                <div class="muted" style="text-transform:uppercase;font-size:0.75rem;">Default amount</div>
-                <strong>KES {{ number_format((float) $resident->amount, 2) }}</strong>
+                <div class="muted" style="text-transform:uppercase;font-size:0.75rem;">Notes</div>
+                <strong>{{ $resident->notes ?? 'N/A' }}</strong>
             </div>
         </div>
     </section>

@@ -30,6 +30,7 @@
                     <th style="padding:0.75rem;text-align:left;">Name</th>
                     <th style="padding:0.75rem;text-align:left;">Amount</th>
                     <th style="padding:0.75rem;text-align:left;">Frequency</th>
+                    <th style="padding:0.75rem;text-align:left;">Next due</th>
                     <th style="padding:0.75rem;text-align:left;">Notes</th>
                 </tr>
             </thead>
@@ -38,12 +39,13 @@
                     <tr>
                         <td style="padding:0.75rem;border-bottom:1px solid #eef1f6;">{{ $charge->name }}</td>
                         <td style="padding:0.75rem;border-bottom:1px solid #eef1f6;">KES {{ number_format((float) $charge->amount, 2) }}</td>
-                        <td style="padding:0.75rem;border-bottom:1px solid #eef1f6;">{{ $charge->frequency ?? '—' }}</td>
+                        <td style="padding:0.75rem;border-bottom:1px solid #eef1f6;">{{ $charge->frequency_label }}</td>
+                        <td style="padding:0.75rem;border-bottom:1px solid #eef1f6;">{{ optional($charge->next_due_date)->format('d M Y') ?? 'Not scheduled' }}</td>
                         <td style="padding:0.75rem;border-bottom:1px solid #eef1f6;" class="muted">{{ $charge->description ?? 'No notes yet.' }}</td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="4" style="padding:1rem;text-align:center;color:#94a3b8;">No charges have been set up yet.</td>
+                        <td colspan="5" style="padding:1rem;text-align:center;color:#94a3b8;">No charges have been set up yet.</td>
                     </tr>
                 @endforelse
             </tbody>
@@ -84,6 +86,11 @@
                         @endforeach
                     </select>
                     @error('frequency') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+                </label>
+                <label>
+                    <span>Next due date</span>
+                    <input type="date" name="next_due_date" value="{{ old('next_due_date', now()->toDateString()) }}" required>
+                    @error('next_due_date') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
                 </label>
                 <label>
                     <span>Description</span>

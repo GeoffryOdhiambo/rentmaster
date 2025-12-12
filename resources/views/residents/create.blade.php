@@ -3,7 +3,7 @@
 @section('title', 'Add resident - EstateAdmin')
 @section('page-breadcrumb', 'Residents / Add member')
 @section('page-title', 'Add resident')
-@section('page-subtitle', 'Capture the member details, receipt number, and contact info.')
+@section('page-subtitle', 'Capture the member details and contact info.')
 
 @section('content')
     <section class="card">
@@ -36,23 +36,10 @@
                 </label>
             </div>
 
-            <div class="grid">
-                <label>
-                    <span>Email address</span>
-                    <input type="email" name="email" value="{{ old('email') }}">
-                    @error('email') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
-                </label>
-                <label>
-                    <span>Receipt number</span>
-                    <input type="text" name="receipt_number" value="{{ old('receipt_number') }}">
-                    @error('receipt_number') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
-                </label>
-            </div>
-
             <label>
-                <span>Default amount (optional)</span>
-                <input type="number" name="amount" step="0.01" min="0" value="{{ old('amount') }}" placeholder="KES 0.00">
-                @error('amount') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+                <span>Email address</span>
+                <input type="email" name="email" value="{{ old('email') }}">
+                @error('email') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
             </label>
 
             <label>

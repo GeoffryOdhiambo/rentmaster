@@ -9,21 +9,6 @@
     @php
         $workspace = $currentBusiness ?? auth()->user()?->business;
         $owner = auth()->user();
-        $months = [
-            1 => 'January',
-            2 => 'February',
-            3 => 'March',
-            4 => 'April',
-            5 => 'May',
-            6 => 'June',
-            7 => 'July',
-            8 => 'August',
-            9 => 'September',
-            10 => 'October',
-            11 => 'November',
-            12 => 'December',
-        ];
-        $currentYear = (int) now()->year;
     @endphp
 
     @if (session('status'))
@@ -109,14 +94,14 @@
                 <h3 style="margin:0;">Generate monthly invoices</h3>
                 <p class="muted">Create invoices for every resident based on a service charge.</p>
             </div>
-            <button class="btn btn-primary" type="button" id="openInvoiceModal">
+            <button class="btn btn-primary" type="button" id="openInvoiceModal" {{ $serviceCharges->isEmpty() ? 'disabled' : '' }}>
                 Generate invoices
             </button>
         </div>
         @if ($serviceCharges->isEmpty())
             <p class="muted" style="margin-top:1rem;">Add a service charge first to enable batch invoicing.</p>
         @else
-            <p class="muted" style="margin-top:1rem;">Pick the period and charge in the modal to issue invoices for all residents in this workspace.</p>
+            <p class="muted" style="margin-top:1rem;">Each service charge tracks its own next due date. Use the modal to bill everyone and roll the schedule forward automatically.</p>
         @endif
     </section>
 
@@ -145,34 +130,24 @@
             <form method="POST" action="{{ route('invoices.generate') }}" style="display:grid;gap:1rem;">
                 @csrf
                 <label>
-                    <span>Month</span>
-                    <select name="month" required>
-                        @foreach ($months as $value => $label)
-                            <option value="{{ $value }}" @selected((int) old('month', now()->month) === $value)>{{ $label }}</option>
-                        @endforeach
-                    </select>
-                </label>
-                <label>
-                    <span>Year</span>
-                    <select name="year" required>
-                        @for ($year = $currentYear - 1; $year <= $currentYear + 1; $year++)
-                            <option value="{{ $year }}" @selected((int) old('year', $currentYear) === $year)>{{ $year }}</option>
-                        @endfor
-                    </select>
-                </label>
-                <label>
                     <span>Service charge</span>
-                    <select name="service_charge_id" required>
+                    <select name="service_charge_id" id="invoiceChargeSelect" required>
                         <option value="">Select charge</option>
                         @forelse ($serviceCharges as $charge)
-                            <option value="{{ $charge->id }}" @selected((int) old('service_charge_id') === $charge->id)>
+                            <option
+                                value="{{ $charge->id }}"
+                                data-due="{{ optional($charge->next_due_date)->format('Y-m-d') }}"
+                                @selected((int) old('service_charge_id') === $charge->id)
+                            >
                                 {{ $charge->name }} (KES {{ number_format((float) $charge->amount, 2) }})
                             </option>
                         @empty
                             <option value="" disabled selected>No service charges available</option>
                         @endforelse
                     </select>
+                    @error('service_charge_id') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
                 </label>
+                <p class="muted" id="nextDueDatePreview">Select a charge to view its next invoice date.</p>
                 <div class="modal-actions">
                     <button class="btn btn-secondary" type="button" data-close-generate>Cancel</button>
                     <button class="btn btn-primary" type="submit" {{ $serviceCharges->isEmpty() ? 'disabled' : '' }}>Generate</button>
@@ -187,6 +162,8 @@
         const invoiceModal = document.getElementById('generateInvoicesModal');
         const invoiceOpenBtn = document.getElementById('openInvoiceModal');
         const invoiceCloseBtns = invoiceModal?.querySelectorAll('[data-close-generate]') ?? [];
+        const chargeSelect = document.getElementById('invoiceChargeSelect');
+        const duePreview = document.getElementById('nextDueDatePreview');
 
         const openInvoiceModal = () => {
             invoiceModal?.classList.add('open');
@@ -206,7 +183,20 @@
             }
         });
 
-        @if ($errors->has('generate_invoices') || $errors->has('year') || $errors->has('month') || $errors->has('service_charge_id'))
+        const updateDuePreview = () => {
+            if (!chargeSelect || !duePreview) return;
+            const selected = chargeSelect.selectedOptions[0];
+            if (selected?.dataset.due) {
+                duePreview.textContent = `Next invoice date: ${selected.dataset.due}`;
+            } else {
+                duePreview.textContent = 'No next due date set for this charge.';
+            }
+        };
+
+        chargeSelect?.addEventListener('change', updateDuePreview);
+        updateDuePreview();
+
+        @if ($errors->has('generate_invoices') || $errors->has('service_charge_id'))
             openInvoiceModal();
         @endif
     </script>

@@ -10,7 +10,6 @@ use App\Support\BusinessContext;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -117,18 +116,19 @@ class InvoiceController extends Controller
         abort_unless($business, 403, 'No active workspace selected.');
 
         $data = $request->validate([
-            'year' => ['required', 'integer', 'between:2020,2100'],
-            'month' => ['required', 'integer', 'between:1,12'],
             'service_charge_id' => [
                 'required',
                 Rule::exists('service_charges', 'id')->where(fn ($query) => $query->where('business_id', $business->id)),
             ],
         ]);
 
-        $issueDate = Carbon::create($data['year'], $data['month'], 1, 0, 0, 0, 'UTC');
-        $dueDate = (clone $issueDate)->endOfMonth();
-
         $charge = ServiceCharge::where('business_id', $business->id)->findOrFail($data['service_charge_id']);
+        if (! $charge->next_due_date) {
+            return back()->withErrors(['generate_invoices' => 'Set a next due date for this service charge before generating invoices.']);
+        }
+
+        $issueDate = $charge->next_due_date instanceof Carbon ? $charge->next_due_date->copy() : Carbon::parse($charge->next_due_date);
+        $dueDate = $issueDate->copy()->endOfMonth();
         $residents = Resident::where('business_id', $business->id)->orderBy('name')->get();
 
         if ($residents->isEmpty()) {
@@ -137,8 +137,7 @@ class InvoiceController extends Controller
 
         $alreadyInvoiced = Invoice::query()
             ->where('business_id', $business->id)
-            ->whereYear('issue_date', $issueDate->year)
-            ->whereMonth('issue_date', $issueDate->month)
+            ->whereDate('issue_date', $issueDate->toDateString())
             ->whereHas('items', fn ($items) => $items->where('service_charge_id', $charge->id))
             ->pluck('resident_id')
             ->all();
@@ -184,9 +183,11 @@ class InvoiceController extends Controller
                 ->with('status', 'All residents already have invoices for that period and charge.');
         }
 
+        $charge->advanceNextDueDate();
+
         return redirect()
             ->route('settings.index')
-            ->with('status', sprintf('Generated %d invoices for %s (%s %d).', $created, $charge->name, $issueDate->format('F'), $issueDate->year));
+            ->with('status', sprintf('Generated %d invoices for %s (%s).', $created, $charge->name, $issueDate->format('d M Y')));
     }
 
     protected function generateInvoiceNumber(string $issueDate): string
