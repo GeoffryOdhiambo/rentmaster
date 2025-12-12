@@ -16,7 +16,7 @@ class ResidentController extends Controller
     public function index(Request $request): View
     {
         $search = trim((string) $request->query('search'));
-        $business = BusinessContext::get();
+        $business = BusinessContext::get() ?? auth()->user()?->business;
 
         $residentQuery = Resident::query();
         if ($business) {
@@ -46,7 +46,7 @@ class ResidentController extends Controller
     public function create(): View
     {
         $charges = ServiceCharge::query()
-            ->when(($business = BusinessContext::get()), fn ($q) => $q->where('business_id', $business->id))
+            ->when(($business = BusinessContext::get() ?? auth()->user()?->business), fn ($q) => $q->where('business_id', $business->id))
             ->orderBy('name')
             ->get();
 
@@ -68,7 +68,7 @@ class ResidentController extends Controller
         ]);
 
         $data['amount'] = $data['amount'] ?? 0;
-        $data['business_id'] = BusinessContext::get()?->id;
+        $data['business_id'] = BusinessContext::get()?->id ?? auth()->user()?->business_id;
 
         $resident = Resident::create($data);
 
@@ -82,7 +82,7 @@ class ResidentController extends Controller
         $resident->load(['payments.serviceCharge']);
 
         $charges = ServiceCharge::query()
-            ->when(($business = BusinessContext::get()), fn ($q) => $q->where('business_id', $business->id))
+            ->when(($business = BusinessContext::get() ?? auth()->user()?->business), fn ($q) => $q->where('business_id', $business->id))
             ->orderBy('name')
             ->get();
         $payments = $resident->payments()->orderByDesc('paid_on')->get();
@@ -107,16 +107,18 @@ class ResidentController extends Controller
             'clear_existing' => 'nullable|boolean',
         ]);
 
+        $business = BusinessContext::get() ?? auth()->user()?->business;
+
         if ($request->boolean('clear_existing')) {
             $query = Resident::query();
-            if ($business = BusinessContext::get()) {
+            if ($business) {
                 $query->where('business_id', $business->id);
             }
             $query->delete();
         }
 
         try {
-            Excel::import(new ResidentsImport(BusinessContext::get()?->id), $data['import_file']);
+            Excel::import(new ResidentsImport($business?->id), $data['import_file']);
         } catch (\Throwable $exception) {
             return back()
                 ->withErrors(['import_file' => 'Import failed: ' . $exception->getMessage()])

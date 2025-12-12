@@ -95,6 +95,11 @@
                 font-weight: 600;
             }
 
+            .menu-item.menu-item--plain {
+                justify-content: flex-start;
+                gap: 0.5rem;
+            }
+
             .menu-item.active,
             .menu-item:hover {
                 background: #f1f5f9;
@@ -448,6 +453,10 @@
                     <a href="{{ route('payments.index') }}" class="menu-item {{ request()->routeIs('payments.*') ? 'active' : '' }}">
                         <span>Payments</span>
                         <span class="menu-count">{{ $navStats['payments'] ?? 0 }}</span>
+                    </a>
+                    <a href="{{ route('settings.index') }}" class="menu-item menu-item--plain {{ request()->routeIs('settings.*') ? 'active' : '' }}">
+                        <span>Settings</span>
+                        <span class="menu-count">&gt;</span>
                     </a>
                 </nav>
                 <div class="sidebar-footer">
