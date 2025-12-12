@@ -4,10 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Imports\ResidentsImport;
 use App\Models\Resident;
+use App\Models\ResidentCategory;
 use App\Models\ServiceCharge;
 use App\Support\BusinessContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Maatwebsite\Excel\Facades\Excel;
 
@@ -18,7 +20,7 @@ class ResidentController extends Controller
         $search = trim((string) $request->query('search'));
         $business = BusinessContext::get() ?? auth()->user()?->business;
 
-        $residentQuery = Resident::query();
+        $residentQuery = Resident::query()->with('category');
         if ($business) {
             $residentQuery->where('business_id', $business->id);
         }
@@ -40,6 +42,10 @@ class ResidentController extends Controller
             'residents' => $residents,
             'search' => $search,
             'navStats' => $this->navigationStats(),
+            'categories' => ResidentCategory::query()
+                ->when($business, fn ($query) => $query->where('business_id', $business->id))
+                ->orderBy('name')
+                ->get(),
         ]);
     }
 
@@ -50,14 +56,22 @@ class ResidentController extends Controller
             ->orderBy('name')
             ->get();
 
+        $categories = ResidentCategory::query()
+            ->when(($business = BusinessContext::get() ?? auth()->user()?->business), fn ($q) => $q->where('business_id', $business->id))
+            ->orderBy('name')
+            ->get();
+
         return view('residents.create', [
             'charges' => $charges,
+            'categories' => $categories,
             'navStats' => $this->navigationStats(),
         ]);
     }
 
     public function store(Request $request): RedirectResponse
     {
+        $businessId = BusinessContext::get()?->id ?? auth()->user()?->business_id;
+
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'amount' => ['nullable', 'numeric', 'min:0'],
@@ -65,10 +79,14 @@ class ResidentController extends Controller
             'mobile_number' => ['nullable', 'string', 'max:40'],
             'email' => ['nullable', 'email', 'max:255'],
             'receipt_number' => ['nullable', 'string', 'max:50'],
+            'resident_category_id' => [
+                'nullable',
+                Rule::exists('resident_categories', 'id')->where(fn ($query) => $query->where('business_id', $businessId)),
+            ],
         ]);
 
         $data['amount'] = $data['amount'] ?? 0;
-        $data['business_id'] = BusinessContext::get()?->id ?? auth()->user()?->business_id;
+        $data['business_id'] = $businessId;
 
         $resident = Resident::create($data);
 
@@ -114,6 +132,10 @@ class ResidentController extends Controller
             'mobile_number' => ['nullable', 'string', 'max:40'],
             'email' => ['nullable', 'email', 'max:255'],
             'receipt_number' => ['nullable', 'string', 'max:50'],
+            'resident_category_id' => [
+                'nullable',
+                Rule::exists('resident_categories', 'id')->where(fn ($query) => $query->where('business_id', $businessId)),
+            ],
         ]);
 
         $resident->update($data);

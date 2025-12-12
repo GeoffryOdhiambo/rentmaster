@@ -3,7 +3,9 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToBusiness;
+use App\Models\ResidentCategory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Resident extends Model
@@ -14,6 +16,7 @@ class Resident extends Model
      */
     protected $fillable = [
         'business_id',
+        'resident_category_id',
         'name',
         'amount',
         'plot_number',
@@ -25,6 +28,11 @@ class Resident extends Model
     protected $casts = [
         'amount' => 'decimal:2',
     ];
+
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(ResidentCategory::class, 'resident_category_id');
+    }
 
     public function payments(): HasMany
     {

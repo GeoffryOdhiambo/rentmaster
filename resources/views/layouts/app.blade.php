@@ -421,6 +421,7 @@
         @php
             $navStats = $navStats ?? ['residents' => 0, 'charges' => 0, 'invoices' => 0, 'payments' => 0];
             $workspace = $currentBusiness ?? auth()->user()?->business;
+            $isPlatformAdmin = auth()->user()?->role === 'admin';
         @endphp
         <div class="app-shell">
             <aside class="sidebar">

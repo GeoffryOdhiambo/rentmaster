@@ -1,4 +1,4 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', 'Add resident - EstateAdmin')
 @section('page-breadcrumb', 'Residents / Add member')
@@ -56,6 +56,18 @@
             </label>
 
             <label>
+                <span>Resident category</span>
+                <select name="resident_category_id">
+                    <option value="">Uncategorized</option>
+                    @foreach ($categories as $category)
+                        <option value="{{ $category->id }}" @selected((int) old('resident_category_id') === $category->id)>{{ $category->name }}</option>
+                    @endforeach
+                </select>
+                <small class="muted">Need a new category? <a href="{{ route('resident-categories.index') }}">Create one</a>.</small>
+                @error('resident_category_id') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+            </label>
+
+            <label>
                 <span>Notes</span>
                 <textarea name="notes" placeholder="Add internal notes if necessary">{{ old('notes') }}</textarea>
                 @error('notes') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
@@ -67,7 +79,7 @@
                     @forelse ($charges as $charge)
                         <div class="panel" style="padding:1rem;border-radius:14px;">
                             <strong>{{ $charge->name }}</strong>
-                            <p class="muted" style="margin:0.2rem 0 0;">{{ $charge->frequency }} � KES {{ number_format((float) $charge->amount, 2) }}</p>
+                            <p class="muted" style="margin:0.2rem 0 0;">{{ $charge->frequency }} · KES {{ number_format((float) $charge->amount, 2) }}</p>
                             <p class="muted" style="margin:0.2rem 0 0;">{{ $charge->description }}</p>
                         </div>
                     @empty

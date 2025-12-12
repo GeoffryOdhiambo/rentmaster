@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Business;
 use App\Support\BusinessContext;
 use Closure;
 use Illuminate\Http\Request;
@@ -15,7 +16,18 @@ class SetBusiness
      */
     public function handle(Request $request, Closure $next): Response
     {
-        $business = Auth::user()?->business;
+        $user = Auth::user();
+        $business = null;
+
+        if ($user?->role === 'admin') {
+            $activeBusinessId = $request->session()->get('active_business_id') ?? $user->business_id;
+            if ($activeBusinessId) {
+                $business = Business::find($activeBusinessId);
+            }
+        } elseif ($user) {
+            $business = $user->business;
+        }
+
         BusinessContext::set($business);
         view()->share('currentBusiness', $business);
 

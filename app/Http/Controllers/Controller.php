@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Invoice;
 use App\Models\Payment;
 use App\Models\Resident;
+use App\Models\ResidentCategory;
 use App\Models\ServiceCharge;
 use App\Support\BusinessContext;
 
@@ -16,12 +17,14 @@ abstract class Controller
 
         $residentQuery = Resident::query();
         $chargeQuery = ServiceCharge::query();
+        $categoryQuery = ResidentCategory::query();
         $invoiceQuery = Invoice::query();
         $paymentQuery = Payment::query();
 
         if ($business) {
             $residentQuery->where('business_id', $business->id);
             $chargeQuery->where('business_id', $business->id);
+            $categoryQuery->where('business_id', $business->id);
             $invoiceQuery->where('business_id', $business->id);
             $paymentQuery->where('business_id', $business->id);
         }
@@ -31,6 +34,7 @@ abstract class Controller
             'charges' => $chargeQuery->count(),
             'invoices' => $invoiceQuery->count(),
             'payments' => $paymentQuery->count(),
+            'categories' => $categoryQuery->count(),
         ];
     }
 }
