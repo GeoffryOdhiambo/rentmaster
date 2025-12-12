@@ -442,8 +442,12 @@
                 <a href="#reports">Reports</a>
                 <a href="#pricing">Pricing</a>
                 <a href="https://estateadmin.co.ke/docs" target="_blank" rel="noopener">Docs</a>
-                <a class="btn btn-outline" href="{{ route('login') }}">Log in</a>
-                <a class="btn btn-primary" href="#trial">Start free trial</a>
+                @auth
+                    <a class="btn btn-primary" href="{{ route('dashboard') }}">Dashboard</a>
+                @else
+                    <a class="btn btn-outline" href="{{ route('login') }}">Log in</a>
+                    <a class="btn btn-primary" href="#trial">Start free trial</a>
+                @endauth
             </div>
         </nav>
     </header>
