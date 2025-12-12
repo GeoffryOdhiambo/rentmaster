@@ -6,6 +6,7 @@ use App\Http\Controllers\BusinessUserController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ResidentCategoryController;
 use App\Http\Controllers\ResidentController;
 use App\Http\Controllers\ServiceChargeController;
@@ -39,6 +40,9 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/charges', [ServiceChargeController::class, 'index'])->name('charges.index');
     Route::post('/charges', [ServiceChargeController::class, 'store'])->name('charges.store');
+
+    Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+    Route::post('/reports/entries', [ReportController::class, 'store'])->name('reports.entries.store');
     Route::put('/charges/{serviceCharge}', [ServiceChargeController::class, 'update'])->name('charges.update');
 
     Route::get('/payments', [PaymentController::class, 'index'])->name('payments.index');

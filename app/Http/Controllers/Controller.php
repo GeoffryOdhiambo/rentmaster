@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\FinancialLedgerEntry;
 use App\Models\Invoice;
 use App\Models\Payment;
 use App\Models\Resident;
@@ -20,6 +21,7 @@ abstract class Controller
         $categoryQuery = ResidentCategory::query();
         $invoiceQuery = Invoice::query();
         $paymentQuery = Payment::query();
+        $ledgerQuery = FinancialLedgerEntry::query();
 
         if ($business) {
             $residentQuery->where('business_id', $business->id);
@@ -27,6 +29,7 @@ abstract class Controller
             $categoryQuery->where('business_id', $business->id);
             $invoiceQuery->where('business_id', $business->id);
             $paymentQuery->where('business_id', $business->id);
+            $ledgerQuery->where('business_id', $business->id);
         }
 
         return [
@@ -35,6 +38,7 @@ abstract class Controller
             'invoices' => $invoiceQuery->count(),
             'payments' => $paymentQuery->count(),
             'categories' => $categoryQuery->count(),
+            'reports' => $ledgerQuery->count(),
         ];
     }
 }

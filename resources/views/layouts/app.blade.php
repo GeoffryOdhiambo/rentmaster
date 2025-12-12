@@ -433,7 +433,7 @@
     <body>
         @include('partials.logout')
         @php
-            $navStats = $navStats ?? ['residents' => 0, 'charges' => 0, 'invoices' => 0, 'payments' => 0, 'categories' => 0];
+            $navStats = $navStats ?? ['residents' => 0, 'charges' => 0, 'invoices' => 0, 'payments' => 0, 'categories' => 0, 'reports' => 0];
             $workspace = $currentBusiness ?? auth()->user()?->business;
             $isPlatformAdmin = auth()->user()?->role === 'admin';
         @endphp
@@ -490,6 +490,10 @@
                         <a href="{{ route('charges.index') }}" class="menu-item {{ request()->routeIs('charges.*') ? 'active' : '' }}">
                             <span>Service charges</span>
                             <span class="menu-count">{{ $navStats['charges'] ?? 0 }}</span>
+                        </a>
+                        <a href="{{ route('reports.index') }}" class="menu-item {{ request()->routeIs('reports.*') ? 'active' : '' }}">
+                            <span>Reports</span>
+                            <span class="menu-count">{{ $navStats['reports'] ?? 0 }}</span>
                         </a>
                         <a href="{{ route('invoices.index') }}" class="menu-item {{ request()->routeIs('invoices.*') ? 'active' : '' }}">
                             <span>Invoices</span>
