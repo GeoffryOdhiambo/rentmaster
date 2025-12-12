@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Imports\ResidentsImport;
 use App\Models\Resident;
 use App\Models\ServiceCharge;
+use App\Support\BusinessContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -15,8 +16,14 @@ class ResidentController extends Controller
     public function index(Request $request): View
     {
         $search = trim((string) $request->query('search'));
+        $business = BusinessContext::get();
 
-        $residents = Resident::query()
+        $residentQuery = Resident::query();
+        if ($business) {
+            $residentQuery->where('business_id', $business->id);
+        }
+
+        $residents = $residentQuery
             ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($inner) use ($search) {
                     $inner
@@ -38,7 +45,10 @@ class ResidentController extends Controller
 
     public function create(): View
     {
-        $charges = ServiceCharge::orderBy('name')->get();
+        $charges = ServiceCharge::query()
+            ->when(($business = BusinessContext::get()), fn ($q) => $q->where('business_id', $business->id))
+            ->orderBy('name')
+            ->get();
 
         return view('residents.create', [
             'charges' => $charges,
@@ -58,6 +68,7 @@ class ResidentController extends Controller
         ]);
 
         $data['amount'] = $data['amount'] ?? 0;
+        $data['business_id'] = BusinessContext::get()?->id;
 
         $resident = Resident::create($data);
 
@@ -70,7 +81,10 @@ class ResidentController extends Controller
     {
         $resident->load(['payments.serviceCharge']);
 
-        $charges = ServiceCharge::orderBy('name')->get();
+        $charges = ServiceCharge::query()
+            ->when(($business = BusinessContext::get()), fn ($q) => $q->where('business_id', $business->id))
+            ->orderBy('name')
+            ->get();
         $payments = $resident->payments()->orderByDesc('paid_on')->get();
 
         $totalsByCharge = $payments
@@ -94,11 +108,15 @@ class ResidentController extends Controller
         ]);
 
         if ($request->boolean('clear_existing')) {
-            Resident::query()->delete();
+            $query = Resident::query();
+            if ($business = BusinessContext::get()) {
+                $query->where('business_id', $business->id);
+            }
+            $query->delete();
         }
 
         try {
-            Excel::import(new ResidentsImport, $data['import_file']);
+            Excel::import(new ResidentsImport(BusinessContext::get()?->id), $data['import_file']);
         } catch (\Throwable $exception) {
             return back()
                 ->withErrors(['import_file' => 'Import failed: ' . $exception->getMessage()])
