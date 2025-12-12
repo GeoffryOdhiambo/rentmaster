@@ -1,16 +1,16 @@
-@extends('layouts.app')
+ï»¿@extends('layouts.app')
 
 @section('title', $resident->name . ' - Resident profile')
 @section('page-breadcrumb', 'Residents / Profile')
 @section('page-title', $resident->name)
-@section('page-subtitle', 'Plot ' . ($resident->plot_number ?? 'N/A') . ' · Mobile ' . ($resident->mobile_number ?? 'N/A'))
+@section('page-subtitle', 'Plot ' . ($resident->plot_number ?? 'N/A') . ' Â· Mobile ' . ($resident->mobile_number ?? 'N/A'))
 
 @section('content')
     <section class="card">
         <div class="card-header">
             <div>
                 <h2 style="margin:0;">Snapshot</h2>
-                <p class="muted">Receipt {{ $resident->receipt_number ?? 'N/A' }} · Default amount KES {{ number_format((float) $resident->amount, 2) }}</p>
+                <p class="muted">Receipt {{ $resident->receipt_number ?? 'N/A' }} Â· Default amount KES {{ number_format((float) $resident->amount, 2) }}</p>
             </div>
             <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
                 <a class="btn btn-secondary" href="{{ route('residents.index') }}">Back to register</a>
@@ -26,6 +26,10 @@
             <div class="panel">
                 <div class="muted" style="text-transform:uppercase;font-size:0.75rem;">Mobile</div>
                 <strong>{{ $resident->mobile_number ?? 'N/A' }}</strong>
+            </div>
+            <div class="panel">
+                <div class="muted" style="text-transform:uppercase;font-size:0.75rem;">Category</div>
+                <strong>{{ $resident->category->name ?? 'Uncategorized' }}</strong>
             </div>
             <div class="panel">
                 <div class="muted" style="text-transform:uppercase;font-size:0.75rem;">Receipt number</div>

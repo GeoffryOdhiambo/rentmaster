@@ -47,7 +47,7 @@
                             <td data-label="Contact">{{ $business->contact_name }}</td>
                             <td data-label="Email">{{ $business->email }}</td>
                             <td data-label="Status">{{ ucfirst($business->status) }}</td>
-                            <td data-label="Trial ends">{{ optional($business->trial_ends_at)->format('M j, Y') ?? '—' }}</td>
+                            <td data-label="Trial ends">{{ optional($business->trial_ends_at)->format('M j, Y') ?? 'N/A' }}</td>
                             <td data-label="Actions">
                                 @if ($isActive)
                                     <span class="status-pill status-pill--success">Active</span>

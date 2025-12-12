@@ -97,7 +97,7 @@ class ResidentController extends Controller
 
     public function show(Resident $resident): View
     {
-        $resident->load(['payments.serviceCharge']);
+        $resident->load(['payments.serviceCharge', 'category']);
 
         $charges = ServiceCharge::query()
             ->when(($business = BusinessContext::get() ?? auth()->user()?->business), fn ($q) => $q->where('business_id', $business->id))

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Business;
+use App\Support\BusinessContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -15,7 +16,9 @@ class BusinessController extends Controller
 
         $businesses = Business::orderBy('name')->get();
 
-        $activeBusinessId = $request->session()->get('active_business_id') ?? $request->user()?->business_id;
+        $activeBusinessId = BusinessContext::get()?->id
+            ?? $request->session()->get('active_business_id')
+            ?? $request->user()?->business_id;
 
         return view('businesses.index', [
             'businesses' => $businesses,

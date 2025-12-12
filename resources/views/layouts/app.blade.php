@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
         <meta charset="utf-8">
@@ -419,7 +419,7 @@
     <body>
         @include('partials.logout')
         @php
-            $navStats = $navStats ?? ['residents' => 0, 'charges' => 0, 'invoices' => 0, 'payments' => 0];
+            $navStats = $navStats ?? ['residents' => 0, 'charges' => 0, 'invoices' => 0, 'payments' => 0, 'categories' => 0];
             $workspace = $currentBusiness ?? auth()->user()?->business;
             $isPlatformAdmin = auth()->user()?->role === 'admin';
         @endphp
@@ -428,13 +428,28 @@
                 <div class="brand">EstateAdmin</div>
                 <div class="workspace-card">
                     <p>WORKSPACE</p>
-                    <h2>{{ $workspace->name ?? 'No workspace linked' }}</h2>
-                    <p>Slug: {{ $workspace->slug ?? '—' }}</p>
+                    <h2>{{ $workspace->name ?? ($isPlatformAdmin ? 'No workspace selected' : 'No workspace linked') }}</h2>
+                    <p>Slug: {{ $workspace->slug ?? '--' }}</p>
                     <span class="status-pill {{ $workspace ? 'status-pill--success' : 'status-pill--warning' }}">
-                        {{ $workspace ? 'Signed in' : 'Connect estate' }}
+                        @if ($workspace)
+                            Signed in
+                        @elseif ($isPlatformAdmin)
+                            Select workspace
+                        @else
+                            Connect estate
+                        @endif
                     </span>
+                    @if ($isPlatformAdmin && ! $workspace)
+                        <p class="muted" style="margin-top:0.6rem;">Choose a workspace from the Businesses menu.</p>
+                    @endif
                 </div>
                 <nav class="menu">
+                    @if ($isPlatformAdmin)
+                        <a href="{{ route('businesses.index') }}" class="menu-item menu-item--plain {{ request()->routeIs('businesses.*') ? 'active' : '' }}">
+                            <span>Businesses</span>
+                            <span class="menu-count">&gt;</span>
+                        </a>
+                    @endif
                     <a href="{{ route('dashboard') }}" class="menu-item {{ request()->routeIs('dashboard') ? 'active' : '' }}">
                         <span>Dashboard</span>
                         <span class="menu-count">{{ $navStats['residents'] ?? 0 }}</span>
@@ -442,6 +457,10 @@
                     <a href="{{ route('residents.index') }}" class="menu-item {{ request()->routeIs('residents.*') ? 'active' : '' }}">
                         <span>Residents</span>
                         <span class="menu-count">{{ $navStats['residents'] ?? 0 }}</span>
+                    </a>
+                    <a href="{{ route('resident-categories.index') }}" class="menu-item {{ request()->routeIs('resident-categories.*') ? 'active' : '' }}">
+                        <span>Categories</span>
+                        <span class="menu-count">{{ $navStats['categories'] ?? 0 }}</span>
                     </a>
                     <a href="{{ route('charges.index') }}" class="menu-item {{ request()->routeIs('charges.*') ? 'active' : '' }}">
                         <span>Service charges</span>

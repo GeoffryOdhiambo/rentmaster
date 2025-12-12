@@ -61,6 +61,7 @@
                         <tr>
                             <th>No.</th>
                             <th>Name</th>
+                            <th>Category</th>
                             <th>Plot Number</th>
                             <th>Mobile</th>
                             <th>Email</th>
@@ -76,12 +77,19 @@
                                         {{ $resident->name }}
                                     </a>
                                 </td>
+                                <td data-label="Category">
+                                    @if ($resident->category)
+                                        <span class="status-pill" style="background:#eef2ff;color:#312e81;">{{ $resident->category->name }}</span>
+                                    @else
+                                        <span class="muted">Uncategorized</span>
+                                    @endif
+                                </td>
                                 <td data-label="Plot Number">{{ $resident->plot_number ?? 'N/A' }}</td>
                                 <td data-label="Mobile">{{ $resident->mobile_number ?? 'N/A' }}</td>
                                 <td data-label="Email">{{ $resident->email ?? 'N/A' }}</td>
                                 <td>
                                     @php
-                                    $residentPayload = $resident->only(['name', 'plot_number', 'mobile_number', 'email']);
+                                        $residentPayload = $resident->only(['name', 'plot_number', 'mobile_number', 'email', 'resident_category_id']);
                                     @endphp
                                     <button
                                         type="button"
@@ -147,6 +155,15 @@
                     <span>Email</span>
                     <input type="email" name="email">
                 </label>
+                <label>
+                    <span>Category</span>
+                    <select name="resident_category_id">
+                        <option value="">Uncategorized</option>
+                        @foreach ($categories as $category)
+                            <option value="{{ $category->id }}">{{ $category->name }}</option>
+                        @endforeach
+                    </select>
+                </label>
                 <div class="modal-actions">
                     <button class="btn btn-secondary" type="button" data-close-edit>Cancel</button>
                     <button class="btn btn-primary" type="submit">Save changes</button>
@@ -190,6 +207,9 @@
             editForm.plot_number.value = data.plot_number || '';
             editForm.mobile_number.value = data.mobile_number || '';
             editForm.email.value = data.email || '';
+            if (editForm.resident_category_id) {
+                editForm.resident_category_id.value = data.resident_category_id ?? '';
+            }
             editModal?.classList.add('open');
             editModal?.setAttribute('aria-hidden', 'false');
         }
@@ -215,4 +235,3 @@
         @endif
     </script>
 @endpush
-
