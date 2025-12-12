@@ -32,6 +32,7 @@
                     <th style="padding:0.75rem;text-align:left;">Frequency</th>
                     <th style="padding:0.75rem;text-align:left;">Next due</th>
                     <th style="padding:0.75rem;text-align:left;">Notes</th>
+                    <th style="padding:0.75rem;text-align:left;">Actions</th>
                 </tr>
             </thead>
             <tbody>
@@ -42,10 +43,20 @@
                         <td style="padding:0.75rem;border-bottom:1px solid #eef1f6;">{{ $charge->frequency_label }}</td>
                         <td style="padding:0.75rem;border-bottom:1px solid #eef1f6;">{{ optional($charge->next_due_date)->format('d M Y') ?? 'Not scheduled' }}</td>
                         <td style="padding:0.75rem;border-bottom:1px solid #eef1f6;" class="muted">{{ $charge->description ?? 'No notes yet.' }}</td>
+                        <td style="padding:0.75rem;border-bottom:1px solid #eef1f6;">
+                            <button
+                                type="button"
+                                class="btn btn-secondary edit-charge"
+                                data-action="{{ route('charges.update', $charge) }}"
+                                data-charge='@json($charge->only(["name","code","amount","frequency","next_due_date","description"]))'
+                            >
+                                Edit
+                            </button>
+                        </td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="5" style="padding:1rem;text-align:center;color:#94a3b8;">No charges have been set up yet.</td>
+                        <td colspan="6" style="padding:1rem;text-align:center;color:#94a3b8;">No charges have been set up yet.</td>
                     </tr>
                 @endforelse
             </tbody>
@@ -103,6 +114,50 @@
             </form>
         </div>
     </div>
+    <div class="modal" id="editChargeModal" aria-hidden="true">
+        <div class="modal-panel" role="dialog" aria-modal="true">
+            <div class="card-header" style="padding:0;margin-bottom:1rem;">
+                <h3 style="margin:0;">Edit service charge</h3>
+                <button type="button" class="btn btn-secondary" data-close-edit>Close</button>
+            </div>
+            <form method="POST" id="editChargeForm" style="display:grid;gap:1rem;">
+                @csrf
+                @method('PUT')
+                <label>
+                    <span>Name</span>
+                    <input type="text" name="name" required>
+                </label>
+                <label>
+                    <span>Internal code</span>
+                    <input type="text" name="code">
+                </label>
+                <label>
+                    <span>Amount (KES)</span>
+                    <input type="number" min="0" step="0.01" name="amount" required>
+                </label>
+                <label>
+                    <span>Frequency</span>
+                    <select name="frequency">
+                        <option value="">Select frequency</option>
+                        @foreach ($frequencyOptions as $value => $label)
+                            <option value="{{ $value }}">{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </label>
+                <label>
+                    <span>Next due date</span>
+                    <input type="date" name="next_due_date" required>
+                </label>
+                <label>
+                    <span>Description</span>
+                    <textarea name="description" placeholder="Add public guidance or accounting notes"></textarea>
+                </label>
+                <div style="text-align:right;">
+                    <button class="btn btn-primary" type="submit">Save changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
 @endpush
 
 @push('scripts')
@@ -110,6 +165,9 @@
         const newChargeModal = document.getElementById('newChargeModal');
         const openNewChargeBtn = document.getElementById('openNewCharge');
         const closeButtons = document.querySelectorAll('[data-close-modal]');
+        const editChargeModal = document.getElementById('editChargeModal');
+        const editChargeForm = document.getElementById('editChargeForm');
+        const editCloseButtons = document.querySelectorAll('[data-close-edit]');
 
         const open = (target) => target?.classList.add('open');
         const close = (target) => target?.classList.remove('open');
@@ -123,6 +181,38 @@
         newChargeModal?.addEventListener('click', (event) => {
             if (event.target === newChargeModal) {
                 close(newChargeModal);
+            }
+        });
+
+        const populateSelect = (select, value) => {
+            if (!select) return;
+            Array.from(select.options).forEach((option) => {
+                option.selected = option.value === (value ?? '');
+            });
+        };
+
+        const openEditModal = (button) => {
+            if (!button || !editChargeModal || !editChargeForm) return;
+            const payload = JSON.parse(button.dataset.charge || '{}');
+            editChargeForm.action = button.dataset.action;
+            editChargeForm.name.value = payload.name || '';
+            editChargeForm.code.value = payload.code || '';
+            editChargeForm.amount.value = payload.amount ?? '';
+            editChargeForm.next_due_date.value = payload.next_due_date ? payload.next_due_date.substring(0, 10) : '';
+            editChargeForm.description.value = payload.description || '';
+            populateSelect(editChargeForm.frequency, payload.frequency || '');
+            open(editChargeModal);
+        };
+
+        document.querySelectorAll('.edit-charge').forEach((button) => {
+            button.addEventListener('click', () => openEditModal(button));
+        });
+
+        editCloseButtons.forEach((btn) => btn.addEventListener('click', () => close(editChargeModal)));
+
+        editChargeModal?.addEventListener('click', (event) => {
+            if (event.target === editChargeModal) {
+                close(editChargeModal);
             }
         });
 

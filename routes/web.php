@@ -39,6 +39,7 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/charges', [ServiceChargeController::class, 'index'])->name('charges.index');
     Route::post('/charges', [ServiceChargeController::class, 'store'])->name('charges.store');
+    Route::put('/charges/{serviceCharge}', [ServiceChargeController::class, 'update'])->name('charges.update');
 
     Route::get('/payments', [PaymentController::class, 'index'])->name('payments.index');
     Route::post('/payments', [PaymentController::class, 'store'])->name('payments.store');
