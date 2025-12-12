@@ -15,6 +15,16 @@ class ReportController extends Controller
         $business = BusinessContext::get() ?? $request->user()?->business;
         abort_unless($business, 403);
 
+        return view('reports.overview', [
+            'navStats' => $this->navigationStats(),
+        ]);
+    }
+
+    public function financial(Request $request): View
+    {
+        $business = BusinessContext::get() ?? $request->user()?->business;
+        abort_unless($business, 403);
+
         $entries = FinancialLedgerEntry::query()
             ->where('business_id', $business->id)
             ->latest('occurred_on')
@@ -33,12 +43,30 @@ class ReportController extends Controller
         $totals['net'] = $totals['receivables'] - $totals['payables'];
         $totals['variance'] = $totals['cash'] - $totals['net'];
 
-        return view('reports.index', [
+        return view('reports.snapshot', [
             'entries' => $entries,
             'receivables' => $receivables,
             'payables' => $payables,
             'cashEntries' => $cashEntries,
             'totals' => $totals,
+            'navStats' => $this->navigationStats(),
+        ]);
+    }
+
+    public function monthlyInvoices(Request $request): View
+    {
+        $business = BusinessContext::get() ?? $request->user()?->business;
+        abort_unless($business, 403);
+
+        $summary = \App\Models\Invoice::query()
+            ->selectRaw('DATE_FORMAT(issue_date, "%Y-%m") as period, COUNT(*) as invoice_count, SUM(total) as total_sum, SUM(balance) as balance_sum')
+            ->where('business_id', $business->id)
+            ->groupBy('period')
+            ->orderByDesc('period')
+            ->get();
+
+        return view('reports.monthly-invoices', [
+            'summary' => $summary,
             'navStats' => $this->navigationStats(),
         ]);
     }
@@ -64,7 +92,7 @@ class ReportController extends Controller
         FinancialLedgerEntry::create($data);
 
         return redirect()
-            ->route('reports.index')
+            ->route('reports.financial')
             ->with('status', 'Ledger entry added.');
     }
 }

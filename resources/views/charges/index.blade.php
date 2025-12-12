@@ -44,11 +44,14 @@
                         <td style="padding:0.75rem;border-bottom:1px solid #eef1f6;">{{ optional($charge->next_due_date)->format('d M Y') ?? 'Not scheduled' }}</td>
                         <td style="padding:0.75rem;border-bottom:1px solid #eef1f6;" class="muted">{{ $charge->description ?? 'No notes yet.' }}</td>
                         <td style="padding:0.75rem;border-bottom:1px solid #eef1f6;">
+                            @php
+                                $chargePayload = $charge->only(['name', 'code', 'amount', 'frequency', 'next_due_date', 'description']);
+                            @endphp
                             <button
                                 type="button"
                                 class="btn btn-secondary edit-charge"
                                 data-action="{{ route('charges.update', $charge) }}"
-                                data-charge='@json($charge->only([\"name\",\"code\",\"amount\",\"frequency\",\"next_due_date\",\"description\"]))'
+                                data-charge='@json($chargePayload, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT)'
                             >
                                 Edit
                             </button>
