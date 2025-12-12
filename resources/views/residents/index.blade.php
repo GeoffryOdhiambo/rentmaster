@@ -81,7 +81,7 @@
                                 <td data-label="Email">{{ $resident->email ?? 'N/A' }}</td>
                                 <td>
                                     @php
-                                        $residentPayload = $resident->only(['name', 'plot_number', 'mobile_number', 'email', 'receipt_number', 'amount']);
+                                    $residentPayload = $resident->only(['name', 'plot_number', 'mobile_number', 'email']);
                                     @endphp
                                     <button
                                         type="button"
@@ -147,14 +147,6 @@
                     <span>Email</span>
                     <input type="email" name="email">
                 </label>
-                <label>
-                    <span>Receipt number</span>
-                    <input type="text" name="receipt_number">
-                </label>
-                <label>
-                    <span>Default amount</span>
-                    <input type="number" step="0.01" name="amount">
-                </label>
                 <div class="modal-actions">
                     <button class="btn btn-secondary" type="button" data-close-edit>Cancel</button>
                     <button class="btn btn-primary" type="submit">Save changes</button>
@@ -198,8 +190,6 @@
             editForm.plot_number.value = data.plot_number || '';
             editForm.mobile_number.value = data.mobile_number || '';
             editForm.email.value = data.email || '';
-            editForm.receipt_number.value = data.receipt_number || '';
-            editForm.amount.value = data.amount ?? '';
             editModal?.classList.add('open');
             editModal?.setAttribute('aria-hidden', 'false');
         }
