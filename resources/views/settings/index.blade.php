@@ -109,7 +109,7 @@
                 <h3 style="margin:0;">Generate monthly invoices</h3>
                 <p class="muted">Create invoices for every resident based on a service charge.</p>
             </div>
-            <button class="btn btn-primary" type="button" id="openInvoiceModal" {{ $serviceCharges->isEmpty() ? 'disabled' : '' }}>
+            <button class="btn btn-primary" type="button" id="openInvoiceModal">
                 Generate invoices
             </button>
         </div>
@@ -165,15 +165,18 @@
                     <select name="service_charge_id" required>
                         <option value="">Select charge</option>
                         @foreach ($serviceCharges as $charge)
+                        @forelse ($serviceCharges as $charge)
                             <option value="{{ $charge->id }}" @selected((int) old('service_charge_id') === $charge->id)>
                                 {{ $charge->name }} (KES {{ number_format((float) $charge->amount, 2) }})
                             </option>
-                        @endforeach
+                        @empty
+                            <option value="" disabled selected>No service charges available</option>
+                        @endforelse
                     </select>
                 </label>
                 <div class="modal-actions">
                     <button class="btn btn-secondary" type="button" data-close-generate>Cancel</button>
-                    <button class="btn btn-primary" type="submit">Generate</button>
+                    <button class="btn btn-primary" type="submit" {{ $serviceCharges->isEmpty() ? 'disabled' : '' }}>Generate</button>
                 </div>
             </form>
         </div>

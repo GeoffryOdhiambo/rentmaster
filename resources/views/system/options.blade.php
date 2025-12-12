@@ -61,7 +61,7 @@
                 </div>
             </div>
 
-            <p class="muted">Logos are stored securely and will override the default “EstateAdmin” text logo.</p>
+            <p class="muted">Logos are stored securely and will override the default "EstateAdmin" text logo.</p>
 
             <div class="modal-actions" style="justify-content:flex-start;">
                 <button class="btn btn-primary" type="submit">Save changes</button>
