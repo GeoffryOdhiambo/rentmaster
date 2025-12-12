@@ -37,5 +37,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/invoices/{invoice}', [InvoiceController::class, 'show'])->name('invoices.show');
     Route::get('/invoices/{invoice}/print', [InvoiceController::class, 'print'])->name('invoices.print');
 
+    Route::view('/settings', 'settings.index')->name('settings.index');
+
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 });
