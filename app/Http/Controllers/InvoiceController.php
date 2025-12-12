@@ -6,9 +6,12 @@ use App\Models\Invoice;
 use App\Models\InvoiceItem;
 use App\Models\Resident;
 use App\Models\ServiceCharge;
+use App\Support\BusinessContext;
+use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class InvoiceController extends Controller
@@ -106,6 +109,84 @@ class InvoiceController extends Controller
             'invoice' => $invoice,
             'navStats' => $this->navigationStats(),
         ]);
+    }
+
+    public function generateForCharge(Request $request): RedirectResponse
+    {
+        $business = BusinessContext::get() ?? $request->user()?->business;
+        abort_unless($business, 403, 'No active workspace selected.');
+
+        $data = $request->validate([
+            'year' => ['required', 'integer', 'between:2020,2100'],
+            'month' => ['required', 'integer', 'between:1,12'],
+            'service_charge_id' => [
+                'required',
+                Rule::exists('service_charges', 'id')->where(fn ($query) => $query->where('business_id', $business->id)),
+            ],
+        ]);
+
+        $issueDate = Carbon::create($data['year'], $data['month'], 1, 0, 0, 0, 'UTC');
+        $dueDate = (clone $issueDate)->endOfMonth();
+
+        $charge = ServiceCharge::where('business_id', $business->id)->findOrFail($data['service_charge_id']);
+        $residents = Resident::where('business_id', $business->id)->orderBy('name')->get();
+
+        if ($residents->isEmpty()) {
+            return back()->withErrors(['generate_invoices' => 'No residents available for invoice generation.']);
+        }
+
+        $alreadyInvoiced = Invoice::query()
+            ->where('business_id', $business->id)
+            ->whereYear('issue_date', $issueDate->year)
+            ->whereMonth('issue_date', $issueDate->month)
+            ->whereHas('items', fn ($items) => $items->where('service_charge_id', $charge->id))
+            ->pluck('resident_id')
+            ->all();
+
+        $created = 0;
+
+        foreach ($residents as $resident) {
+            if (in_array($resident->id, $alreadyInvoiced, true)) {
+                continue;
+            }
+
+            $number = $this->generateInvoiceNumber($issueDate->toDateString());
+            $description = sprintf('%s - %s %s', $charge->name, $issueDate->format('F'), $issueDate->year);
+            $amount = (float) $charge->amount;
+
+            $invoice = Invoice::create([
+                'business_id' => $business->id,
+                'resident_id' => $resident->id,
+                'number' => $number,
+                'issue_date' => $issueDate,
+                'due_date' => $dueDate,
+                'total' => $amount,
+                'balance' => $amount,
+                'status' => 'issued',
+                'notes' => $description,
+            ]);
+
+            $invoice->items()->create([
+                'business_id' => $business->id,
+                'service_charge_id' => $charge->id,
+                'description' => $description,
+                'quantity' => 1,
+                'unit_price' => $amount,
+                'line_total' => $amount,
+            ]);
+
+            $created++;
+        }
+
+        if ($created === 0) {
+            return redirect()
+                ->route('settings.index')
+                ->with('status', 'All residents already have invoices for that period and charge.');
+        }
+
+        return redirect()
+            ->route('settings.index')
+            ->with('status', sprintf('Generated %d invoices for %s (%s %d).', $created, $charge->name, $issueDate->format('F'), $issueDate->year));
     }
 
     protected function generateInvoiceNumber(string $issueDate): string

@@ -1,9 +1,17 @@
+@php
+    $systemSettings = \App\Support\SystemSettings::get();
+@endphp
 ﻿<!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>@yield('title', 'EstateAdmin')</title>
+        <title>@yield('title', $systemSettings->site_name ?? 'EstateAdmin')</title>
+        @if ($systemSettings->favicon_url)
+            <link rel="icon" type="image/png" href="{{ $systemSettings->favicon_url }}">
+        @else
+            <link rel="icon" href="{{ asset('favicon.ico') }}">
+        @endif
         <style>
             :root {
                 color-scheme: light;
@@ -43,6 +51,12 @@
                 font-weight: 700;
                 font-size: 1.4rem;
                 color: #f0b429;
+            }
+
+            .brand img {
+                max-height: 36px;
+                width: auto;
+                display: block;
             }
 
             .workspace-card {
@@ -425,7 +439,13 @@
         @endphp
         <div class="app-shell">
             <aside class="sidebar">
-                <div class="brand">EstateAdmin</div>
+                <div class="brand">
+                    @if ($systemSettings->logo_url)
+                        <img src="{{ $systemSettings->logo_url }}" alt="{{ $systemSettings->site_name }}">
+                    @else
+                        {{ $systemSettings->site_name ?? 'EstateAdmin' }}
+                    @endif
+                </div>
                 <div class="workspace-card">
                     <p>WORKSPACE</p>
                     <h2>{{ $workspace->name ?? ($isPlatformAdmin ? 'No workspace selected' : 'No workspace linked') }}</h2>
@@ -449,6 +469,10 @@
                             <span>Businesses</span>
                             <span class="menu-count">&gt;</span>
                         </a>
+                        <a href="{{ route('system.options.index') }}" class="menu-item menu-item--plain {{ request()->routeIs('system.options.*') ? 'active' : '' }}">
+                            <span>System options</span>
+                            <span class="menu-count">&gt;</span>
+                        </a>
                     @endif
                     @if (! $isPlatformAdmin)
                         <a href="{{ route('dashboard') }}" class="menu-item {{ request()->routeIs('dashboard') ? 'active' : '' }}">
@@ -461,7 +485,7 @@
                         </a>
                         <a href="{{ route('resident-categories.index') }}" class="menu-item {{ request()->routeIs('resident-categories.*') ? 'active' : '' }}">
                             <span>Categories</span>
-                            <span class="menu-count">{{ $navStats['categories'] ?? 0 }}</span>
+                            <span class="menu-count">{{ $navStats['residents'] ?? 0 }}</span>
                         </a>
                         <a href="{{ route('charges.index') }}" class="menu-item {{ request()->routeIs('charges.*') ? 'active' : '' }}">
                             <span>Service charges</span>

@@ -23,7 +23,7 @@ class SetBusiness
             $activeBusinessId = $request->session()->get('active_business_id') ?? $user->business_id;
             if ($activeBusinessId) {
                 $business = Business::find($activeBusinessId);
-            } elseif (! $request->routeIs('businesses.*', 'logout')) {
+            } elseif (! $request->routeIs('businesses.*', 'system.options.*', 'logout')) {
                 BusinessContext::set(null);
                 view()->share('currentBusiness', null);
 

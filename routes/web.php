@@ -9,6 +9,8 @@ use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ResidentCategoryController;
 use App\Http\Controllers\ResidentController;
 use App\Http\Controllers\ServiceChargeController;
+use App\Http\Controllers\SettingsController;
+use App\Http\Controllers\SystemOptionController;
 use App\Http\Controllers\TrialController;
 use Illuminate\Support\Facades\Route;
 
@@ -24,6 +26,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
     Route::get('/businesses', [BusinessController::class, 'index'])->name('businesses.index');
     Route::post('/businesses/{business}/switch', [BusinessController::class, 'switch'])->name('businesses.switch');
+    Route::get('/system/options', [SystemOptionController::class, 'index'])->name('system.options.index');
+    Route::post('/system/options', [SystemOptionController::class, 'update'])->name('system.options.update');
     Route::get('/residents/categories', [ResidentCategoryController::class, 'index'])->name('resident-categories.index');
     Route::post('/residents/categories', [ResidentCategoryController::class, 'store'])->name('resident-categories.store');
     Route::get('/residents', [ResidentController::class, 'index'])->name('residents.index');
@@ -44,10 +48,11 @@ Route::middleware('auth')->group(function () {
     Route::post('/invoices', [InvoiceController::class, 'store'])->name('invoices.store');
     Route::get('/invoices/{invoice}', [InvoiceController::class, 'show'])->name('invoices.show');
     Route::get('/invoices/{invoice}/print', [InvoiceController::class, 'print'])->name('invoices.print');
+    Route::post('/invoices/generate', [InvoiceController::class, 'generateForCharge'])->name('invoices.generate');
 
     Route::get('/users', [BusinessUserController::class, 'index'])->name('users.index');
     Route::post('/users', [BusinessUserController::class, 'store'])->name('users.store');
-    Route::view('/settings', 'settings.index')->name('settings.index');
+    Route::get('/settings', SettingsController::class)->name('settings.index');
 
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 });
