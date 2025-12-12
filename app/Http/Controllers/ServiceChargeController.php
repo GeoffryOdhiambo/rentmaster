@@ -13,60 +13,15 @@ class ServiceChargeController extends Controller
 {
     public function index(): View
     {
-        $definitions = config('service-charges.defaults', []);
         $chargeQuery = ServiceCharge::query()->orderBy('name');
         if ($business = BusinessContext::get()) {
             $chargeQuery->where('business_id', $business->id);
         }
-        $charges = $chargeQuery->get();
-        $defaultCharges = $charges
-            ->whereIn('code', array_keys($definitions))
-            ->keyBy('code');
 
         return view('charges.index', [
-            'definitions' => $definitions,
-            'charges' => $charges,
-            'defaultCharges' => $defaultCharges,
+            'charges' => $chargeQuery->get(),
             'navStats' => $this->navigationStats(),
         ]);
-    }
-
-    public function update(Request $request): RedirectResponse
-    {
-        $definitions = config('service-charges.defaults', []);
-        $rules = [];
-
-        $businessId = BusinessContext::get()?->id;
-
-        foreach ($definitions as $code => $definition) {
-            $rules["charges.$code.name"] = ['required', 'string', 'max:255'];
-            $rules["charges.$code.amount"] = ['required', 'numeric', 'min:0'];
-            $rules["charges.$code.frequency"] = ['nullable', 'string', 'max:100'];
-            $rules["charges.$code.description"] = ['nullable', 'string'];
-        }
-
-        $validated = $request->validate($rules);
-
-        foreach ($definitions as $code => $definition) {
-            $payload = $validated['charges'][$code] ?? [];
-
-            ServiceCharge::updateOrCreate(
-                [
-                    'code' => $code,
-                    'business_id' => $businessId,
-                ],
-                [
-                    'name' => $payload['name'] ?? $definition['label'],
-                    'amount' => $payload['amount'] ?? ($definition['amount'] ?? 0),
-                    'frequency' => $payload['frequency'] ?? ($definition['frequency'] ?? 'One-time'),
-                    'description' => $payload['description'] ?? null,
-                ]
-            );
-        }
-
-        return redirect()
-            ->route('charges.index')
-            ->with('status', 'Service charges updated.');
     }
 
     public function store(Request $request): RedirectResponse
@@ -90,6 +45,7 @@ class ServiceChargeController extends Controller
         $data['code'] = $data['code'] ?: uniqid('charge_');
 
         ServiceCharge::create([
+            'business_id' => $businessId,
             'code' => $data['code'],
             'name' => $data['name'],
             'amount' => $data['amount'],

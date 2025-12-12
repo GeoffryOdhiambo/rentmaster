@@ -26,8 +26,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/residents/import', [ResidentController::class, 'import'])->name('residents.import');
 
     Route::get('/charges', [ServiceChargeController::class, 'index'])->name('charges.index');
-    Route::post('/charges', [ServiceChargeController::class, 'update'])->name('charges.update');
-    Route::post('/charges/new', [ServiceChargeController::class, 'store'])->name('charges.store');
+    Route::post('/charges', [ServiceChargeController::class, 'store'])->name('charges.store');
 
     Route::get('/payments', [PaymentController::class, 'index'])->name('payments.index');
     Route::post('/payments', [PaymentController::class, 'store'])->name('payments.store');

@@ -14,7 +14,6 @@
             </div>
             <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
                 <button class="btn btn-primary" type="button" id="openNewCharge">+ Add service charge</button>
-                <button class="btn btn-secondary" type="button" id="openModal">Edit defaults</button>
                 <a class="btn btn-secondary" href="{{ route('residents.index') }}">&larr; Back to residents</a>
             </div>
         </div>
@@ -53,42 +52,6 @@
 @endsection
 
 @push('modals')
-    <div class="modal" id="modal" aria-hidden="true">
-        <div class="modal-panel" role="dialog" aria-modal="true">
-            <div class="card-header" style="padding:0;margin-bottom:1rem;">
-                <h3 style="margin:0;">Update default charges</h3>
-                <button type="button" class="btn btn-secondary" data-close-modal>Close</button>
-            </div>
-            <form method="POST" action="{{ route('charges.update') }}" style="display:grid;gap:1rem;">
-                @csrf
-                @foreach ($definitions as $code => $definition)
-                    @php $charge = $defaultCharges->get($code); @endphp
-                    <div class="panel" style="background:#f8fafc;border-radius:14px;border:1px solid #e2e8f0;">
-                        <strong>{{ $definition['label'] }}</strong>
-                        <label style="margin-top:0.6rem;">
-                            <span>Amount (KES)</span>
-                            <input type="number" min="0" step="0.01" name="charges[{{ $code }}][amount]" value="{{ old("charges.$code.amount", $charge->amount ?? $definition['amount']) }}">
-                            @error("charges.$code.amount") <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
-                        </label>
-                        <label>
-                            <span>Frequency</span>
-                            <input type="text" name="charges[{{ $code }}][frequency]" value="{{ old("charges.$code.frequency", $charge->frequency ?? $definition['frequency']) }}">
-                            @error("charges.$code.frequency") <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
-                        </label>
-                        <label>
-                            <span>Description</span>
-                            <textarea name="charges[{{ $code }}][description]">{{ old("charges.$code.description", $charge->description ?? $definition['description']) }}</textarea>
-                            @error("charges.$code.description") <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
-                        </label>
-                    </div>
-                @endforeach
-                <div style="text-align:right;">
-                    <button class="btn btn-primary" type="submit">Save</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
     <div class="modal" id="newChargeModal" aria-hidden="true">
         <div class="modal-panel" role="dialog" aria-modal="true">
             <div class="card-header" style="padding:0;margin-bottom:1rem;">
@@ -132,39 +95,27 @@
 
 @push('scripts')
     <script>
-        const modal = document.getElementById('modal');
         const newChargeModal = document.getElementById('newChargeModal');
-        const openModalBtn = document.getElementById('openModal');
         const openNewChargeBtn = document.getElementById('openNewCharge');
         const closeButtons = document.querySelectorAll('[data-close-modal]');
 
         const open = (target) => target?.classList.add('open');
         const close = (target) => target?.classList.remove('open');
 
-        openModalBtn?.addEventListener('click', () => open(modal));
         openNewChargeBtn?.addEventListener('click', () => open(newChargeModal));
 
         closeButtons.forEach((btn) => btn.addEventListener('click', () => {
-            close(modal);
             close(newChargeModal);
         }));
 
-        [modal, newChargeModal].forEach((panel) => {
-            panel?.addEventListener('click', (event) => {
-                if (event.target === panel) {
-                    close(panel);
-                }
-            });
+        newChargeModal?.addEventListener('click', (event) => {
+            if (event.target === newChargeModal) {
+                close(newChargeModal);
+            }
         });
 
         @if ($errors->any())
-            @if ($errors->has('name') || $errors->has('amount') || $errors->has('code'))
-                open(newChargeModal);
-            @else
-                open(modal);
-            @endif
-        @elseif (session('status'))
-            open(modal);
+            open(newChargeModal);
         @endif
     </script>
 @endpush
