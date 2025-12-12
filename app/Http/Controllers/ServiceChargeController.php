@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\ServiceCharge;
+use App\Support\BusinessContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class ServiceChargeController extends Controller
@@ -12,15 +14,15 @@ class ServiceChargeController extends Controller
     public function index(): View
     {
         $definitions = config('service-charges.defaults', []);
-
-        $charges = ServiceCharge::query()
+        $charges = ServiceCharge::orderBy('name')->get();
+        $defaultCharges = $charges
             ->whereIn('code', array_keys($definitions))
-            ->get()
             ->keyBy('code');
 
         return view('charges.index', [
             'definitions' => $definitions,
             'charges' => $charges,
+            'defaultCharges' => $defaultCharges,
             'navStats' => $this->navigationStats(),
         ]);
     }
@@ -60,16 +62,26 @@ class ServiceChargeController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        $businessId = BusinessContext::get()?->id;
+
+        $codeRules = ['nullable', 'string', 'max:100'];
+        if ($businessId) {
+            $codeRules[] = Rule::unique('service_charges', 'code')
+                ->where(fn ($query) => $query->where('business_id', $businessId));
+        }
+
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'code' => ['nullable', 'string', 'max:100'],
+            'code' => $codeRules,
             'amount' => ['required', 'numeric', 'min:0'],
             'frequency' => ['nullable', 'string', 'max:100'],
             'description' => ['nullable', 'string'],
         ]);
 
+        $data['code'] = $data['code'] ?: uniqid('charge_');
+
         ServiceCharge::create([
-            'code' => $data['code'] ?: uniqid('charge_'),
+            'code' => $data['code'],
             'name' => $data['name'],
             'amount' => $data['amount'],
             'frequency' => $data['frequency'] ?: null,

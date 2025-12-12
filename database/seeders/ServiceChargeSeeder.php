@@ -1,10 +1,10 @@
 <?php
 
-namespace Database\Seeders;
+namespace Database\\Seeders;
 
-use App\Models\Business;
-use App\Models\ServiceCharge;
-use Illuminate\Database\Seeder;
+use App\\Models\\Business;
+use App\\Models\\ServiceCharge;
+use Illuminate\\Database\\Seeder;
 
 class ServiceChargeSeeder extends Seeder
 {
@@ -13,28 +13,28 @@ class ServiceChargeSeeder extends Seeder
      */
     public function run(): void
     {
-         = Business::query()->value('id');
+         = config('service-charges.defaults', []);
 
-        if (! ) {
+        if (empty()) {
             return;
         }
 
-         = config('service-charges.defaults', []);
-
-        foreach ( as  => ) {
-            ServiceCharge::updateOrCreate(
-                [
-                    'business_id' => ,
-                    'code' => ,
-                ],
-                [
-                    'business_id' => ,
-                    'name' => ['label'],
-                    'amount' => ['amount'],
-                    'frequency' => ['frequency'],
-                    'description' => ['description'],
-                ],
-            );
-        }
+        Business::query()->each(function (Business ) use (): void {
+            foreach ( as  => ) {
+                ServiceCharge::updateOrCreate(
+                    [
+                        'business_id' => ->id,
+                        'code' => ,
+                    ],
+                    [
+                        'business_id' => ->id,
+                        'name' => ['label'],
+                        'amount' => ['amount'],
+                        'frequency' => ['frequency'],
+                        'description' => ['description'],
+                    ],
+                );
+            }
+        });
     }
 }

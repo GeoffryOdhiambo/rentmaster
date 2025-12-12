@@ -12,20 +12,25 @@ abstract class Controller
 {
     protected function navigationStats(): array
     {
-        if (! BusinessContext::get()) {
-            return [
-                'residents' => 0,
-                'charges' => 0,
-                'invoices' => 0,
-                'payments' => 0,
-            ];
+        $business = BusinessContext::get();
+
+        $residentQuery = Resident::query();
+        $chargeQuery = ServiceCharge::query();
+        $invoiceQuery = Invoice::query();
+        $paymentQuery = Payment::query();
+
+        if ($business) {
+            $residentQuery->where('business_id', $business->id);
+            $chargeQuery->where('business_id', $business->id);
+            $invoiceQuery->where('business_id', $business->id);
+            $paymentQuery->where('business_id', $business->id);
         }
 
         return [
-            'residents' => Resident::count(),
-            'charges' => ServiceCharge::count(),
-            'invoices' => Invoice::count(),
-            'payments' => Payment::count(),
+            'residents' => $residentQuery->count(),
+            'charges' => $chargeQuery->count(),
+            'invoices' => $invoiceQuery->count(),
+            'payments' => $paymentQuery->count(),
         ];
     }
 }
