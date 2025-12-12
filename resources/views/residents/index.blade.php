@@ -80,11 +80,14 @@
                                 <td data-label="Mobile">{{ $resident->mobile_number ?? 'N/A' }}</td>
                                 <td data-label="Email">{{ $resident->email ?? 'N/A' }}</td>
                                 <td>
+                                    @php
+                                        $residentPayload = $resident->only(['name', 'plot_number', 'mobile_number', 'email', 'receipt_number', 'amount']);
+                                    @endphp
                                     <button
                                         type="button"
                                         class="btn btn-secondary edit-resident"
                                         data-action="{{ route('residents.update', $resident) }}"
-                                        data-resident="@json($resident->only(['name','plot_number','mobile_number','email','receipt_number','amount']))"
+                                        data-resident="{{ e(json_encode($residentPayload)) }}"
                                     >
                                         Edit
                                     </button>
