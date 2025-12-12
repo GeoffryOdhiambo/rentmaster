@@ -12,6 +12,10 @@ use Maatwebsite\Excel\Concerns\WithValidation;
 
 class ResidentsImport implements ToCollection, WithHeadingRow, SkipsEmptyRows, WithValidation
 {
+    public function __construct(protected ?int $businessId = null)
+    {
+    }
+
     /**
      * Handle the imported rows.
      */
@@ -29,6 +33,8 @@ class ResidentsImport implements ToCollection, WithHeadingRow, SkipsEmptyRows, W
                 ? ['receipt_number' => $receiptNumber]
                 : ['name' => $row['name'], 'plot_number' => $plotNumber];
 
+            $match['business_id'] = $this->businessId;
+
             Resident::updateOrCreate($match, [
                 'name' => $row['name'],
                 'amount' => $this->numericValue($row['amount'] ?? null),
@@ -36,6 +42,7 @@ class ResidentsImport implements ToCollection, WithHeadingRow, SkipsEmptyRows, W
                 'mobile_number' => $this->stringValue($row['mobile_no'] ?? $row['mobile'] ?? $row['mobile_number'] ?? null),
                 'email' => $this->stringValue($row['email'] ?? null),
                 'receipt_number' => $receiptNumber,
+                'business_id' => $this->businessId,
             ]);
         }
     }
