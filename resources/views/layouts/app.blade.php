@@ -450,38 +450,40 @@
                             <span class="menu-count">&gt;</span>
                         </a>
                     @endif
-                    <a href="{{ route('dashboard') }}" class="menu-item {{ request()->routeIs('dashboard') ? 'active' : '' }}">
-                        <span>Dashboard</span>
-                        <span class="menu-count">{{ $navStats['residents'] ?? 0 }}</span>
-                    </a>
-                    <a href="{{ route('residents.index') }}" class="menu-item {{ request()->routeIs('residents.*') ? 'active' : '' }}">
-                        <span>Residents</span>
-                        <span class="menu-count">{{ $navStats['residents'] ?? 0 }}</span>
-                    </a>
-                    <a href="{{ route('resident-categories.index') }}" class="menu-item {{ request()->routeIs('resident-categories.*') ? 'active' : '' }}">
-                        <span>Categories</span>
-                        <span class="menu-count">{{ $navStats['categories'] ?? 0 }}</span>
-                    </a>
-                    <a href="{{ route('charges.index') }}" class="menu-item {{ request()->routeIs('charges.*') ? 'active' : '' }}">
-                        <span>Service charges</span>
-                        <span class="menu-count">{{ $navStats['charges'] ?? 0 }}</span>
-                    </a>
-                    <a href="{{ route('invoices.index') }}" class="menu-item {{ request()->routeIs('invoices.*') ? 'active' : '' }}">
-                        <span>Invoices</span>
-                        <span class="menu-count">{{ $navStats['invoices'] ?? 0 }}</span>
-                    </a>
-                    <a href="{{ route('payments.index') }}" class="menu-item {{ request()->routeIs('payments.*') ? 'active' : '' }}">
-                        <span>Payments</span>
-                        <span class="menu-count">{{ $navStats['payments'] ?? 0 }}</span>
-                    </a>
-                    <a href="{{ route('users.index') }}" class="menu-item menu-item--plain {{ request()->routeIs('users.*') ? 'active' : '' }}">
-                        <span>Users</span>
-                        <span class="menu-count">&gt;</span>
-                    </a>
-                    <a href="{{ route('settings.index') }}" class="menu-item menu-item--plain {{ request()->routeIs('settings.*') ? 'active' : '' }}">
-                        <span>Settings</span>
-                        <span class="menu-count">&gt;</span>
-                    </a>
+                    @if (! $isPlatformAdmin)
+                        <a href="{{ route('dashboard') }}" class="menu-item {{ request()->routeIs('dashboard') ? 'active' : '' }}">
+                            <span>Dashboard</span>
+                            <span class="menu-count">{{ $navStats['residents'] ?? 0 }}</span>
+                        </a>
+                        <a href="{{ route('residents.index') }}" class="menu-item {{ request()->routeIs('residents.*') ? 'active' : '' }}">
+                            <span>Residents</span>
+                            <span class="menu-count">{{ $navStats['residents'] ?? 0 }}</span>
+                        </a>
+                        <a href="{{ route('resident-categories.index') }}" class="menu-item {{ request()->routeIs('resident-categories.*') ? 'active' : '' }}">
+                            <span>Categories</span>
+                            <span class="menu-count">{{ $navStats['categories'] ?? 0 }}</span>
+                        </a>
+                        <a href="{{ route('charges.index') }}" class="menu-item {{ request()->routeIs('charges.*') ? 'active' : '' }}">
+                            <span>Service charges</span>
+                            <span class="menu-count">{{ $navStats['charges'] ?? 0 }}</span>
+                        </a>
+                        <a href="{{ route('invoices.index') }}" class="menu-item {{ request()->routeIs('invoices.*') ? 'active' : '' }}">
+                            <span>Invoices</span>
+                            <span class="menu-count">{{ $navStats['invoices'] ?? 0 }}</span>
+                        </a>
+                        <a href="{{ route('payments.index') }}" class="menu-item {{ request()->routeIs('payments.*') ? 'active' : '' }}">
+                            <span>Payments</span>
+                            <span class="menu-count">{{ $navStats['payments'] ?? 0 }}</span>
+                        </a>
+                        <a href="{{ route('users.index') }}" class="menu-item menu-item--plain {{ request()->routeIs('users.*') ? 'active' : '' }}">
+                            <span>Users</span>
+                            <span class="menu-count">&gt;</span>
+                        </a>
+                        <a href="{{ route('settings.index') }}" class="menu-item menu-item--plain {{ request()->routeIs('settings.*') ? 'active' : '' }}">
+                            <span>Settings</span>
+                            <span class="menu-count">&gt;</span>
+                        </a>
+                    @endif
                 </nav>
                 <div class="sidebar-footer">
                     <span>Docs</span>
