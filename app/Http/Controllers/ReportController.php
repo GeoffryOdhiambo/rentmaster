@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\FinancialLedgerEntry;
+use App\Models\Payment;
 use App\Support\BusinessContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -66,6 +67,24 @@ class ReportController extends Controller
             ->get();
 
         return view('reports.monthly-invoices', [
+            'summary' => $summary,
+            'navStats' => $this->navigationStats(),
+        ]);
+    }
+
+    public function monthlyPayments(Request $request): View
+    {
+        $business = BusinessContext::get() ?? $request->user()?->business;
+        abort_unless($business, 403);
+
+        $summary = Payment::query()
+            ->selectRaw('DATE_FORMAT(paid_on, "%Y-%m") as period, COUNT(*) as payment_count, SUM(amount) as total_sum')
+            ->where('business_id', $business->id)
+            ->groupBy('period')
+            ->orderByDesc('period')
+            ->get();
+
+        return view('reports.monthly-payments', [
             'summary' => $summary,
             'navStats' => $this->navigationStats(),
         ]);
