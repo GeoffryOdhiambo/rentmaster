@@ -57,4 +57,27 @@ class ServiceChargeController extends Controller
             ->route('charges.index')
             ->with('status', 'Service charges updated.');
     }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'code' => ['nullable', 'string', 'max:100'],
+            'amount' => ['required', 'numeric', 'min:0'],
+            'frequency' => ['nullable', 'string', 'max:100'],
+            'description' => ['nullable', 'string'],
+        ]);
+
+        ServiceCharge::create([
+            'code' => $data['code'] ?: uniqid('charge_'),
+            'name' => $data['name'],
+            'amount' => $data['amount'],
+            'frequency' => $data['frequency'] ?: null,
+            'description' => $data['description'] ?? null,
+        ]);
+
+        return redirect()
+            ->route('charges.index')
+            ->with('status', 'New service charge added.');
+    }
 }

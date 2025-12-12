@@ -94,7 +94,7 @@ class ResidentController extends Controller
         ]);
 
         if ($request->boolean('clear_existing')) {
-            Resident::truncate();
+            Resident::query()->delete();
         }
 
         try {
