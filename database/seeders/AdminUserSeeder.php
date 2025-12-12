@@ -35,6 +35,7 @@ class AdminUserSeeder extends Seeder
             [
                 'business_id' => $business->id,
                 'name' => $name,
+                'role' => 'admin',
                 'password' => Hash::make($password),
             ],
         );
