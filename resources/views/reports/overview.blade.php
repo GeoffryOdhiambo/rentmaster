@@ -32,6 +32,12 @@
                 <p class="muted">Monitor inflows per month and compare collections trends with invoices.</p>
                 <span class="tag" style="margin-top:1rem;">View payments</span>
             </a>
+            <a class="panel" href="{{ route('reports.residents.statements') }}" style="text-decoration:none;color:inherit;border:1px solid #e2e8f0;box-shadow:0 10px 20px rgba(15,23,42,0.05);">
+                <p class="eyebrow" style="margin:0;color:#94a3b8;">Residents</p>
+                <h3 style="margin:0.4rem 0;">Resident statements</h3>
+                <p class="muted">Compare what each household has been billed versus paid, with balances highlighted.</p>
+                <span class="tag" style="margin-top:1rem;">View statements</span>
+            </a>
         </div>
     </section>
 @endsection
