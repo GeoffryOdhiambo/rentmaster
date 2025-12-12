@@ -28,7 +28,7 @@ return new class extends Migration
         });
 
         Schema::table('service_charges', function (Blueprint $table) {
-            $table->unique(['business_id', 'code']);
+            $table->unique(['business_id', 'code'], 'service_charges_business_id_code_unique');
         });
 
         Schema::table('invoices', function (Blueprint $table) {

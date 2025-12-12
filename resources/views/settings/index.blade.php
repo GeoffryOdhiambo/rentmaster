@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Workspace settings • EstateAdmin')
+@section('title', 'Workspace settings - EstateAdmin')
 @section('page-breadcrumb', 'Workspace / Settings')
 @section('page-title', 'Workspace settings')
 @section('page-subtitle', 'Keep your workspace profile and ownership details up to date.')
@@ -18,7 +18,7 @@
                 <h2 style="margin: 0;">{{ $workspace->name ?? 'Workspace not set' }}</h2>
                 <p class="muted">Review the public details that appear on invoices, notices, and invites.</p>
             </div>
-            <a href="{{ route('dashboard') }}" class="btn btn-secondary">← Back to dashboard</a>
+            <a href="{{ route('dashboard') }}" class="btn btn-secondary">Back to dashboard</a>
         </div>
         <div class="grid" style="margin-top: 1.5rem;">
             <div>
