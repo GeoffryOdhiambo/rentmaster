@@ -244,6 +244,88 @@
         </section>
 
         <section class="py-14">
+            <div class="grid gap-10 lg:grid-cols-12 lg:items-start">
+                <div class="lg:col-span-5">
+                    <div class="text-xs font-semibold uppercase tracking-[0.18em] text-white/55">Payments</div>
+                    <h2 class="mt-3 font-display text-3xl font-semibold tracking-tight text-white md:text-4xl">
+                        M-Pesa service charge collection & reconciliation
+                    </h2>
+                    <p class="mt-4 text-base leading-7 text-white/70">
+                        Pages built for payment and collections intent: automated service charge collection, service charge payment system Kenya,
+                        estate billing with M-Pesa, Paybill integration messaging, and reconciliation workflows.
+                    </p>
+                    <div class="mt-6 flex flex-wrap gap-3">
+                        <a href="{{ route('payments.landing.index') }}" class="inline-flex items-center justify-center rounded-xl border border-white/15 bg-white/5 px-5 py-3 text-sm font-semibold text-white/90 hover:bg-white/10">
+                            Payments pages
+                        </a>
+                        <a href="{{ route('integrations.index') }}" class="inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-semibold text-white/70 hover:text-white">
+                            Integrations pages
+                        </a>
+                    </div>
+                </div>
+                <div class="lg:col-span-7">
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <a href="{{ route('integrations.show', 'mpesa-service-charge-collection') }}" class="rounded-3xl border border-white/10 bg-white/5 p-6 hover:bg-white/10">
+                            <div class="text-sm font-semibold text-white">M-Pesa service charge collection</div>
+                            <div class="mt-2 text-sm leading-6 text-white/70">Clear invoices, accurate balances, and statement-driven follow-ups.</div>
+                        </a>
+                        <a href="{{ route('integrations.show', 'service-charge-paybill-integration') }}" class="rounded-3xl border border-white/10 bg-white/5 p-6 hover:bg-white/10">
+                            <div class="text-sm font-semibold text-white">Service charge Paybill integration</div>
+                            <div class="mt-2 text-sm leading-6 text-white/70">Integration-ready workflows backed by clean reconciliation.</div>
+                        </a>
+                        <a href="{{ route('payments.landing.show', 'service-charge-payment-system-kenya') }}" class="rounded-3xl border border-white/10 bg-white/5 p-6 hover:bg-white/10">
+                            <div class="text-sm font-semibold text-white">Service charge payment system Kenya</div>
+                            <div class="mt-2 text-sm leading-6 text-white/70">Kenya-focused billing + payment tracking with reporting.</div>
+                        </a>
+                        <a href="{{ route('payments.landing.show', 'estate-payment-reconciliation-system') }}" class="rounded-3xl border border-white/10 bg-white/5 p-6 hover:bg-white/10">
+                            <div class="text-sm font-semibold text-white">Estate payment reconciliation system</div>
+                            <div class="mt-2 text-sm leading-6 text-white/70">Apply payments to invoices and keep balances accurate.</div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="py-14">
+            <div class="rounded-3xl border border-white/10 bg-white/5 p-8 md:p-10">
+                <div class="flex flex-wrap items-end justify-between gap-6">
+                    <div class="max-w-2xl">
+                        <div class="text-xs font-semibold uppercase tracking-[0.18em] text-white/55">Blog</div>
+                        <h2 class="mt-3 font-display text-3xl font-semibold tracking-tight text-white md:text-4xl">
+                            Guides to reduce arrears and improve collections
+                        </h2>
+                        <p class="mt-4 text-base leading-7 text-white/70">
+                            Educational posts for estate teams: how to manage service charges effectively, reduce arrears,
+                            and move from manual spreadsheets to automated billing and reconciliation.
+                        </p>
+                    </div>
+                    <a href="{{ route('blog.index') }}" class="inline-flex items-center justify-center rounded-xl border border-white/15 bg-white/5 px-5 py-3 text-sm font-semibold text-white/90 hover:bg-white/10">
+                        Read the blog
+                    </a>
+                </div>
+
+                <div class="mt-8 grid gap-4 md:grid-cols-2">
+                    <a href="{{ route('blog.show', 'how-to-reduce-service-charge-arrears') }}" class="rounded-3xl border border-white/10 bg-slate-950/30 p-6 hover:bg-white/10">
+                        <div class="text-sm font-semibold text-white">How to reduce service charge arrears</div>
+                        <div class="mt-2 text-sm leading-6 text-white/70">Practical steps: consistent billing, accurate balances, and statements.</div>
+                    </a>
+                    <a href="{{ route('blog.show', 'manual-vs-automated-service-charge-billing') }}" class="rounded-3xl border border-white/10 bg-slate-950/30 p-6 hover:bg-white/10">
+                        <div class="text-sm font-semibold text-white">Manual vs automated service charge billing</div>
+                        <div class="mt-2 text-sm leading-6 text-white/70">Why automation reduces disputes and reconciliation workload.</div>
+                    </a>
+                    <a href="{{ route('blog.show', 'service-charge-collection-challenges') }}" class="rounded-3xl border border-white/10 bg-slate-950/30 p-6 hover:bg-white/10">
+                        <div class="text-sm font-semibold text-white">Service charge collection challenges</div>
+                        <div class="mt-2 text-sm leading-6 text-white/70">Fix workflow issues that block collections and follow-up.</div>
+                    </a>
+                    <a href="{{ route('blog.show', 'managing-estate-finances-digitally') }}" class="rounded-3xl border border-white/10 bg-slate-950/30 p-6 hover:bg-white/10">
+                        <div class="text-sm font-semibold text-white">Managing estate finances digitally</div>
+                        <div class="mt-2 text-sm leading-6 text-white/70">From spreadsheets to consistent billing, payments, and reporting.</div>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <section class="py-14">
             <div class="rounded-3xl border border-white/10 bg-white/5 p-8 md:p-10">
                 <div class="flex flex-wrap items-end justify-between gap-6">
                     <div class="max-w-2xl">
