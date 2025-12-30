@@ -455,6 +455,18 @@
             <div class="mt-8 grid gap-4 md:grid-cols-3">
                 @include('partials.pricing-cards', ['plans' => $plans ?? collect(), 'trialHref' => '#trial'])
             </div>
+
+            <div class="mt-6 flex flex-wrap gap-3">
+                <a href="{{ route('compare.index') }}" class="inline-flex items-center justify-center rounded-xl border border-white/15 bg-white/5 px-5 py-3 text-sm font-semibold text-white/90 hover:bg-white/10">
+                    Pricing & comparison pages
+                </a>
+                <a href="{{ route('compare.show', 'best-estate-management-system-kenya') }}" class="inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-semibold text-white/70 hover:text-white">
+                    Best estate management system in Kenya
+                </a>
+                <a href="{{ route('compare.show', 'best-service-charge-software') }}" class="inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-semibold text-white/70 hover:text-white">
+                    Best service charge software
+                </a>
+            </div>
         </section>
 
         <section class="py-14">

@@ -78,6 +78,7 @@
             <a class="rounded-full px-3 py-2 text-sm text-white/70 hover:text-white hover:bg-white/5" href="{{ route('payments.landing.index') }}">Payments</a>
             <a class="rounded-full px-3 py-2 text-sm text-white/70 hover:text-white hover:bg-white/5" href="{{ route('integrations.index') }}">Integrations</a>
             <a class="rounded-full px-3 py-2 text-sm text-white/70 hover:text-white hover:bg-white/5" href="{{ route('blog.index') }}">Blog</a>
+            <a class="rounded-full px-3 py-2 text-sm text-white/70 hover:text-white hover:bg-white/5" href="{{ route('compare.index') }}">Compare</a>
             <a class="rounded-full px-3 py-2 text-sm text-white/70 hover:text-white hover:bg-white/5" href="{{ route('landing') }}#billing">Billing</a>
             <a class="rounded-full px-3 py-2 text-sm text-white/70 hover:text-white hover:bg-white/5" href="{{ route('landing') }}#reports">Reports</a>
             <a class="rounded-full px-3 py-2 text-sm text-white/70 hover:text-white hover:bg-white/5" href="{{ route('pricing') }}">Pricing</a>
@@ -131,6 +132,8 @@
                 <li><a class="hover:text-white" href="{{ route('payments.landing.index') }}">Payments pages</a></li>
                 <li><a class="hover:text-white" href="{{ route('integrations.index') }}">Integrations pages</a></li>
                 <li><a class="hover:text-white" href="{{ route('blog.index') }}">Blog</a></li>
+                <li><a class="hover:text-white" href="{{ route('compare.index') }}">Comparison pages</a></li>
+                <li><a class="hover:text-white" href="{{ route('features.estate-management-system') }}">Features overview</a></li>
                 <li><a class="hover:text-white" href="{{ route('service-charge.show', 'billing-software') }}">Billing software</a></li>
                 <li><a class="hover:text-white" href="{{ route('service-charge.show', 'arrears-management') }}">Arrears management</a></li>
                 <li><a class="hover:text-white" href="{{ route('service-charge.show', 'statements-software') }}">Statements</a></li>
