@@ -18,6 +18,7 @@ use App\Http\Controllers\TrialController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [LandingController::class, 'index'])->name('landing');
+Route::get('/pricing', [LandingController::class, 'pricing'])->name('pricing');
 Route::post('/trial', [TrialController::class, 'store'])->name('trial.store');
 
 Route::middleware('guest')->group(function () {
