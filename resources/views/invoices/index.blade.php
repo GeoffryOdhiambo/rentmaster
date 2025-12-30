@@ -72,12 +72,20 @@
                     <tbody>
                         @foreach ($invoices as $invoice)
                             <tr>
-                                <td data-label="Number"><a href="{{ route('invoices.show', $invoice) }}" style="text-decoration:none;color:#1d4ed8;">{{ $invoice->number }}</a></td>
-                                <td data-label="Resident">{{ $invoice->resident->name }}</td>
-                                <td data-label="Issue date">{{ optional($invoice->issue_date)->format('d M Y') ?? '-' }}</td>
-                                <td data-label="Due date">{{ optional($invoice->due_date)->format('d M Y') ?? '-' }}</td>
-                                <td data-label="Status">{{ ucfirst($invoice->status) }}</td>
-                                <td data-label="Total">KES {{ number_format($invoice->total, 2) }}</td>
+                                 <td data-label="Number"><a href="{{ route('invoices.show', $invoice) }}" style="text-decoration:none;color:#1d4ed8;">{{ $invoice->number }}</a></td>
+                                 <td data-label="Resident">
+                                     @if ($invoice->resident)
+                                         <a href="{{ route('residents.show', $invoice->resident) }}" style="text-decoration:none;color:inherit;">
+                                             {{ $invoice->resident->name }}
+                                         </a>
+                                     @else
+                                         —
+                                     @endif
+                                 </td>
+                                 <td data-label="Issue date">{{ optional($invoice->issue_date)->format('d M Y') ?? '-' }}</td>
+                                 <td data-label="Due date">{{ optional($invoice->due_date)->format('d M Y') ?? '-' }}</td>
+                                 <td data-label="Status">{{ ucfirst($invoice->status) }}</td>
+                                 <td data-label="Total">KES {{ number_format($invoice->total, 2) }}</td>
                                 <td data-label="Balance">KES {{ number_format($invoice->balance, 2) }}</td>
                             </tr>
                         @endforeach
