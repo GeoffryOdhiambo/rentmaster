@@ -15,19 +15,33 @@ use Illuminate\View\View;
 use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use App\Support\BusinessContext;
+use Illuminate\Validation\Rule;
 
 class PaymentController extends Controller
 {
     public function index(): View
     {
+        $business = BusinessContext::get() ?? auth()->user()?->business;
+
         $payments = Payment::with(['resident', 'serviceCharge'])
+            ->when($business, fn ($query) => $query->where('business_id', $business->id))
             ->orderByDesc('paid_on')
             ->orderByDesc('created_at')
             ->get();
 
-        $residents = Resident::orderBy('name')->get();
-        $charges = ServiceCharge::orderBy('name')->get();
-        $openInvoices = Invoice::where('balance', '>', 0)->orderByDesc('issue_date')->get();
+        $residents = Resident::query()
+            ->when($business, fn ($query) => $query->where('business_id', $business->id))
+            ->orderBy('name')
+            ->get();
+        $charges = ServiceCharge::query()
+            ->when($business, fn ($query) => $query->where('business_id', $business->id))
+            ->orderBy('name')
+            ->get();
+        $openInvoices = Invoice::query()
+            ->when($business, fn ($query) => $query->where('business_id', $business->id))
+            ->where('balance', '>', 0)
+            ->orderByDesc('issue_date')
+            ->get();
 
         return view('payments.index', [
             'payments' => $payments,
@@ -55,26 +69,44 @@ class PaymentController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        $business = BusinessContext::get() ?? $request->user()?->business;
+        $businessId = $business?->id;
+        abort_unless($businessId, 403, 'No workspace selected.');
+
         $data = $request->validate([
-            'resident_id' => ['required', 'exists:residents,id'],
-            'service_charge_id' => ['required', 'exists:service_charges,id'],
+            'resident_id' => [
+                'required',
+                Rule::exists('residents', 'id')->where(fn ($query) => $query->where('business_id', $businessId)),
+            ],
+            'service_charge_id' => [
+                'required',
+                Rule::exists('service_charges', 'id')->where(fn ($query) => $query->where('business_id', $businessId)),
+            ],
             'amount' => ['required', 'numeric', 'min:0'],
             'paid_on' => ['nullable', 'date'],
             'reference' => ['nullable', 'string', 'max:255'],
             'method' => ['nullable', 'string', 'max:100'],
             'notes' => ['nullable', 'string'],
-            'invoice_id' => ['nullable', 'exists:invoices,id'],
+            'invoice_id' => [
+                'nullable',
+                Rule::exists('invoices', 'id')->where(fn ($query) => $query->where('business_id', $businessId)),
+            ],
+            'redirect_to' => ['nullable', 'string', 'max:2048'],
         ]);
 
         if (empty($data['paid_on'])) {
             $data['paid_on'] = now()->toDateString();
         }
 
+        $redirectTo = $data['redirect_to'] ?? null;
+        unset($data['redirect_to']);
+
         $payment = Payment::create($data);
 
-        if (!empty($data['invoice_id'])) {
+        if (! empty($data['invoice_id'])) {
             $invoice = $payment->invoice()->with('payments')->first();
             if ($invoice) {
+                abort_unless((int) $invoice->resident_id === (int) $payment->resident_id, 422, 'Payment resident does not match the invoice resident.');
                 $paid = $invoice->payments()->sum('amount');
                 $invoice->update([
                     'balance' => max(0, $invoice->total - $paid),
@@ -83,9 +115,20 @@ class PaymentController extends Controller
             }
         }
 
-        return redirect()
-            ->route('payments.index')
-            ->with('status', 'Payment recorded.');
+        if (is_string($redirectTo) && $redirectTo !== '') {
+            $requestHost = $request->getHost();
+            $redirectHost = parse_url($redirectTo, PHP_URL_HOST);
+
+            if ($redirectHost === null && str_starts_with($redirectTo, '/')) {
+                return redirect($redirectTo)->with('status', 'Payment recorded.');
+            }
+
+            if ($redirectHost !== null && $requestHost !== '' && strcasecmp($redirectHost, $requestHost) === 0) {
+                return redirect()->to($redirectTo)->with('status', 'Payment recorded.');
+            }
+        }
+
+        return redirect()->route('payments.index')->with('status', 'Payment recorded.');
     }
 
     public function import(Request $request): RedirectResponse

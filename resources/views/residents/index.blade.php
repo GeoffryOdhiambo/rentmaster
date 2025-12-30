@@ -8,6 +8,7 @@
 @php
     $count = $residents->count();
     $hasSearch = $search !== '';
+    $hasCategoryFilter = !empty($selectedCategoryId);
 @endphp
 
 @section('content')
@@ -23,15 +24,26 @@
             </div>
         </div>
 
-        <form class="search" action="{{ route('residents.index') }}" method="GET" style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+        <form class="search" action="{{ route('residents.index') }}" method="GET" style="display:flex;gap:0.6rem;flex-wrap:wrap;align-items:flex-end;">
             <input
                 type="search"
                 name="search"
                 value="{{ $search }}"
                 placeholder="Search by name, phone, plot, email"
             >
+            <label style="display:grid;gap:0.25rem;">
+                <span class="muted" style="font-size:0.85rem;">Category</span>
+                <select name="resident_category_id" onchange="this.form.submit()" style="min-width:12rem;">
+                    <option value="">All categories</option>
+                    <option value="uncategorized" @selected($selectedCategoryId === 'uncategorized')>Uncategorized</option>
+                    @foreach ($categories as $category)
+                        <option value="{{ $category->id }}" @selected((string) $selectedCategoryId === (string) $category->id)>{{ $category->name }}</option>
+                    @endforeach
+                </select>
+                @error('resident_category_id') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+            </label>
             <button class="btn btn-secondary" type="submit">Search</button>
-            @if ($hasSearch)
+            @if ($hasSearch || $hasCategoryFilter)
                 <a href="{{ route('residents.index') }}" class="btn btn-primary" style="background:#0f172a;color:#fff;">Clear</a>
             @endif
         </form>
@@ -48,8 +60,8 @@
 
         @if ($residents->isEmpty())
             <p class="empty-state" style="margin-top:1rem;">
-                @if ($hasSearch)
-                    No residents match "{{ $search }}". Try another search.
+                @if ($hasSearch || $hasCategoryFilter)
+                    No residents match your filters. Try adjusting the search or category.
                 @else
                     No residents have been added yet.
                 @endif

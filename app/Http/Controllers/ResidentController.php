@@ -20,12 +20,30 @@ class ResidentController extends Controller
         $search = trim((string) $request->query('search'));
         $business = BusinessContext::get() ?? auth()->user()?->business;
 
+        $data = $request->validate([
+            'resident_category_id' => [
+                'nullable',
+                Rule::when(
+                    $request->query('resident_category_id') === 'uncategorized',
+                    ['in:uncategorized'],
+                    [
+                        Rule::exists('resident_categories', 'id')
+                            ->when($business, fn ($rule) => $rule->where(fn ($query) => $query->where('business_id', $business->id))),
+                    ],
+                ),
+            ],
+        ]);
+
+        $selectedCategoryId = $data['resident_category_id'] ?? null;
+
         $residentQuery = Resident::query()->with('category');
         if ($business) {
             $residentQuery->where('business_id', $business->id);
         }
 
         $residents = $residentQuery
+            ->when($selectedCategoryId === 'uncategorized', fn ($query) => $query->whereNull('resident_category_id'))
+            ->when($selectedCategoryId && $selectedCategoryId !== 'uncategorized', fn ($query) => $query->where('resident_category_id', $selectedCategoryId))
             ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($inner) use ($search) {
                     $inner
@@ -41,6 +59,7 @@ class ResidentController extends Controller
         return view('residents.index', [
             'residents' => $residents,
             'search' => $search,
+            'selectedCategoryId' => $selectedCategoryId,
             'navStats' => $this->navigationStats(),
             'categories' => ResidentCategory::query()
                 ->when($business, fn ($query) => $query->where('business_id', $business->id))
