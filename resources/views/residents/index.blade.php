@@ -200,16 +200,22 @@
             }
         });
 
+        const field = (form, name) => form?.elements?.namedItem?.(name) ?? form?.querySelector?.(`[name="${name}"]`);
+
         function openEditModal(button) {
             const data = JSON.parse(button.dataset.resident || '{}');
             editForm.action = button.dataset.action;
-            editForm.name.value = data.name || '';
-            editForm.plot_number.value = data.plot_number || '';
-            editForm.mobile_number.value = data.mobile_number || '';
-            editForm.email.value = data.email || '';
-            if (editForm.resident_category_id) {
-                editForm.resident_category_id.value = data.resident_category_id ?? '';
-            }
+            const nameInput = field(editForm, 'name');
+            const plotInput = field(editForm, 'plot_number');
+            const mobileInput = field(editForm, 'mobile_number');
+            const emailInput = field(editForm, 'email');
+            const categorySelect = field(editForm, 'resident_category_id');
+
+            if (nameInput) nameInput.value = data.name || '';
+            if (plotInput) plotInput.value = data.plot_number || '';
+            if (mobileInput) mobileInput.value = data.mobile_number || '';
+            if (emailInput) emailInput.value = data.email || '';
+            if (categorySelect) categorySelect.value = data.resident_category_id ?? '';
             editModal?.classList.add('open');
             editModal?.setAttribute('aria-hidden', 'false');
         }

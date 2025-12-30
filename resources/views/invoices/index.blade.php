@@ -12,14 +12,37 @@
                 <h2 style="margin:0;">Drafts & sent invoices</h2>
                 <p class="muted">Stay on top of balances and due dates.</p>
             </div>
-            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:flex-end;">
+                <form method="GET" action="{{ route('invoices.index') }}" style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:flex-end;">
+                    <label style="display:grid;gap:0.25rem;">
+                        <span class="muted" style="font-size:0.85rem;">Service charge</span>
+                        <select name="service_charge_id" onchange="this.form.submit()" style="min-width:14rem;">
+                            <option value="">All service charges</option>
+                            @foreach ($charges as $charge)
+                                <option value="{{ $charge->id }}" @selected((string) $selectedChargeId === (string) $charge->id)>
+                                    {{ $charge->name }}
+                                </option>
+                            @endforeach
+                        </select>
+                        @error('service_charge_id') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+                    </label>
+                    @if ($selectedChargeId)
+                        <a class="btn btn-secondary" href="{{ route('invoices.index') }}">Clear</a>
+                    @endif
+                </form>
                 <a class="btn btn-secondary" href="{{ route('charges.index') }}">Service charges</a>
                 <a class="btn btn-primary" href="{{ route('invoices.create') }}">Create invoice</a>
             </div>
         </div>
 
         @if ($invoices->isEmpty())
-            <p class="empty-state">No invoices have been generated yet.</p>
+            <p class="empty-state">
+                @if ($selectedChargeId)
+                    No invoices found for that service charge.
+                @else
+                    No invoices have been generated yet.
+                @endif
+            </p>
         @else
             <div class="table-wrapper">
                 <table>

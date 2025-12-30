@@ -3,14 +3,14 @@
 @section('title', 'Invoice ' . $invoice->number)
 @section('page-breadcrumb', 'Invoices / Detail')
 @section('page-title', 'Invoice ' . $invoice->number)
-@section('page-subtitle', 'Issued ' . (optional($invoice->issue_date)->format('d M Y') ?? '-') . ' · Due ' . (optional($invoice->due_date)->format('d M Y') ?? '-'))
+@section('page-subtitle', 'Issued ' . (optional($invoice->issue_date)->format('d M Y') ?? '-') . ' Â· Due ' . (optional($invoice->due_date)->format('d M Y') ?? '-'))
 
 @section('content')
     <section class="card">
         <div class="card-header">
             <div>
                 <h2 style="margin:0;">Summary</h2>
-                <p class="muted">Bill to {{ $invoice->resident->name }} · Plot {{ $invoice->resident->plot_number ?? 'N/A' }}</p>
+                <p class="muted">Bill to {{ $invoice->resident->name }} Â· Plot {{ $invoice->resident->plot_number ?? 'N/A' }}</p>
             </div>
             <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
                 <span class="tag" style="background:#e0f2fe;color:#0369a1;">{{ ucfirst($invoice->status) }}</span>

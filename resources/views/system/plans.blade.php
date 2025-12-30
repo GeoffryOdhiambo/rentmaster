@@ -225,6 +225,8 @@
             }
         });
 
+        const field = (form, name) => form?.elements?.namedItem?.(name) ?? form?.querySelector?.(`[name="${name}"]`);
+
         const openEditModal = (button) => {
             if (!button || !editPlanModal || !editPlanForm) return;
 
@@ -233,12 +235,19 @@
             editPlanForm.action = button.dataset.action;
             deletePlanForm.action = button.dataset.destroy;
 
-            editPlanForm.name.value = payload.name || '';
-            editPlanForm.slug.value = payload.slug || '';
-            editPlanForm.price_kes.value = payload.price_kes ?? '';
-            editPlanForm.max_residential_units.value = payload.max_residential_units ?? '';
-            editPlanForm.sort_order.value = payload.sort_order ?? 0;
-            editPlanForm.is_active.checked = !!payload.is_active;
+            const nameInput = field(editPlanForm, 'name');
+            const slugInput = field(editPlanForm, 'slug');
+            const priceInput = field(editPlanForm, 'price_kes');
+            const maxUnitsInput = field(editPlanForm, 'max_residential_units');
+            const sortOrderInput = field(editPlanForm, 'sort_order');
+            const activeInput = field(editPlanForm, 'is_active');
+
+            if (nameInput) nameInput.value = payload.name || '';
+            if (slugInput) slugInput.value = payload.slug || '';
+            if (priceInput) priceInput.value = payload.price_kes ?? '';
+            if (maxUnitsInput) maxUnitsInput.value = payload.max_residential_units ?? '';
+            if (sortOrderInput) sortOrderInput.value = payload.sort_order ?? 0;
+            if (activeInput) activeInput.checked = !!payload.is_active;
 
             open(editPlanModal);
         };

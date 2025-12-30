@@ -172,8 +172,14 @@
         const editChargeForm = document.getElementById('editChargeForm');
         const editCloseButtons = document.querySelectorAll('[data-close-edit]');
 
-        const open = (target) => target?.classList.add('open');
-        const close = (target) => target?.classList.remove('open');
+        const open = (target) => {
+            target?.classList.add('open');
+            target?.setAttribute('aria-hidden', 'false');
+        };
+        const close = (target) => {
+            target?.classList.remove('open');
+            target?.setAttribute('aria-hidden', 'true');
+        };
 
         openNewChargeBtn?.addEventListener('click', () => open(newChargeModal));
 
@@ -187,6 +193,8 @@
             }
         });
 
+        const field = (form, name) => form?.elements?.namedItem?.(name) ?? form?.querySelector?.(`[name="${name}"]`);
+
         const populateSelect = (select, value) => {
             if (!select) return;
             Array.from(select.options).forEach((option) => {
@@ -198,12 +206,19 @@
             if (!button || !editChargeModal || !editChargeForm) return;
             const payload = JSON.parse(button.dataset.charge || '{}');
             editChargeForm.action = button.dataset.action;
-            editChargeForm.name.value = payload.name || '';
-            editChargeForm.code.value = payload.code || '';
-            editChargeForm.amount.value = payload.amount ?? '';
-            editChargeForm.next_due_date.value = payload.next_due_date ? payload.next_due_date.substring(0, 10) : '';
-            editChargeForm.description.value = payload.description || '';
-            populateSelect(editChargeForm.frequency, payload.frequency || '');
+            const nameInput = field(editChargeForm, 'name');
+            const codeInput = field(editChargeForm, 'code');
+            const amountInput = field(editChargeForm, 'amount');
+            const nextDueDateInput = field(editChargeForm, 'next_due_date');
+            const descriptionInput = field(editChargeForm, 'description');
+            const frequencySelect = field(editChargeForm, 'frequency');
+
+            if (nameInput) nameInput.value = payload.name || '';
+            if (codeInput) codeInput.value = payload.code || '';
+            if (amountInput) amountInput.value = payload.amount ?? '';
+            if (nextDueDateInput) nextDueDateInput.value = payload.next_due_date ? payload.next_due_date.substring(0, 10) : '';
+            if (descriptionInput) descriptionInput.value = payload.description || '';
+            populateSelect(frequencySelect, payload.frequency || '');
             open(editChargeModal);
         };
 

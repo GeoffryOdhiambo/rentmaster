@@ -15,15 +15,40 @@ use Illuminate\View\View;
 
 class InvoiceController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
+        $business = BusinessContext::get() ?? $request->user()?->business;
+
+        $data = $request->validate([
+            'service_charge_id' => [
+                'nullable',
+                Rule::exists('service_charges', 'id')
+                    ->when($business, fn ($rule) => $rule->where(fn ($query) => $query->where('business_id', $business->id))),
+            ],
+        ]);
+
+        $serviceChargeId = $data['service_charge_id'] ?? null;
+
         $invoices = Invoice::with('resident')
+            ->when($serviceChargeId, function ($query) use ($serviceChargeId) {
+                $query->where(function ($query) use ($serviceChargeId) {
+                    $query->where('service_charge_id', $serviceChargeId)
+                        ->orWhereHas('items', fn ($items) => $items->where('service_charge_id', $serviceChargeId));
+                });
+            })
             ->orderByDesc('issue_date')
             ->orderByDesc('created_at')
             ->get();
 
+        $charges = ServiceCharge::query()
+            ->when($business, fn ($query) => $query->where('business_id', $business->id))
+            ->orderBy('name')
+            ->get();
+
         return view('invoices.index', [
             'invoices' => $invoices,
+            'charges' => $charges,
+            'selectedChargeId' => $serviceChargeId,
             'navStats' => $this->navigationStats(),
         ]);
     }
@@ -96,6 +121,10 @@ class InvoiceController extends Controller
 
         return view('invoices.show', [
             'invoice' => $invoice,
+            'charges' => ServiceCharge::query()
+                ->when(($business = BusinessContext::get() ?? auth()->user()?->business), fn ($query) => $query->where('business_id', $business->id))
+                ->orderBy('name')
+                ->get(),
             'navStats' => $this->navigationStats(),
         ]);
     }
