@@ -100,19 +100,9 @@
                                 <td data-label="Mobile">{{ $resident->mobile_number ?? 'N/A' }}</td>
                                 <td data-label="Email">{{ $resident->email ?? 'N/A' }}</td>
                                 <td>
-                                    @php
-                                        $residentPayload = $resident->only(['name', 'plot_number', 'mobile_number', 'email', 'resident_category_id']);
-                                    @endphp
                                     <div style="display:flex;gap:0.5rem;justify-content:flex-end;flex-wrap:wrap;">
                                         <a class="btn btn-secondary" href="{{ route('residents.show', $resident) }}">View</a>
-                                        <button
-                                            type="button"
-                                            class="btn btn-secondary edit-resident"
-                                            data-action="{{ route('residents.update', $resident) }}"
-                                            data-resident='@json($residentPayload, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT)'
-                                        >
-                                            Edit
-                                        </button>
+                                        <a class="btn btn-secondary" href="{{ route('residents.show', $resident) }}?edit=1">Edit</a>
                                     </div>
                                 </td>
                             </tr>
@@ -147,45 +137,6 @@
             </form>
         </div>
     </div>
-    <div class="modal" id="editResidentModal" aria-hidden="true">
-        <div class="modal-panel" role="dialog" aria-modal="true">
-            <button class="modal-close" type="button" data-close-edit aria-label="Close edit modal">&times;</button>
-            <h2 class="modal-title">Edit resident</h2>
-            <form method="POST" id="editResidentForm" style="display:grid;gap:0.8rem;">
-                @csrf
-                @method('PUT')
-                <label>
-                    <span>Name</span>
-                    <input type="text" name="name" required>
-                </label>
-                <label>
-                    <span>Plot number</span>
-                    <input type="text" name="plot_number">
-                </label>
-                <label>
-                    <span>Mobile</span>
-                    <input type="text" name="mobile_number">
-                </label>
-                <label>
-                    <span>Email</span>
-                    <input type="email" name="email">
-                </label>
-                <label>
-                    <span>Category</span>
-                    <select name="resident_category_id">
-                        <option value="">Uncategorized</option>
-                        @foreach ($categories as $category)
-                            <option value="{{ $category->id }}">{{ $category->name }}</option>
-                        @endforeach
-                    </select>
-                </label>
-                <div class="modal-actions">
-                    <button class="btn btn-secondary" type="button" data-close-edit>Cancel</button>
-                    <button class="btn btn-primary" type="submit">Save changes</button>
-                </div>
-            </form>
-        </div>
-    </div>
 @endpush
 
 @push('scripts')
@@ -193,9 +144,6 @@
         const modal = document.getElementById('importModal');
         const openBtn = document.getElementById('openImportModal');
         const closeButtons = modal?.querySelectorAll('[data-close-modal]') ?? [];
-        const editModal = document.getElementById('editResidentModal');
-        const editForm = document.getElementById('editResidentForm');
-        const editCloseButtons = editModal?.querySelectorAll('[data-close-edit]') ?? [];
 
         function openModal() {
             modal?.classList.add('open');
@@ -212,42 +160,6 @@
         modal?.addEventListener('click', (event) => {
             if (event.target === modal) {
                 closeModal();
-            }
-        });
-
-        const field = (form, name) => form?.elements?.namedItem?.(name) ?? form?.querySelector?.(`[name="${name}"]`);
-
-        function openEditModal(button) {
-            const data = JSON.parse(button.dataset.resident || '{}');
-            editForm.action = button.dataset.action;
-            const nameInput = field(editForm, 'name');
-            const plotInput = field(editForm, 'plot_number');
-            const mobileInput = field(editForm, 'mobile_number');
-            const emailInput = field(editForm, 'email');
-            const categorySelect = field(editForm, 'resident_category_id');
-
-            if (nameInput) nameInput.value = data.name || '';
-            if (plotInput) plotInput.value = data.plot_number || '';
-            if (mobileInput) mobileInput.value = data.mobile_number || '';
-            if (emailInput) emailInput.value = data.email || '';
-            if (categorySelect) categorySelect.value = data.resident_category_id ?? '';
-            editModal?.classList.add('open');
-            editModal?.setAttribute('aria-hidden', 'false');
-        }
-
-        function closeEditModal() {
-            editModal?.classList.remove('open');
-            editModal?.setAttribute('aria-hidden', 'true');
-        }
-
-        document.querySelectorAll('.edit-resident').forEach((button) => {
-            button.addEventListener('click', () => openEditModal(button));
-        });
-
-        editCloseButtons.forEach((button) => button.addEventListener('click', closeEditModal));
-        editModal?.addEventListener('click', (event) => {
-            if (event.target === editModal) {
-                closeEditModal();
             }
         });
 

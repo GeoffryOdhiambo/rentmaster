@@ -3,21 +3,27 @@
 @section('title', $resident->name . ' - Resident profile')
 @section('page-breadcrumb', 'Residents / Profile')
 @section('page-title', $resident->name)
-@section('page-subtitle', 'Plot ' . ($resident->plot_number ?? 'N/A') . ' · Mobile ' . ($resident->mobile_number ?? 'N/A'))
+@section('page-subtitle', 'Plot ' . ($resident->plot_number ?? 'N/A') . ' - Mobile ' . ($resident->mobile_number ?? 'N/A'))
 
 @section('content')
     <section class="card">
         <div class="card-header">
             <div>
                 <h2 style="margin:0;">Snapshot</h2>
-                <p class="muted">Email {{ $resident->email ?? 'N/A' }} · Mobile {{ $resident->mobile_number ?? 'N/A' }}</p>
+                <p class="muted">Email {{ $resident->email ?? 'N/A' }} - Mobile {{ $resident->mobile_number ?? 'N/A' }}</p>
             </div>
             <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                <button class="btn btn-primary" type="button" id="openEditResident">Edit resident</button>
                 <a class="btn btn-secondary" href="{{ route('residents.index') }}">Back to register</a>
                 <a class="btn btn-secondary" href="{{ route('payments.index') }}">Log payment</a>
                 <a class="btn btn-secondary" href="{{ route('charges.index') }}">Service charges</a>
             </div>
         </div>
+
+        @if (session('status'))
+            <div class="alert" style="margin-top:1rem;">{{ session('status') }}</div>
+        @endif
+
         <div class="grid" style="margin-top:1rem;">
             <div class="panel">
                 <div class="muted" style="text-transform:uppercase;font-size:0.75rem;">Email</div>
@@ -32,8 +38,8 @@
                 <strong>{{ $resident->category->name ?? 'Uncategorized' }}</strong>
             </div>
             <div class="panel">
-                <div class="muted" style="text-transform:uppercase;font-size:0.75rem;">Notes</div>
-                <strong>{{ $resident->notes ?? 'N/A' }}</strong>
+                <div class="muted" style="text-transform:uppercase;font-size:0.75rem;">Receipt</div>
+                <strong>{{ $resident->receipt_number ?? 'N/A' }}</strong>
             </div>
         </div>
     </section>
@@ -103,3 +109,107 @@
         @endif
     </section>
 @endsection
+
+@push('modals')
+    <div class="modal" id="editResidentModal" aria-hidden="true">
+        <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="editResidentTitle">
+            <button class="modal-close" type="button" data-close-edit aria-label="Close edit resident modal">&times;</button>
+            <h2 class="modal-title" id="editResidentTitle">Edit resident</h2>
+
+            <form method="POST" action="{{ route('residents.update', $resident) }}" style="display:grid;gap:0.9rem;">
+                @csrf
+                @method('PUT')
+                <input type="hidden" name="redirect_to" value="{{ route('residents.show', $resident) }}">
+
+                <label>
+                    <span>Name</span>
+                    <input type="text" name="name" value="{{ old('name', $resident->name) }}" required>
+                    @error('name') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+                </label>
+
+                <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));">
+                    <label>
+                        <span>Plot number</span>
+                        <input type="text" name="plot_number" value="{{ old('plot_number', $resident->plot_number) }}">
+                        @error('plot_number') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+                    </label>
+                    <label>
+                        <span>Category</span>
+                        <select name="resident_category_id">
+                            <option value="">Uncategorized</option>
+                            @foreach (($categories ?? collect()) as $category)
+                                <option value="{{ $category->id }}" {{ (string) old('resident_category_id', $resident->resident_category_id) === (string) $category->id ? 'selected' : '' }}>
+                                    {{ $category->name }}
+                                </option>
+                            @endforeach
+                        </select>
+                        @error('resident_category_id') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+                    </label>
+                </div>
+
+                <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));">
+                    <label>
+                        <span>Mobile</span>
+                        <input type="text" name="mobile_number" value="{{ old('mobile_number', $resident->mobile_number) }}">
+                        @error('mobile_number') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+                    </label>
+                    <label>
+                        <span>Email</span>
+                        <input type="email" name="email" value="{{ old('email', $resident->email) }}">
+                        @error('email') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+                    </label>
+                </div>
+
+                <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));">
+                    <label>
+                        <span>Amount (KES)</span>
+                        <input type="number" min="0" step="0.01" name="amount" value="{{ old('amount', $resident->amount) }}">
+                        @error('amount') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+                    </label>
+                    <label>
+                        <span>Receipt number</span>
+                        <input type="text" name="receipt_number" value="{{ old('receipt_number', $resident->receipt_number) }}">
+                        @error('receipt_number') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+                    </label>
+                </div>
+
+                <div class="modal-actions">
+                    <button class="btn btn-secondary" type="button" data-close-edit>Cancel</button>
+                    <button class="btn btn-primary" type="submit">Save changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+@endpush
+
+@push('scripts')
+    <script>
+        const editModal = document.getElementById('editResidentModal');
+        const openEditBtn = document.getElementById('openEditResident');
+        const closeButtons = editModal?.querySelectorAll('[data-close-edit]') ?? [];
+
+        const open = (target) => {
+            target?.classList.add('open');
+            target?.setAttribute('aria-hidden', 'false');
+        };
+
+        const close = (target) => {
+            target?.classList.remove('open');
+            target?.setAttribute('aria-hidden', 'true');
+        };
+
+        openEditBtn?.addEventListener('click', () => open(editModal));
+        closeButtons.forEach((btn) => btn.addEventListener('click', () => close(editModal)));
+
+        editModal?.addEventListener('click', (event) => {
+            if (event.target === editModal) {
+                close(editModal);
+            }
+        });
+
+        @if (request()->boolean('edit') || $errors->any())
+            open(editModal);
+        @endif
+    </script>
+@endpush
+

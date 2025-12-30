@@ -1,722 +1,327 @@
-@php
-    $systemSettings = \App\Support\SystemSettings::get();
-@endphp
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $systemSettings->site_name ?? 'Estate Admin' }} | Estate SaaS</title>
-    @if ($systemSettings->favicon_url)
-        <link rel="icon" type="image/png" href="{{ $systemSettings->favicon_url }}">
-    @else
-        <link rel="icon" href="{{ asset('favicon.ico') }}">
-    @endif
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg: #f7f8fc;
-            --bg-soft: #eef2ff;
-            --card: #ffffff;
-            --stroke: rgba(15, 23, 42, 0.08);
-            --text: #0f172a;
-            --muted: #5b6178;
-            --accent: #f9b042;
-            --accent-2: #5c7cfa;
-            --accent-3: #0d9488;
-            --radius: 20px;
-            --shadow: 0 30px 70px rgba(15, 23, 42, 0.12);
-        }
-        * { box-sizing: border-box; }
-        body {
-            margin: 0;
-            font-family: 'Sora', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-            background: radial-gradient(circle at 15% 20%, rgba(92, 124, 250, 0.14), transparent 45%),
-                        radial-gradient(circle at 80% 0%, rgba(249, 176, 66, 0.18), transparent 45%),
-                        var(--bg);
-            color: var(--text);
-            min-height: 100vh;
-            position: relative;
-            overflow-x: hidden;
-        }
-        .noise {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' fill='%23ffffff'/%3E%3Cpath d='M0 1h1v1H0z' fill='rgba(15,23,42,0.05)'/%3E%3C/svg%3E");
-            opacity: 0.35;
-        }
-        header {
-            position: sticky;
-            top: 0;
-            z-index: 20;
-            backdrop-filter: blur(16px);
-            background: rgba(255, 255, 255, 0.95);
-            border-bottom: 1px solid var(--stroke);
-        }
-        nav {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 18px 24px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 18px;
-        }
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            font-weight: 700;
-            letter-spacing: 0.02em;
-            color: var(--text);
-        }
-        .brand-logo {
-            max-height: 60px;
-            width: auto;
-            object-fit: contain;
-        }
-        .nav-links {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            flex-wrap: wrap;
-        }
-        .nav-links a {
-            text-decoration: none;
-            font-size: 15px;
-            color: var(--muted);
-            padding: 6px 12px;
-            border-radius: 999px;
-            transition: color 0.2s ease, background 0.2s ease;
-        }
-        .nav-links a:hover {
-            color: var(--text);
-            background: rgba(92, 124, 250, 0.15);
-        }
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            padding: 12px 20px;
-            border-radius: 14px;
-            font-weight: 600;
-            text-decoration: none;
-            border: none;
-            cursor: pointer;
-            transition: transform 0.18s ease, box-shadow 0.18s ease;
-            font-size: 15px;
-        }
-        .btn-primary {
-            background: linear-gradient(135deg, var(--accent), #ffd580);
-            color: #1c1917;
-            box-shadow: 0 18px 40px rgba(249, 176, 66, 0.35);
-        }
-        .btn-outline {
-            border: 1px solid rgba(92, 124, 250, 0.3);
-            color: var(--accent-2);
-            background: rgba(92, 124, 250, 0.08);
-        }
-        .btn:hover { transform: translateY(-1px); }
-        main {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 60px 24px 100px;
-        }
-        .hero-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-            gap: 36px;
-            align-items: stretch;
-        }
-        .hero-copy h1 {
-            font-size: clamp(40px, 5vw, 64px);
-            line-height: 1.05;
-            margin: 16px 0;
-            color: var(--text);
-        }
-        .eyebrow {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            background: rgba(92, 124, 250, 0.1);
-            border-radius: 999px;
-            padding: 8px 14px;
-            font-size: 14px;
-            color: var(--accent-2);
-        }
-        .eyebrow span {
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            background: var(--accent-3);
-            box-shadow: 0 0 0 10px rgba(13, 148, 136, 0.2);
-        }
-        .lede {
-            font-size: 18px;
-            line-height: 1.6;
-            color: var(--muted);
-            margin-bottom: 24px;
-            max-width: 640px;
-        }
-        .hero-actions {
-            display: flex;
-            gap: 16px;
-            flex-wrap: wrap;
-            margin-bottom: 24px;
-        }
-        .hero-meta {
-            display: flex;
-            gap: 14px;
-            flex-wrap: wrap;
-            font-size: 14px;
-            color: var(--muted);
-        }
-        .tag {
-            background: rgba(92, 124, 250, 0.08);
-            border: 1px solid rgba(92, 124, 250, 0.25);
-            border-radius: 999px;
-            padding: 6px 14px;
-            font-size: 13px;
-            color: var(--accent-2);
-        }
-        .hero-card {
-            background: var(--card);
-            border: 1px solid var(--stroke);
-            border-radius: var(--radius);
-            padding: 32px;
-            box-shadow: var(--shadow);
-            position: relative;
-            overflow: hidden;
-        }
-        .hero-card::after {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: radial-gradient(circle at 20% 15%, rgba(92, 124, 250, 0.12), transparent 45%);
-            pointer-events: none;
-        }
-        .hero-card h3 { margin: 0 0 8px; color: var(--text); }
-        .stat-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 18px;
-            margin-top: 30px;
-        }
-        .stat {
-            padding: 18px;
-            border-radius: 16px;
-            background: linear-gradient(145deg, rgba(92, 124, 250, 0.08), rgba(249, 176, 66, 0.12));
-            border: 1px solid var(--stroke);
-            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
-        }
-        .stat h4 { margin: 0; font-size: 24px; color: var(--text); }
-        .stat p { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
-        .section { margin-top: 90px; }
-        .section small {
-            text-transform: uppercase;
-            letter-spacing: 0.15em;
-            color: var(--muted);
-            font-size: 13px;
-        }
-        .section h2 {
-            margin: 12px 0;
-            font-size: clamp(28px, 4vw, 40px);
-            color: var(--text);
-        }
-        .section > p {
-            max-width: 650px;
-            color: var(--muted);
-            line-height: 1.6;
-        }
-        .feature-grid {
-            margin-top: 32px;
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 20px;
-        }
-        .feature-card {
-            background: var(--card);
-            border: 1px solid var(--stroke);
-            border-radius: 18px;
-            padding: 20px;
-            min-height: 180px;
-            box-shadow: 0 15px 30px rgba(15, 23, 42, 0.05);
-        }
-        .feature-card h4 { margin: 0 0 8px; color: var(--text); }
-        .feature-card p { margin: 0; color: var(--muted); font-size: 14px; }
-        .timeline {
-            margin-top: 32px;
-            display: grid;
-            gap: 16px;
-        }
-        .timeline-item {
-            display: flex;
-            gap: 20px;
-            background: var(--card);
-            border-radius: 16px;
-            padding: 18px 22px;
-            border: 1px solid var(--stroke);
-            box-shadow: 0 15px 30px rgba(15, 23, 42, 0.05);
-        }
-        .timeline-item strong { min-width: 140px; color: var(--text); }
-        .timeline-item p { margin: 0; color: var(--muted); }
-        .report-grid {
-            margin-top: 32px;
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 20px;
-        }
-        .report-card {
-            padding: 24px;
-            border-radius: 18px;
-            border: 1px solid var(--stroke);
-            background: var(--card);
-            box-shadow: 0 15px 30px rgba(15, 23, 42, 0.04);
-        }
-        .report-card ul {
-            padding-left: 18px;
-            margin: 8px 0 0;
-            color: var(--muted);
-        }
-        .pricing-grid {
-            margin-top: 32px;
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-            gap: 20px;
-        }
-        .pricing-card {
-            padding: 28px;
-            border-radius: 22px;
-            border: 1px solid var(--stroke);
-            background: var(--card);
-            position: relative;
-            box-shadow: 0 20px 40px rgba(15, 23, 42, 0.08);
-        }
-        .pricing-card.highlight {
-            border-color: rgba(249, 176, 66, 0.6);
-            box-shadow: 0 30px 60px rgba(249, 176, 66, 0.25);
-        }
-        .pricing-card h3 { margin: 0 0 12px; color: var(--text); }
-        .pricing-card .price { font-size: 32px; margin: 0 0 12px; color: var(--text); }
-        .pricing-card ul {
-            list-style: none;
-            padding: 0;
-            margin: 0 0 18px;
-            color: var(--muted);
-            line-height: 1.6;
-        }
-        .testimonial-grid {
-            margin-top: 34px;
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 20px;
-        }
-        .testimonial {
-            padding: 22px;
-            background: var(--card);
-            border-radius: 18px;
-            border: 1px solid var(--stroke);
-            box-shadow: 0 15px 30px rgba(15, 23, 42, 0.05);
-        }
-        .testimonial p { margin: 0 0 12px; color: var(--muted); }
-        .testimonial strong { font-size: 14px; color: var(--text); }
-        form {
-            display: grid;
-            gap: 14px;
-            margin-top: 18px;
-        }
-        label {
-            font-size: 13px;
-            color: var(--muted);
-        }
-        input, button { font-family: inherit; }
-        input {
-            width: 100%;
-            padding: 12px 14px;
-            border-radius: 12px;
-            border: 1px solid rgba(148, 163, 184, 0.6);
-            background: #f9fafb;
-            color: var(--text);
-        }
-        input::placeholder {
-            color: rgba(15, 23, 42, 0.5);
-        }
-        input:focus {
-            outline: 2px solid rgba(92, 124, 250, 0.35);
-            outline-offset: 1px;
-        }
-        footer {
-            margin-top: 90px;
-            padding: 60px 0 40px;
-            background: #fff;
-            border-top: 1px solid var(--stroke);
-        }
-        .footer-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 30px;
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 0 24px 30px;
-        }
-        .footer-column h4 {
-            margin: 0 0 12px;
-            font-size: 16px;
-            color: var(--text);
-        }
-        .footer-column p,
-        .footer-column li,
-        .footer-column a {
-            color: var(--muted);
-            font-size: 14px;
-            text-decoration: none;
-        }
-        .footer-column ul {
-            list-style: none;
-            padding: 0;
-            margin: 0;
-            display: grid;
-            gap: 8px;
-        }
-        .footer-column a:hover {
-            color: var(--accent-2);
-        }
-        .footer-brand strong {
-            font-size: 18px;
-            color: var(--text);
-        }
-        .footer-bottom {
-            border-top: 1px solid var(--stroke);
-            margin-top: 20px;
-            padding: 20px 24px 0;
-            text-align: center;
-            color: var(--muted);
-            font-size: 13px;
-        }
-        .whatsapp-widget {
-            position: fixed;
-            right: 24px;
-            bottom: 24px;
-            background: linear-gradient(135deg, #25d366, #1fac4d);
-            color: #fff;
-            border-radius: 999px;
-            padding: 12px 18px;
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            text-decoration: none;
-            font-weight: 600;
-            box-shadow: 0 18px 40px rgba(37, 211, 102, 0.4);
-            z-index: 25;
-        }
-        .whatsapp-widget svg {
-            width: 20px;
-            height: 20px;
-        }
-        @media (max-width: 720px) {
-            nav { flex-wrap: wrap; justify-content: center; }
-            header { position: static; }
-            .timeline-item { flex-direction: column; }
-            .whatsapp-widget {
-                right: 16px;
-                bottom: 16px;
-                padding: 10px 16px;
-            }
-        }
-    </style>
-</head>
-<body>
-    <div class="noise"></div>
-    <header>
-        <nav>
-            <div class="brand">
-                <img src="https://estateadmin.co.ke/storage/branding/ai5RUe1D6KoOQLTSMLARlE9GCiaYNgXzk9rCl7S6.png" alt="Estate Admin" class="brand-logo">
-            </div>
-            <div class="nav-links">
-                <a href="#features">Features</a>
-                <a href="#automation">Automation</a>
-                <a href="#reports">Reports</a>
-                <a href="{{ route('pricing') }}">Pricing</a>
-                <a href="https://estateadmin.co.ke/docs" target="_blank" rel="noopener">Docs</a>
-                @auth
-                    <a class="btn btn-primary" href="{{ route('dashboard') }}">Dashboard</a>
-                @else
-                    <a class="btn btn-outline" href="{{ route('login') }}">Log in</a>
-                    <a class="btn btn-primary" href="#trial">Start free trial</a>
-                @endauth
-            </div>
-        </nav>
-    </header>
+@extends('layouts.marketing')
 
-    <main>
-        <section class="hero-grid">
-            <div class="hero-copy">
-                <div class="eyebrow"><span></span>Multi-business estate platform</div>
-                <h1>Premium-grade property ops for every business you onboard.</h1>
-                <p class="lede">
-                    Launch a dedicated workspace for each estate company with airtight tenant isolation,
-                    live billing, payments, and occupancy signals that your finance and operations teams trust.
+@section('meta_title', 'Estate management system + service charge billing software')
+@section('meta_description', 'EstateAdmin is an estate management system for gated communities: service charge management, automated billing, invoicing, payments, arrears tracking, and reporting.')
+@section('meta_keywords', 'estate management system, service charge management system, estate service charge software, property service charge system, service charge billing system, estate accounting software, gated community management system, property management system for estates')
+
+@section('content')
+    <main class="mx-auto max-w-6xl px-6">
+        <section class="grid gap-10 pb-14 pt-14 lg:grid-cols-12 lg:items-start">
+            <div class="lg:col-span-7">
+                <div class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-semibold text-white/80">
+                    <span class="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_0_10px_rgba(16,185,129,0.15)]"></span>
+                    Gated community billing + reporting
+                </div>
+
+                <h1 class="mt-6 font-display text-4xl font-semibold leading-tight tracking-tight text-white md:text-6xl">
+                    An <span class="text-gold-200">estate management system</span> that makes service charge billing feel effortless.
+                </h1>
+
+                <p class="mt-6 max-w-2xl text-lg leading-7 text-white/75">
+                    EstateAdmin is your <strong class="font-semibold text-white">service charge management system</strong> for gated communities:
+                    automate invoices, track payments, reduce arrears, and produce board-ready reports. Built to replace spreadsheets with a clean workflow.
                 </p>
-                <div class="hero-actions">
-                    <a class="btn btn-primary" href="#trial">Start 14-day trial</a>
-                    <a class="btn btn-outline" href="https://estateadmin.co.ke/docs" target="_blank" rel="noopener">View product docs</a>
+
+                <div class="mt-8 flex flex-wrap items-center gap-3">
+                    <a href="#trial" class="inline-flex items-center justify-center rounded-xl bg-gradient-to-br from-gold-400 to-gold-200 px-5 py-3 text-sm font-semibold text-ink shadow-lift hover:shadow-luxe">
+                        Start free trial
+                    </a>
+                    <a href="{{ route('pricing') }}" class="inline-flex items-center justify-center rounded-xl border border-white/15 bg-white/5 px-5 py-3 text-sm font-semibold text-white/90 hover:bg-white/10">
+                        View pricing
+                    </a>
+                    <a href="https://estateadmin.co.ke/docs" target="_blank" rel="noopener" class="inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-semibold text-white/70 hover:text-white">
+                        Read docs
+                    </a>
                 </div>
-                <div class="hero-meta">
-                    <span class="tag">Fine-grained roles per business</span>
-                    <span class="tag">Scheduler-ready billing jobs</span>
-                    <span class="tag">Single database, scoped queries</span>
+
+                <div class="mt-8 grid gap-3 sm:grid-cols-2">
+                    <div class="rounded-2xl border border-white/10 bg-white/5 p-4">
+                        <div class="text-sm font-semibold text-white">Service charge billing system</div>
+                        <div class="mt-1 text-sm text-white/70">Generate invoices in bulk, due dates, reminders, and balances.</div>
+                    </div>
+                    <div class="rounded-2xl border border-white/10 bg-white/5 p-4">
+                        <div class="text-sm font-semibold text-white">Estate accounting software</div>
+                        <div class="mt-1 text-sm text-white/70">Resident ledgers, payment tracking, and reconciliation-ready exports.</div>
+                    </div>
+                    <div class="rounded-2xl border border-white/10 bg-white/5 p-4">
+                        <div class="text-sm font-semibold text-white">Property service charge system</div>
+                        <div class="mt-1 text-sm text-white/70">Charge libraries per estate, categories, and reliable reporting.</div>
+                    </div>
+                    <div class="rounded-2xl border border-white/10 bg-white/5 p-4">
+                        <div class="text-sm font-semibold text-white">Property management system for estates</div>
+                        <div class="mt-1 text-sm text-white/70">Residents, categories, invoices, payments, and operational visibility.</div>
+                    </div>
                 </div>
-                <div class="stat-grid">
-                    <div class="stat">
-                        <h4>+21%</h4>
-                        <p>Average boost in collections after automated reminders go live.</p>
+
+                <p class="mt-6 text-sm text-white/60">
+                    Also known as <span class="text-white/75">estate service charge software</span> or a
+                    <span class="text-white/75">gated community management system</span>—but built with finance-grade controls.
+                </p>
+            </div>
+
+            <div class="lg:col-span-5">
+                <div id="trial" class="rounded-3xl border border-white/10 bg-white/[0.06] p-6 shadow-lift">
+                    <div class="flex items-start justify-between gap-6">
+                        <div>
+                            <h2 class="font-display text-xl font-semibold text-white">Start your free trial</h2>
+                            <p class="mt-2 text-sm leading-6 text-white/70">Create a workspace, invite your team, and generate invoices in minutes.</p>
+                        </div>
+                        <div class="hidden rounded-2xl border border-white/10 bg-white/5 px-3 py-2 text-xs text-white/70 md:block">
+                            No card required
+                        </div>
                     </div>
-                    <div class="stat">
-                        <h4>5 minutes</h4>
-                        <p>Create a business, import estates, and invite managers.</p>
-                    </div>
-                    <div class="stat">
-                        <h4>Zero leaks</h4>
-                        <p>Every query scoped via middleware and global scopes.</p>
+
+                    @if (session('status'))
+                        <div class="mt-5 rounded-2xl border border-emerald-400/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-100">
+                            {{ session('status') }}
+                        </div>
+                    @endif
+
+                    @if ($errors->any())
+                        <div class="mt-5 rounded-2xl border border-red-400/30 bg-red-500/10 px-4 py-3 text-sm text-red-100">
+                            <div class="font-semibold">We could not start your trial</div>
+                            <ul class="mt-2 list-disc space-y-1 pl-5">
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+
+                    <form method="POST" action="{{ route('trial.store') }}" class="mt-6 grid gap-4">
+                        @csrf
+                        <label class="grid gap-2 text-sm text-white/80">
+                            <span class="font-medium">Business name</span>
+                            <input class="rounded-xl border border-white/10 bg-ink/40 px-4 py-3 text-white placeholder:text-white/40 focus:border-gold-300 focus:outline-none focus:ring-2 focus:ring-gold-300/30" name="business_name" type="text" placeholder="Migaa Golf Estate" value="{{ old('business_name') }}" required>
+                        </label>
+                        <label class="grid gap-2 text-sm text-white/80">
+                            <span class="font-medium">Admin name</span>
+                            <input class="rounded-xl border border-white/10 bg-ink/40 px-4 py-3 text-white placeholder:text-white/40 focus:border-gold-300 focus:outline-none focus:ring-2 focus:ring-gold-300/30" name="admin_name" type="text" placeholder="Jane Doe" value="{{ old('admin_name') }}" required>
+                        </label>
+                        <label class="grid gap-2 text-sm text-white/80">
+                            <span class="font-medium">Work email</span>
+                            <input class="rounded-xl border border-white/10 bg-ink/40 px-4 py-3 text-white placeholder:text-white/40 focus:border-gold-300 focus:outline-none focus:ring-2 focus:ring-gold-300/30" name="email" type="email" placeholder="jane@company.co.ke" value="{{ old('email') }}" required>
+                        </label>
+                        <label class="grid gap-2 text-sm text-white/80">
+                            <span class="font-medium">Phone (optional)</span>
+                            <input class="rounded-xl border border-white/10 bg-ink/40 px-4 py-3 text-white placeholder:text-white/40 focus:border-gold-300 focus:outline-none focus:ring-2 focus:ring-gold-300/30" name="phone" type="text" placeholder="+254 7XX XXX XXX" value="{{ old('phone') }}">
+                        </label>
+                        <label class="grid gap-2 text-sm text-white/80">
+                            <span class="font-medium">Password</span>
+                            <input class="rounded-xl border border-white/10 bg-ink/40 px-4 py-3 text-white placeholder:text-white/40 focus:border-gold-300 focus:outline-none focus:ring-2 focus:ring-gold-300/30" name="password" type="password" placeholder="Create a strong password" required>
+                        </label>
+
+                        <button class="mt-2 inline-flex items-center justify-center rounded-xl bg-gradient-to-br from-gold-400 to-gold-200 px-5 py-3 text-sm font-semibold text-ink shadow-lift hover:shadow-luxe" type="submit">
+                            Start free trial
+                        </button>
+                        <p class="text-xs text-white/55">
+                            Includes owner/admin roles, resident categories, invoice generation, and reporting.
+                        </p>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <section id="features" class="py-14">
+            <div class="grid gap-10 lg:grid-cols-12 lg:items-start">
+                <div class="lg:col-span-5">
+                    <div class="text-xs font-semibold uppercase tracking-[0.18em] text-white/55">Core platform</div>
+                    <h2 class="mt-3 font-display text-3xl font-semibold tracking-tight text-white md:text-4xl">Everything you need to run service charges end-to-end.</h2>
+                    <p class="mt-4 text-base leading-7 text-white/70">
+                        From charges to invoices to payments—EstateAdmin keeps your workflow consistent across estates and teams.
+                        Designed for managers, accountants, and admins who need clarity, not complexity.
+                    </p>
+                </div>
+                <div class="lg:col-span-7">
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <div class="rounded-2xl border border-white/10 bg-white/5 p-5">
+                            <div class="font-semibold text-white">Service charges</div>
+                            <p class="mt-2 text-sm leading-6 text-white/70">Set up recurring charges, due dates, and amounts per estate or category.</p>
+                        </div>
+                        <div class="rounded-2xl border border-white/10 bg-white/5 p-5">
+                            <div class="font-semibold text-white">Invoice generation</div>
+                            <p class="mt-2 text-sm leading-6 text-white/70">Generate invoices in bulk, track balances, and export when needed.</p>
+                        </div>
+                        <div class="rounded-2xl border border-white/10 bg-white/5 p-5">
+                            <div class="font-semibold text-white">Payment tracking</div>
+                            <p class="mt-2 text-sm leading-6 text-white/70">Record payments, keep resident ledgers accurate, and reconcile faster.</p>
+                        </div>
+                        <div class="rounded-2xl border border-white/10 bg-white/5 p-5">
+                            <div class="font-semibold text-white">Roles & approvals</div>
+                            <p class="mt-2 text-sm leading-6 text-white/70">Separate duties between Admin, Manager, Accountant, and Viewer roles.</p>
+                        </div>
+                        <div class="rounded-2xl border border-white/10 bg-white/5 p-5">
+                            <div class="font-semibold text-white">Resident categories</div>
+                            <p class="mt-2 text-sm leading-6 text-white/70">Group households for reporting, billing rules, or notices.</p>
+                        </div>
+                        <div class="rounded-2xl border border-white/10 bg-white/5 p-5">
+                            <div class="font-semibold text-white">Audit-ready history</div>
+                            <p class="mt-2 text-sm leading-6 text-white/70">Know what changed, when, and by whom—built for accountability.</p>
+                        </div>
                     </div>
                 </div>
             </div>
-            <div class="hero-card" id="trial">
-                <h3>Launch a workspace in minutes</h3>
-                <p style="color:var(--muted); margin:0;">Owner user plus key roles auto-created. No card required.</p>
-                @if (session('status'))
-                    <div style="margin-bottom:12px;padding:10px 14px;border-radius:12px;background:#ecfdf5;color:#065f46;border:1px solid rgba(16,185,129,0.4);">
-                        {{ session('status') }}
-                    </div>
-                @endif
-                @if ($errors->any())
-                    <div style="margin-bottom:12px;padding:10px 14px;border-radius:12px;background:#fef2f2;color:#b91c1c;border:1px solid rgba(248,113,113,0.4);">
-                        <strong>We could not start your trial:</strong>
-                        <ul style="margin:8px 0 0 16px;padding:0;">
-                            @foreach ($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
+        </section>
+
+        <section id="billing" class="py-14">
+            <div class="rounded-3xl border border-white/10 bg-gradient-to-br from-white/10 to-white/5 p-8 md:p-10">
+                <div class="grid gap-10 lg:grid-cols-12 lg:items-center">
+                    <div class="lg:col-span-6">
+                        <div class="text-xs font-semibold uppercase tracking-[0.18em] text-white/55">Billing automation</div>
+                        <h2 class="mt-3 font-display text-3xl font-semibold tracking-tight text-white md:text-4xl">
+                            A service charge billing system that stays accurate month after month.
+                        </h2>
+                        <p class="mt-4 text-base leading-7 text-white/70">
+                            Generate invoices on schedule, keep balances correct, and see what’s outstanding—without manual spreadsheets.
+                            Perfect for estates, property firms, and finance teams that need predictable collections.
+                        </p>
+                        <ul class="mt-6 space-y-3 text-sm text-white/75">
+                            <li class="flex gap-3"><span class="mt-0.5 h-5 w-5 rounded-full bg-emerald-400/20 text-emerald-200 grid place-items-center">✓</span> Bulk invoice generation per service charge</li>
+                            <li class="flex gap-3"><span class="mt-0.5 h-5 w-5 rounded-full bg-emerald-400/20 text-emerald-200 grid place-items-center">✓</span> Automatic status updates: draft, issued, partial, paid</li>
+                            <li class="flex gap-3"><span class="mt-0.5 h-5 w-5 rounded-full bg-emerald-400/20 text-emerald-200 grid place-items-center">✓</span> Resident statements and arrears visibility</li>
                         </ul>
                     </div>
-                @endif
-                <form method="POST" action="{{ route('trial.store') }}">
-                    @csrf
-                    <div>
-                        <label for="business_name">Business name</label>
-                        <input id="business_name" name="business_name" type="text" placeholder="Zama Estate Managers" value="{{ old('business_name') }}" required>
+                    <div class="lg:col-span-6">
+                        <div class="grid gap-4 md:grid-cols-2">
+                            <div class="rounded-2xl border border-white/10 bg-ink/30 p-5">
+                                <div class="text-sm font-semibold text-white">Issued invoices</div>
+                                <p class="mt-2 text-sm text-white/70">Send bills with due dates and consistent numbering.</p>
+                            </div>
+                            <div class="rounded-2xl border border-white/10 bg-ink/30 p-5">
+                                <div class="text-sm font-semibold text-white">Payments</div>
+                                <p class="mt-2 text-sm text-white/70">Capture receipts and keep balances aligned with collections.</p>
+                            </div>
+                            <div class="rounded-2xl border border-white/10 bg-ink/30 p-5">
+                                <div class="text-sm font-semibold text-white">Arrears</div>
+                                <p class="mt-2 text-sm text-white/70">Know who owes what, and by how much, instantly.</p>
+                            </div>
+                            <div class="rounded-2xl border border-white/10 bg-ink/30 p-5">
+                                <div class="text-sm font-semibold text-white">Exports</div>
+                                <p class="mt-2 text-sm text-white/70">Board packs, CSVs, and reports when you need them.</p>
+                            </div>
+                        </div>
                     </div>
-                    <div>
-                        <label for="admin_name">Admin name</label>
-                        <input id="admin_name" name="admin_name" type="text" placeholder="Jane Doe" value="{{ old('admin_name') }}" required>
-                    </div>
-                    <div>
-                        <label for="email">Work email</label>
-                        <input id="email" name="email" type="email" placeholder="jane@zama.africa" value="{{ old('email') }}" required>
-                    </div>
-                    <div>
-                        <label for="phone">Phone</label>
-                        <input id="phone" name="phone" type="text" placeholder="+254 7XX XXX XXX" value="{{ old('phone') }}">
-                    </div>
-                    <div>
-                        <label for="password">Password</label>
-                        <input id="password" name="password" type="password" placeholder="Create a strong password" required>
-                    </div>
-                    <button class="btn btn-primary" type="submit">Start free trial</button>
-                </form>
-                <div style="margin-top:16px; display:flex; flex-wrap:wrap; gap:10px; position:relative; z-index:1;">
-                    <span class="tag">Owner + Admin + Manager + Accountant roles</span>
-                    <span class="tag">Resident + house import templates</span>
                 </div>
             </div>
         </section>
 
-        <section class="section" id="features">
-            <small>Platform</small>
-            <h2>Everything operations needs, finished for enterprise property teams.</h2>
-            <p>
-                Estate Admin is designed for agencies, SACCOs, and developer groups running dozens of estates.
-                Each workspace inherits consistent best practices so you can scale service without scaling headcount.
-            </p>
-            <div class="feature-grid">
-                <div class="feature-card">
-                    <h4>Estate hierarchy</h4>
-                    <p>Import estates and houses with CSV templates or API hooks. Occupancy updates when residents move.</p>
+        <section id="reports" class="py-14">
+            <div class="grid gap-10 lg:grid-cols-12 lg:items-start">
+                <div class="lg:col-span-5">
+                    <div class="text-xs font-semibold uppercase tracking-[0.18em] text-white/55">Reporting</div>
+                    <h2 class="mt-3 font-display text-3xl font-semibold tracking-tight text-white md:text-4xl">Make decisions with reporting you can defend.</h2>
+                    <p class="mt-4 text-base leading-7 text-white/70">
+                        Reports built for committees, boards, and auditors. Track billed vs paid, outstanding balances, and trends over time.
+                    </p>
                 </div>
-                <div class="feature-card">
-                    <h4>Resident ledger</h4>
-                    <p>Every resident maintains a running balance that recalculates after each invoice and payment.</p>
-                </div>
-                <div class="feature-card">
-                    <h4>Service charge library</h4>
-                    <p>Build estate-specific charge sets that drive automated billing cycles and arrears calculations.</p>
-                </div>
-                <div class="feature-card">
-                    <h4>Payments + MPesa ready</h4>
-                    <p>Capture confirmations manually or wire up a webhook slot for mobile money receipts.</p>
-                </div>
-                <div class="feature-card">
-                    <h4>Roles and approvals</h4>
-                    <p>Owner, Admin, Manager, Accountant, and Viewer roles keep finance in control without slowing ops.</p>
-                </div>
-                <div class="feature-card">
-                    <h4>Subdomain or prefix</h4>
-                    <p>Serve each business via subdomain or /b/{slug}. Middleware locks the active workspace.</p>
+                <div class="lg:col-span-7">
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <div class="rounded-2xl border border-white/10 bg-white/5 p-5">
+                            <div class="font-semibold text-white">Monthly invoices</div>
+                            <p class="mt-2 text-sm leading-6 text-white/70">See issuance trends and totals to forecast cash flow.</p>
+                        </div>
+                        <div class="rounded-2xl border border-white/10 bg-white/5 p-5">
+                            <div class="font-semibold text-white">Monthly payments</div>
+                            <p class="mt-2 text-sm leading-6 text-white/70">Track collections and compare methods over time.</p>
+                        </div>
+                        <div class="rounded-2xl border border-white/10 bg-white/5 p-5">
+                            <div class="font-semibold text-white">Resident statements</div>
+                            <p class="mt-2 text-sm leading-6 text-white/70">One place to compare billed vs paid with running balances.</p>
+                        </div>
+                        <div class="rounded-2xl border border-white/10 bg-white/5 p-5">
+                            <div class="font-semibold text-white">Snapshot exports</div>
+                            <p class="mt-2 text-sm leading-6 text-white/70">Create board-ready snapshots for any period.</p>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
 
-        <section class="section" id="automation">
-            <small>Automation</small>
-            <h2>The billing engine runs every day without spreadsheets.</h2>
-            <p>
-                Built-in scheduler commands keep invoices flowing, reminders nudging, and balances always current.
-                Hook into the queue or run via cron with zero custom scripts.
-            </p>
-            <div class="timeline">
-                <div class="timeline-item">
-                    <strong>Monthly billing</strong>
-                    <p>Command billing:run maps every occupied house to the right charges, builds invoices, and stamps due dates.</p>
+        <section id="pricing" class="py-14">
+            <div class="flex flex-wrap items-end justify-between gap-6">
+                <div class="max-w-2xl">
+                    <div class="text-xs font-semibold uppercase tracking-[0.18em] text-white/55">Pricing</div>
+                    <h2 class="mt-3 font-display text-3xl font-semibold tracking-tight text-white md:text-4xl">Plans for small estates to large property firms.</h2>
+                    <p class="mt-4 text-base leading-7 text-white/70">
+                        Start small, scale smoothly. Choose a plan based on residential units.
+                    </p>
                 </div>
-                <div class="timeline-item">
-                    <strong>Smart totals</strong>
-                    <p>Payments recalculate totals automatically and flip invoice status to draft, partial, or paid with no manual math.</p>
-                </div>
-                <div class="timeline-item">
-                    <strong>Automated nudges</strong>
-                    <p>billing:reminders tags overdue accounts, personalizes templates, and logs every chase.</p>
-                </div>
-                <div class="timeline-item">
-                    <strong>Audit friendly</strong>
-                    <p>Every action is scoped by business, recorded with timestamps, and ready for review.</p>
-                </div>
+                <a href="{{ route('pricing') }}" class="inline-flex items-center justify-center rounded-xl border border-white/15 bg-white/5 px-5 py-3 text-sm font-semibold text-white/90 hover:bg-white/10">
+                    Compare plans
+                </a>
             </div>
-        </section>
 
-        <section class="section" id="reports">
-            <small>Insight</small>
-            <h2>Reporting that board members, auditors, and lenders all trust.</h2>
-            <p>
-                Rich dashboards and exports keep leadership on the same page. Every KPI is filterable per business,
-                per estate, and over any date range.
-            </p>
-            <div class="report-grid">
-                <div class="report-card">
-                    <h4>Arrears cockpit</h4>
-                    <ul>
-                        <li>Aging buckets (0-30, 31-60, 60+)</li>
-                        <li>Trends by estate and resident cohorts</li>
-                        <li>Export ready CSV and PDF slots</li>
-                    </ul>
-                </div>
-                <div class="report-card">
-                    <h4>Collections intel</h4>
-                    <ul>
-                        <li>Compare MPesa, bank, and cash methods</li>
-                        <li>Spot dips with rolling averages</li>
-                        <li>Tag exceptions for follow up</li>
-                    </ul>
-                </div>
-                <div class="report-card">
-                    <h4>Occupancy and health</h4>
-                    <ul>
-                        <li>Planned vs actual units per estate</li>
-                        <li>Vacancy alerts when a resident exits</li>
-                        <li>Resident statements with running balance</li>
-                    </ul>
-                </div>
-            </div>
-        </section>
-
-        <section class="section" id="pricing">
-            <small>Pricing</small>
-            <h2>Simple plans. Upgrade a business the moment it is ready.</h2>
-            <div class="pricing-grid">
+            <div class="mt-8 grid gap-4 md:grid-cols-3">
                 @include('partials.pricing-cards', ['plans' => $plans ?? collect(), 'trialHref' => '#trial'])
             </div>
         </section>
 
-        <section class="section">
-            <small>Proof</small>
-            <h2>Teams already moving arrears down and occupancy up.</h2>
-            <div class="testimonial-grid">
-                <div class="testimonial">
-                    <p>"We migrated three SACCOs in two weeks. Having every business in one dashboard with clean separation is a dream."</p>
-                    <strong>Joan, Director at Umoja Property</strong>
-                </div>
-                <div class="testimonial">
-                    <p>"Billing jobs plus reminders dropped our arrears by 24 percent without growing the finance team. Ops finally breathes."</p>
-                    <strong>Daniel, COO at Lynk Estates</strong>
-                </div>
-                <div class="testimonial">
-                    <p>"Role templates mean onboarding a new business owner is fast, and our auditors get the logs they need instantly."</p>
-                    <strong>Ashley, Finance Lead at Terranova</strong>
-                </div>
-            </div>
-        </section>
-
-        <section class="section">
-            <div class="pricing-card" style="display:flex; flex-direction:column; align-items:flex-start; gap:16px;">
-                <small>Next step</small>
-                <h2 style="margin:0;">Ready to onboard your estate businesses?</h2>
-                <p style="margin:0; color:var(--muted);">
-                    Spin up a workspace, migrate data, and run billing the same day. Estate Admin ships with docs,
-                    import templates, and cron ready commands so you can focus on growth.
-                </p>
-                <div style="display:flex; gap:16px; flex-wrap:wrap;">
-                    <a class="btn btn-primary" href="#trial">Start free trial</a>
-                    <a class="btn btn-outline" href="https://estateadmin.co.ke/docs" target="_blank" rel="noopener">See implementation guide</a>
+        <section class="py-14">
+            <div class="rounded-3xl border border-white/10 bg-white/5 p-8 md:p-10">
+                <div class="grid gap-10 lg:grid-cols-12">
+                    <div class="lg:col-span-5">
+                        <div class="text-xs font-semibold uppercase tracking-[0.18em] text-white/55">Proof</div>
+                        <h2 class="mt-3 font-display text-3xl font-semibold tracking-tight text-white md:text-4xl">Built for teams that take collections seriously.</h2>
+                        <p class="mt-4 text-base leading-7 text-white/70">A premium workflow for billing and finance, without the enterprise bloat.</p>
+                    </div>
+                    <div class="lg:col-span-7">
+                        <div class="grid gap-4 sm:grid-cols-2">
+                            <div class="rounded-2xl border border-white/10 bg-ink/30 p-5">
+                                <p class="text-sm leading-6 text-white/75">“We reduced arrears quickly because invoices and balances stayed consistent.”</p>
+                                <div class="mt-4 text-xs font-semibold text-white/85">Finance Lead, Residential Estate</div>
+                            </div>
+                            <div class="rounded-2xl border border-white/10 bg-ink/30 p-5">
+                                <p class="text-sm leading-6 text-white/75">“Reports are board-ready. No more manual spreadsheets before meetings.”</p>
+                                <div class="mt-4 text-xs font-semibold text-white/85">Estate Manager, Gated Community</div>
+                            </div>
+                            <div class="rounded-2xl border border-white/10 bg-ink/30 p-5">
+                                <p class="text-sm leading-6 text-white/75">“Service charge setup is clean and billing is repeatable every month.”</p>
+                                <div class="mt-4 text-xs font-semibold text-white/85">Admin, Property Firm</div>
+                            </div>
+                            <div class="rounded-2xl border border-white/10 bg-ink/30 p-5">
+                                <p class="text-sm leading-6 text-white/75">“Our team uses one system across estates, with clear roles.”</p>
+                                <div class="mt-4 text-xs font-semibold text-white/85">Operations, Management Company</div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
 
-        <footer>
-            <div class="footer-grid">
-                <div class="footer-column footer-brand">
-                    <img src="https://estateadmin.co.ke/storage/branding/ai5RUe1D6KoOQLTSMLARlE9GCiaYNgXzk9rCl7S6.png" alt="Estate Admin" class="brand-logo" style="max-height:50px;">
-                    <p>Enterprise software for estate managers, agencies, SACCOs, and property teams.</p>
+        <section class="py-14">
+            <div class="grid gap-10 lg:grid-cols-12 lg:items-center">
+                <div class="lg:col-span-7">
+                    <div class="text-xs font-semibold uppercase tracking-[0.18em] text-white/55">FAQ</div>
+                    <h2 class="mt-3 font-display text-3xl font-semibold tracking-tight text-white md:text-4xl">Questions from estate committees and finance teams</h2>
+                    <p class="mt-4 text-base leading-7 text-white/70">Clear answers before you migrate from spreadsheets.</p>
                 </div>
-                <div class="footer-column">
-                    <h4>Platform</h4>
-                    <ul>
-                        <li><a href="#features">Features overview</a></li>
-                        <li><a href="#automation">Automation engine</a></li>
-                        <li><a href="#reports">Reporting</a></li>
-                        <li><a href="#pricing">Pricing</a></li>
-                    </ul>
-                </div>
-                <div class="footer-column">
-                    <h4>Resources</h4>
-                    <ul>
-                        <li><a href="https://estateadmin.co.ke/docs" target="_blank" rel="noopener">Product docs</a></li>
-                        <li><a href="{{ route('login') }}">Log in</a></li>
-                        <li><a href="#trial">Start a trial</a></li>
-                        <li><a href="{{ route('pricing') }}">Compare plans</a></li>
-                    </ul>
-                </div>
-                <div class="footer-column">
-                    <h4>Company</h4>
-                    <ul>
-                        <li><a href="mailto:hello@estateadmin.test">hello@estateadmin.test</a></li>
-                        <li><a href="tel:+254725345345">+254 725 345 345</a></li>
-                        <li><a href="#reports">Schedule a demo</a></li>
-                        <li><a href="#trial">Implementation help</a></li>
-                    </ul>
+                <div class="lg:col-span-5">
+                    <div class="space-y-4">
+                        <details class="group rounded-2xl border border-white/10 bg-white/5 p-5">
+                            <summary class="cursor-pointer list-none font-semibold text-white">Is this only for apartments?</summary>
+                            <p class="mt-2 text-sm leading-6 text-white/70">No—EstateAdmin works for gated communities, estates, and property firms managing any type of residential unit.</p>
+                        </details>
+                        <details class="group rounded-2xl border border-white/10 bg-white/5 p-5">
+                            <summary class="cursor-pointer list-none font-semibold text-white">Can we track partial payments?</summary>
+                            <p class="mt-2 text-sm leading-6 text-white/70">Yes. Invoices automatically reflect draft/issued/partial/paid status based on payments recorded.</p>
+                        </details>
+                        <details class="group rounded-2xl border border-white/10 bg-white/5 p-5">
+                            <summary class="cursor-pointer list-none font-semibold text-white">Do we get exports for reporting?</summary>
+                            <p class="mt-2 text-sm leading-6 text-white/70">Yes—reports and exports cover invoices, payments, and resident statements for board packs and audits.</p>
+                        </details>
+                    </div>
                 </div>
             </div>
-            <div class="footer-bottom">
-                 {{ date('Y') }} Estate Admin - Built to deploy, migrate, and run billing jobs safely.
-            </div>
-        </footer>
-        <a href="https://wa.me/254725345345?text=Hi%20Estate%20Admin%20team" class="whatsapp-widget" target="_blank" rel="noopener">
-            <svg viewBox="0 0 20 20" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        </section>
+    </main>
+
+    <a href="https://wa.me/254725345345?text=Hi%20EstateAdmin%20team" class="fixed bottom-6 right-6 z-50 inline-flex items-center gap-2 rounded-full bg-emerald-500 px-4 py-3 text-sm font-semibold text-white shadow-lift hover:bg-emerald-400" target="_blank" rel="noopener">
+        <span class="grid h-7 w-7 place-items-center rounded-full bg-white/15">
+            <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" class="h-4 w-4">
                 <path d="M10 0C4.48 0 0 4.33 0 9.67c0 1.7.45 3.36 1.31 4.85L0 20l5.36-1.27a10.64 10.64 0 0 0 4.64 1.02c5.52 0 10-4.33 10-9.68C20 4.33 15.52 0 10 0zm0 18.15a8.54 8.54 0 0 1-4.1-1.03L3.2 17l.99-2.86A7.48 7.48 0 1 1 17.5 9.6c0 4.36-3.37 7.9-7.5 7.9zm4.15-5.56c-.23-.12-1.38-.74-1.59-.82-.21-.08-.37-.12-.53.12-.16.23-.61.82-.74.99-.13.17-.27.17-.5.06-.23-.12-.97-.35-1.85-1.12-.68-.6-1.14-1.34-1.27-1.57-.13-.23-.01-.35.11-.47.12-.12.23-.24.35-.36.12-.12.16-.23.23-.38.07-.15.04-.28-.02-.4-.06-.12-.53-1.26-.73-1.72-.19-.46-.39-.4-.53-.4-.13 0-.29-.02-.44-.02-.15 0-.4.06-.62.29-.22.23-.84.82-.84 2s.86 2.32.97 2.48c.12.15 1.69 2.55 4.1 3.45.57.22 1.02.35 1.37.45.57.18 1.09.16 1.5.1.46-.07 1.38-.56 1.58-1.1.2-.54.2-1 .14-1.1-.06-.1-.21-.16-.44-.28z"/>
             </svg>
-            <span>Chat on WhatsApp</span>
-        </a>
-    </main>
-</body>
-</html>
+        </span>
+        Chat on WhatsApp
+    </a>
+@endsection
+

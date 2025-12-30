@@ -10,15 +10,17 @@
         ],
         'standard' => [
             'Up to 500 residential units',
-            'Automation commands enabled',
-            'Role-based approvals',
+            'Billing automation workflows',
+            'Role-based access controls',
         ],
         'pro' => [
             'Unlimited residential units',
-            'Priority support and onboarding',
+            'Priority onboarding and support',
             'Advanced integrations',
         ],
     ];
+
+    $checkIcon = '<svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" class="mt-0.5 h-5 w-5 text-emerald-200"><path fill-rule="evenodd" d="M16.704 5.292a1 1 0 0 1 .004 1.416l-7.5 7.55a1 1 0 0 1-1.418.002L3.3 9.766a1 1 0 1 1 1.4-1.432l3.39 3.318 6.794-6.36a1 1 0 0 1 1.42 0Z" clip-rule="evenodd"/></svg>';
 @endphp
 
 @forelse ($plansCollection as $plan)
@@ -32,50 +34,83 @@
             : 'Unlimited residential units';
         $features = $planFeatures[$plan->slug] ?? [$unitLabel, 'Dashboard, invoicing, and reporting', 'Support included'];
         $ctaLabel = $plan->max_residential_units ? 'Start trial' : 'Talk to sales';
-        $ctaClass = $plan->max_residential_units ? 'btn-outline' : 'btn-primary';
+        $ctaClass = $plan->max_residential_units
+            ? 'border border-white/15 bg-white/5 text-white/90 hover:bg-white/10'
+            : 'bg-gradient-to-br from-gold-400 to-gold-200 text-ink shadow-lift hover:shadow-luxe';
+        $cardClass = $isHighlight
+            ? 'ring-1 ring-gold-300/50 bg-gradient-to-br from-white/12 to-gold-200/10'
+            : 'bg-white/5';
     @endphp
 
-    <div class="pricing-card {{ $isHighlight ? 'highlight' : '' }}">
-        <h3>{{ $plan->name }}</h3>
-        <p class="price">{{ $priceLabel }} / month</p>
-        <p style="margin: 0 0 18px; color: var(--muted);">{{ $unitLabel }}</p>
-        <ul>
+    <div class="relative rounded-3xl border border-white/10 p-6 {{ $cardClass }}">
+        @if ($isHighlight)
+            <div class="absolute right-5 top-5 rounded-full border border-gold-300/40 bg-gold-200/10 px-3 py-1 text-xs font-semibold text-gold-100">
+                Most popular
+            </div>
+        @endif
+
+        <h3 class="font-display text-xl font-semibold text-white">{{ $plan->name }}</h3>
+        <div class="mt-4 flex items-baseline gap-2">
+            <div class="text-3xl font-semibold tracking-tight text-white">{{ $priceLabel }}</div>
+            <div class="text-sm text-white/60">/ month</div>
+        </div>
+        <p class="mt-2 text-sm text-white/70">{{ $unitLabel }}</p>
+
+        <ul class="mt-6 space-y-3 text-sm text-white/75">
             @foreach ($features as $feature)
-                <li>{{ $feature }}</li>
+                <li class="flex gap-3">{!! $checkIcon !!}<span>{{ $feature }}</span></li>
             @endforeach
         </ul>
-        <a class="btn {{ $ctaClass }}" href="{{ $trialHref }}">{{ $ctaLabel }}</a>
+
+        <a class="mt-7 inline-flex w-full items-center justify-center rounded-xl px-5 py-3 text-sm font-semibold {{ $ctaClass }}" href="{{ $trialHref }}">
+            {{ $ctaLabel }}
+        </a>
     </div>
 @empty
-    <div class="pricing-card">
-        <h3>Starter</h3>
-        <p class="price">Ksh 5k / month</p>
-        <ul>
-            <li>Up to 100 residential units</li>
-            <li>Residents, invoices, and payments</li>
-            <li>Core dashboards and exports</li>
+    <div class="rounded-3xl border border-white/10 bg-white/5 p-6">
+        <h3 class="font-display text-xl font-semibold text-white">Starter</h3>
+        <div class="mt-4 flex items-baseline gap-2">
+            <div class="text-3xl font-semibold tracking-tight text-white">Ksh 5k</div>
+            <div class="text-sm text-white/60">/ month</div>
+        </div>
+        <p class="mt-2 text-sm text-white/70">Up to 100 residential units</p>
+        <ul class="mt-6 space-y-3 text-sm text-white/75">
+            <li class="flex gap-3">{!! $checkIcon !!}<span>Residents, invoices, and payments</span></li>
+            <li class="flex gap-3">{!! $checkIcon !!}<span>Core dashboards and exports</span></li>
+            <li class="flex gap-3">{!! $checkIcon !!}<span>Service charge setup</span></li>
         </ul>
-        <a class="btn btn-outline" href="{{ $trialHref }}">Start trial</a>
+        <a class="mt-7 inline-flex w-full items-center justify-center rounded-xl border border-white/15 bg-white/5 px-5 py-3 text-sm font-semibold text-white/90 hover:bg-white/10" href="{{ $trialHref }}">Start trial</a>
     </div>
-    <div class="pricing-card highlight">
-        <h3>Standard</h3>
-        <p class="price">Ksh 10k / month</p>
-        <ul>
-            <li>Up to 500 residential units</li>
-            <li>Automation commands enabled</li>
-            <li>Role-based approvals</li>
+    <div class="relative rounded-3xl border border-white/10 bg-gradient-to-br from-white/12 to-gold-200/10 p-6 ring-1 ring-gold-300/50">
+        <div class="absolute right-5 top-5 rounded-full border border-gold-300/40 bg-gold-200/10 px-3 py-1 text-xs font-semibold text-gold-100">
+            Most popular
+        </div>
+        <h3 class="font-display text-xl font-semibold text-white">Standard</h3>
+        <div class="mt-4 flex items-baseline gap-2">
+            <div class="text-3xl font-semibold tracking-tight text-white">Ksh 10k</div>
+            <div class="text-sm text-white/60">/ month</div>
+        </div>
+        <p class="mt-2 text-sm text-white/70">Up to 500 residential units</p>
+        <ul class="mt-6 space-y-3 text-sm text-white/75">
+            <li class="flex gap-3">{!! $checkIcon !!}<span>Billing automation workflows</span></li>
+            <li class="flex gap-3">{!! $checkIcon !!}<span>Role-based access controls</span></li>
+            <li class="flex gap-3">{!! $checkIcon !!}<span>Priority implementation guidance</span></li>
         </ul>
-        <a class="btn btn-primary" href="{{ $trialHref }}">Start trial</a>
+        <a class="mt-7 inline-flex w-full items-center justify-center rounded-xl bg-gradient-to-br from-gold-400 to-gold-200 px-5 py-3 text-sm font-semibold text-ink shadow-lift hover:shadow-luxe" href="{{ $trialHref }}">Start trial</a>
     </div>
-    <div class="pricing-card">
-        <h3>Pro</h3>
-        <p class="price">Ksh 20k / month</p>
-        <ul>
-            <li>Unlimited residential units</li>
-            <li>Priority support and onboarding</li>
-            <li>Advanced integrations</li>
+    <div class="rounded-3xl border border-white/10 bg-white/5 p-6">
+        <h3 class="font-display text-xl font-semibold text-white">Pro</h3>
+        <div class="mt-4 flex items-baseline gap-2">
+            <div class="text-3xl font-semibold tracking-tight text-white">Ksh 20k</div>
+            <div class="text-sm text-white/60">/ month</div>
+        </div>
+        <p class="mt-2 text-sm text-white/70">Unlimited residential units</p>
+        <ul class="mt-6 space-y-3 text-sm text-white/75">
+            <li class="flex gap-3">{!! $checkIcon !!}<span>Priority onboarding and support</span></li>
+            <li class="flex gap-3">{!! $checkIcon !!}<span>Advanced integrations</span></li>
+            <li class="flex gap-3">{!! $checkIcon !!}<span>Unlimited estates/workspaces</span></li>
         </ul>
-        <a class="btn btn-primary" href="{{ $trialHref }}">Talk to sales</a>
+        <a class="mt-7 inline-flex w-full items-center justify-center rounded-xl bg-gradient-to-br from-gold-400 to-gold-200 px-5 py-3 text-sm font-semibold text-ink shadow-lift hover:shadow-luxe" href="{{ $trialHref }}">Talk to sales</a>
     </div>
 @endforelse
 
