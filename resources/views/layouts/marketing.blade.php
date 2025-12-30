@@ -75,14 +75,8 @@
             <a class="rounded-full px-3 py-2 text-sm text-white/70 hover:text-white hover:bg-white/5" href="{{ route('landing') }}#features">Features</a>
             <a class="rounded-full px-3 py-2 text-sm text-white/70 hover:text-white hover:bg-white/5" href="{{ route('solutions.index') }}">Solutions</a>
             <a class="rounded-full px-3 py-2 text-sm text-white/70 hover:text-white hover:bg-white/5" href="{{ route('service-charge.index') }}">Service charge</a>
-            <a class="rounded-full px-3 py-2 text-sm text-white/70 hover:text-white hover:bg-white/5" href="{{ route('payments.landing.index') }}">Payments</a>
-            <a class="rounded-full px-3 py-2 text-sm text-white/70 hover:text-white hover:bg-white/5" href="{{ route('integrations.index') }}">Integrations</a>
-            <a class="rounded-full px-3 py-2 text-sm text-white/70 hover:text-white hover:bg-white/5" href="{{ route('blog.index') }}">Blog</a>
-             <a class="rounded-full px-3 py-2 text-sm text-white/70 hover:text-white hover:bg-white/5" href="{{ route('compare.index') }}">Compare</a>
-             <a class="rounded-full px-3 py-2 text-sm text-white/70 hover:text-white hover:bg-white/5" href="{{ route('landing') }}#billing">Billing</a>
-             <a class="rounded-full px-3 py-2 text-sm text-white/70 hover:text-white hover:bg-white/5" href="{{ route('landing') }}#reports">Reports</a>
-             <a class="rounded-full px-3 py-2 text-sm text-white/70 hover:text-white hover:bg-white/5" href="{{ route('pricing') }}">Pricing</a>
-         </nav>
+            <a class="rounded-full px-3 py-2 text-sm text-white/70 hover:text-white hover:bg-white/5" href="{{ route('pricing') }}">Pricing</a>
+        </nav>
         <div class="flex items-center gap-2">
             @auth
                 <a href="{{ route('dashboard') }}" class="inline-flex items-center justify-center rounded-xl bg-white/10 px-4 py-2 text-sm font-semibold text-white hover:bg-white/15">
