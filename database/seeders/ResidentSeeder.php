@@ -9,13 +9,21 @@ use Illuminate\Database\Seeder;
 class ResidentSeeder extends Seeder
 {
     /**
-     * Seed a starter list of residents so the landing page table has data.
+     * Seed a starter list of residents for demo/local environments.
+     *
+     * This seeder is intentionally non-destructive: it will not truncate or
+     * overwrite existing residents because other tables (e.g. invoices) may
+     * reference them via foreign keys.
      */
     public function run(): void
     {
         $businessId = Business::query()->value('id');
 
         if (! $businessId) {
+            return;
+        }
+
+        if (Resident::query()->where('business_id', $businessId)->exists()) {
             return;
         }
 
@@ -110,7 +118,6 @@ class ResidentSeeder extends Seeder
             ],
         ];
 
-        Resident::truncate();
         $residents = array_map(function ($resident) use ($businessId) {
             $resident['business_id'] = $businessId;
             return $resident;

@@ -15,7 +15,9 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call(AdminUserSeeder::class);
-        $this->call(ResidentSeeder::class);
+        if (app()->environment(['local', 'testing'])) {
+            $this->call(ResidentSeeder::class);
+        }
         $this->call(ServiceChargeSeeder::class);
         $this->call(PlanSeeder::class);
     }
