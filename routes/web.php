@@ -5,6 +5,7 @@ use App\Http\Controllers\BusinessController;
 use App\Http\Controllers\BusinessUserController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InvoiceController;
+use App\Http\Controllers\LandingController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ResidentCategoryController;
@@ -16,7 +17,7 @@ use App\Http\Controllers\SystemPlanController;
 use App\Http\Controllers\TrialController;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'landing')->name('landing');
+Route::get('/', [LandingController::class, 'index'])->name('landing');
 Route::post('/trial', [TrialController::class, 'store'])->name('trial.store');
 
 Route::middleware('guest')->group(function () {
