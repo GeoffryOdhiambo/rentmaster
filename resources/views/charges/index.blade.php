@@ -24,32 +24,32 @@
             </div>
         @endif
 
-        <table style="width:100%;border-collapse:collapse;margin-top:1rem;">
-            <thead style="background:#f8fafc;text-transform:uppercase;font-size:0.8rem;letter-spacing:0.05em;color:#94a3b8;">
+        <table>
+            <thead>
                 <tr>
-                    <th style="padding:0.75rem;text-align:left;">Name</th>
-                    <th style="padding:0.75rem;text-align:left;">Amount</th>
-                    <th style="padding:0.75rem;text-align:left;">Frequency</th>
-                    <th style="padding:0.75rem;text-align:left;">Next due</th>
-                    <th style="padding:0.75rem;text-align:left;">Notes</th>
-                    <th style="padding:0.75rem;text-align:left;">Actions</th>
+                    <th>Name</th>
+                    <th>Amount</th>
+                    <th>Frequency</th>
+                    <th>Next due</th>
+                    <th>Notes</th>
+                    <th style="text-align:right;">Actions</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse ($charges as $charge)
                     <tr>
-                        <td style="padding:0.75rem;border-bottom:1px solid #eef1f6;">{{ $charge->name }}</td>
-                        <td style="padding:0.75rem;border-bottom:1px solid #eef1f6;">KES {{ number_format((float) $charge->amount, 2) }}</td>
-                        <td style="padding:0.75rem;border-bottom:1px solid #eef1f6;">{{ $charge->frequency_label }}</td>
-                        <td style="padding:0.75rem;border-bottom:1px solid #eef1f6;">{{ optional($charge->next_due_date)->format('d M Y') ?? 'Not scheduled' }}</td>
-                        <td style="padding:0.75rem;border-bottom:1px solid #eef1f6;" class="muted">{{ $charge->description ?? 'No notes yet.' }}</td>
-                        <td style="padding:0.75rem;border-bottom:1px solid #eef1f6;">
+                        <td data-label="Name">{{ $charge->name }}</td>
+                        <td data-label="Amount">KES {{ number_format((float) $charge->amount, 2) }}</td>
+                        <td data-label="Frequency">{{ $charge->frequency_label }}</td>
+                        <td data-label="Next due">{{ optional($charge->next_due_date)->format('d M Y') ?? 'Not scheduled' }}</td>
+                        <td data-label="Notes" class="muted">{{ $charge->description ?? 'No notes yet.' }}</td>
+                        <td data-label="Actions" style="text-align:right;">
                             @php
                                 $chargePayload = $charge->only(['name', 'code', 'amount', 'frequency', 'next_due_date', 'description']);
                             @endphp
                             <button
                                 type="button"
-                                class="btn btn-secondary edit-charge"
+                                class="btn btn-secondary btn-sm edit-charge"
                                 data-action="{{ route('charges.update', $charge) }}"
                                 data-charge="{{ e(json_encode($chargePayload)) }}"
                             >
@@ -59,7 +59,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="6" style="padding:1rem;text-align:center;color:#94a3b8;">No charges have been set up yet.</td>
+                        <td colspan="6" class="empty-state">No charges have been set up yet.</td>
                     </tr>
                 @endforelse
             </tbody>

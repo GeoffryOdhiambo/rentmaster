@@ -275,6 +275,11 @@
                 gap: 0.4rem;
             }
 
+            .btn-sm {
+                padding: 0.5rem 1rem;
+                font-size: 0.92rem;
+            }
+
             .btn-primary {
                 background: #0f172a;
                 color: #fff;
