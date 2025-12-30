@@ -55,7 +55,7 @@
 
                 <p class="mt-6 text-sm text-white/60">
                     Also known as <span class="text-white/75">estate service charge software</span> or a
-                    <span class="text-white/75">gated community management system</span>—but built with finance-grade controls.
+                    <span class="text-white/75">gated community management system</span>&mdash;but built with finance-grade controls.
                 </p>
             </div>
 
@@ -201,6 +201,45 @@
                             </div>
                         </div>
                     </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="py-14">
+            <div class="rounded-3xl border border-white/10 bg-white/5 p-8 md:p-10">
+                <div class="flex flex-wrap items-end justify-between gap-6">
+                    <div class="max-w-2xl">
+                        <div class="text-xs font-semibold uppercase tracking-[0.18em] text-white/55">Service charge pages</div>
+                        <h2 class="mt-3 font-display text-3xl font-semibold tracking-tight text-white md:text-4xl">
+                            Deep dives for service charge teams
+                        </h2>
+                        <p class="mt-4 text-base leading-7 text-white/70">
+                            Explore dedicated pages on service charge billing software, invoicing systems, arrears management,
+                            reconciliation, statements, and automation for estates.
+                        </p>
+                    </div>
+                    <a href="{{ route('service-charge.index') }}" class="inline-flex items-center justify-center rounded-xl border border-white/15 bg-white/5 px-5 py-3 text-sm font-semibold text-white/90 hover:bg-white/10">
+                        Browse all pages
+                    </a>
+                </div>
+
+                <div class="mt-8 grid gap-4 md:grid-cols-2">
+                    <a href="{{ route('service-charge.show', 'billing-software') }}" class="rounded-3xl border border-white/10 bg-slate-950/30 p-6 hover:bg-white/10">
+                        <div class="text-sm font-semibold text-white">Service charge billing software</div>
+                        <div class="mt-2 text-sm leading-6 text-white/70">Recurring billing, bulk invoice generation, due dates, and accurate balances.</div>
+                    </a>
+                    <a href="{{ route('service-charge.show', 'arrears-management') }}" class="rounded-3xl border border-white/10 bg-slate-950/30 p-6 hover:bg-white/10">
+                        <div class="text-sm font-semibold text-white">Service charge arrears management</div>
+                        <div class="mt-2 text-sm leading-6 text-white/70">Visibility into outstanding balances, statements, and committee reporting.</div>
+                    </a>
+                    <a href="{{ route('service-charge.show', 'reconciliation-system') }}" class="rounded-3xl border border-white/10 bg-slate-950/30 p-6 hover:bg-white/10">
+                        <div class="text-sm font-semibold text-white">Service charge reconciliation system</div>
+                        <div class="mt-2 text-sm leading-6 text-white/70">Attach payments to invoices, keep balances correct, export finance-ready data.</div>
+                    </a>
+                    <a href="{{ route('service-charge.show', 'statements-software') }}" class="rounded-3xl border border-white/10 bg-slate-950/30 p-6 hover:bg-white/10">
+                        <div class="text-sm font-semibold text-white">Service charge statements software</div>
+                        <div class="mt-2 text-sm leading-6 text-white/70">Resident statements with billed vs paid and a running balance.</div>
+                    </a>
                 </div>
             </div>
         </section>
