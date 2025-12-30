@@ -14,7 +14,7 @@
                 </div>
 
                 <h1 class="mt-6 font-display text-4xl font-semibold leading-tight tracking-tight text-white md:text-6xl">
-                    An <span class="text-gold-200">estate management system</span> that makes service charge billing feel effortless.
+                    An <span class="text-amber-200">estate management system</span> that makes service charge billing feel effortless.
                 </h1>
 
                 <p class="mt-6 max-w-2xl text-lg leading-7 text-white/75">
@@ -23,7 +23,7 @@
                 </p>
 
                 <div class="mt-8 flex flex-wrap items-center gap-3">
-                    <a href="#trial" class="inline-flex items-center justify-center rounded-xl bg-gradient-to-br from-gold-400 to-gold-200 px-5 py-3 text-sm font-semibold text-ink shadow-lift hover:shadow-luxe">
+                    <a href="#trial" class="inline-flex items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-amber-200 px-5 py-3 text-sm font-semibold text-slate-950 shadow-lg shadow-amber-500/30 hover:shadow-xl hover:shadow-amber-500/40">
                         Start free trial
                     </a>
                     <a href="{{ route('pricing') }}" class="inline-flex items-center justify-center rounded-xl border border-white/15 bg-white/5 px-5 py-3 text-sm font-semibold text-white/90 hover:bg-white/10">
@@ -60,7 +60,7 @@
             </div>
 
             <div class="lg:col-span-5">
-                <div id="trial" class="rounded-3xl border border-white/10 bg-white/[0.06] p-6 shadow-lift">
+                <div id="trial" class="rounded-3xl border border-white/10 bg-white/[0.06] p-6 shadow-2xl shadow-black/30">
                     <div class="flex items-start justify-between gap-6">
                         <div>
                             <h2 class="font-display text-xl font-semibold text-white">Start your free trial</h2>
@@ -92,26 +92,26 @@
                         @csrf
                         <label class="grid gap-2 text-sm text-white/80">
                             <span class="font-medium">Business name</span>
-                            <input class="rounded-xl border border-white/10 bg-ink/40 px-4 py-3 text-white placeholder:text-white/40 focus:border-gold-300 focus:outline-none focus:ring-2 focus:ring-gold-300/30" name="business_name" type="text" placeholder="Migaa Golf Estate" value="{{ old('business_name') }}" required>
+                            <input class="rounded-xl border border-white/10 bg-slate-950/40 px-4 py-3 text-white placeholder:text-white/40 focus:border-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-300/30" name="business_name" type="text" placeholder="Migaa Golf Estate" value="{{ old('business_name') }}" required>
                         </label>
                         <label class="grid gap-2 text-sm text-white/80">
                             <span class="font-medium">Admin name</span>
-                            <input class="rounded-xl border border-white/10 bg-ink/40 px-4 py-3 text-white placeholder:text-white/40 focus:border-gold-300 focus:outline-none focus:ring-2 focus:ring-gold-300/30" name="admin_name" type="text" placeholder="Jane Doe" value="{{ old('admin_name') }}" required>
+                            <input class="rounded-xl border border-white/10 bg-slate-950/40 px-4 py-3 text-white placeholder:text-white/40 focus:border-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-300/30" name="admin_name" type="text" placeholder="Jane Doe" value="{{ old('admin_name') }}" required>
                         </label>
                         <label class="grid gap-2 text-sm text-white/80">
                             <span class="font-medium">Work email</span>
-                            <input class="rounded-xl border border-white/10 bg-ink/40 px-4 py-3 text-white placeholder:text-white/40 focus:border-gold-300 focus:outline-none focus:ring-2 focus:ring-gold-300/30" name="email" type="email" placeholder="jane@company.co.ke" value="{{ old('email') }}" required>
+                            <input class="rounded-xl border border-white/10 bg-slate-950/40 px-4 py-3 text-white placeholder:text-white/40 focus:border-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-300/30" name="email" type="email" placeholder="jane@company.co.ke" value="{{ old('email') }}" required>
                         </label>
                         <label class="grid gap-2 text-sm text-white/80">
                             <span class="font-medium">Phone (optional)</span>
-                            <input class="rounded-xl border border-white/10 bg-ink/40 px-4 py-3 text-white placeholder:text-white/40 focus:border-gold-300 focus:outline-none focus:ring-2 focus:ring-gold-300/30" name="phone" type="text" placeholder="+254 7XX XXX XXX" value="{{ old('phone') }}">
+                            <input class="rounded-xl border border-white/10 bg-slate-950/40 px-4 py-3 text-white placeholder:text-white/40 focus:border-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-300/30" name="phone" type="text" placeholder="+254 7XX XXX XXX" value="{{ old('phone') }}">
                         </label>
                         <label class="grid gap-2 text-sm text-white/80">
                             <span class="font-medium">Password</span>
-                            <input class="rounded-xl border border-white/10 bg-ink/40 px-4 py-3 text-white placeholder:text-white/40 focus:border-gold-300 focus:outline-none focus:ring-2 focus:ring-gold-300/30" name="password" type="password" placeholder="Create a strong password" required>
+                            <input class="rounded-xl border border-white/10 bg-slate-950/40 px-4 py-3 text-white placeholder:text-white/40 focus:border-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-300/30" name="password" type="password" placeholder="Create a strong password" required>
                         </label>
 
-                        <button class="mt-2 inline-flex items-center justify-center rounded-xl bg-gradient-to-br from-gold-400 to-gold-200 px-5 py-3 text-sm font-semibold text-ink shadow-lift hover:shadow-luxe" type="submit">
+                        <button class="mt-2 inline-flex items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-amber-200 px-5 py-3 text-sm font-semibold text-slate-950 shadow-lg shadow-amber-500/30 hover:shadow-xl hover:shadow-amber-500/40" type="submit">
                             Start free trial
                         </button>
                         <p class="text-xs text-white/55">
@@ -183,19 +183,19 @@
                     </div>
                     <div class="lg:col-span-6">
                         <div class="grid gap-4 md:grid-cols-2">
-                            <div class="rounded-2xl border border-white/10 bg-ink/30 p-5">
+                            <div class="rounded-2xl border border-white/10 bg-slate-950/30 p-5">
                                 <div class="text-sm font-semibold text-white">Issued invoices</div>
                                 <p class="mt-2 text-sm text-white/70">Send bills with due dates and consistent numbering.</p>
                             </div>
-                            <div class="rounded-2xl border border-white/10 bg-ink/30 p-5">
+                            <div class="rounded-2xl border border-white/10 bg-slate-950/30 p-5">
                                 <div class="text-sm font-semibold text-white">Payments</div>
                                 <p class="mt-2 text-sm text-white/70">Capture receipts and keep balances aligned with collections.</p>
                             </div>
-                            <div class="rounded-2xl border border-white/10 bg-ink/30 p-5">
+                            <div class="rounded-2xl border border-white/10 bg-slate-950/30 p-5">
                                 <div class="text-sm font-semibold text-white">Arrears</div>
                                 <p class="mt-2 text-sm text-white/70">Know who owes what, and by how much, instantly.</p>
                             </div>
-                            <div class="rounded-2xl border border-white/10 bg-ink/30 p-5">
+                            <div class="rounded-2xl border border-white/10 bg-slate-950/30 p-5">
                                 <div class="text-sm font-semibold text-white">Exports</div>
                                 <p class="mt-2 text-sm text-white/70">Board packs, CSVs, and reports when you need them.</p>
                             </div>
@@ -266,19 +266,19 @@
                     </div>
                     <div class="lg:col-span-7">
                         <div class="grid gap-4 sm:grid-cols-2">
-                            <div class="rounded-2xl border border-white/10 bg-ink/30 p-5">
+                            <div class="rounded-2xl border border-white/10 bg-slate-950/30 p-5">
                                 <p class="text-sm leading-6 text-white/75">“We reduced arrears quickly because invoices and balances stayed consistent.”</p>
                                 <div class="mt-4 text-xs font-semibold text-white/85">Finance Lead, Residential Estate</div>
                             </div>
-                            <div class="rounded-2xl border border-white/10 bg-ink/30 p-5">
+                            <div class="rounded-2xl border border-white/10 bg-slate-950/30 p-5">
                                 <p class="text-sm leading-6 text-white/75">“Reports are board-ready. No more manual spreadsheets before meetings.”</p>
                                 <div class="mt-4 text-xs font-semibold text-white/85">Estate Manager, Gated Community</div>
                             </div>
-                            <div class="rounded-2xl border border-white/10 bg-ink/30 p-5">
+                            <div class="rounded-2xl border border-white/10 bg-slate-950/30 p-5">
                                 <p class="text-sm leading-6 text-white/75">“Service charge setup is clean and billing is repeatable every month.”</p>
                                 <div class="mt-4 text-xs font-semibold text-white/85">Admin, Property Firm</div>
                             </div>
-                            <div class="rounded-2xl border border-white/10 bg-ink/30 p-5">
+                            <div class="rounded-2xl border border-white/10 bg-slate-950/30 p-5">
                                 <p class="text-sm leading-6 text-white/75">“Our team uses one system across estates, with clear roles.”</p>
                                 <div class="mt-4 text-xs font-semibold text-white/85">Operations, Management Company</div>
                             </div>
@@ -315,7 +315,7 @@
         </section>
     </main>
 
-    <a href="https://wa.me/254725345345?text=Hi%20EstateAdmin%20team" class="fixed bottom-6 right-6 z-50 inline-flex items-center gap-2 rounded-full bg-emerald-500 px-4 py-3 text-sm font-semibold text-white shadow-lift hover:bg-emerald-400" target="_blank" rel="noopener">
+    <a href="https://wa.me/254725345345?text=Hi%20EstateAdmin%20team" class="fixed bottom-6 right-6 z-50 inline-flex items-center gap-2 rounded-full bg-emerald-500 px-4 py-3 text-sm font-semibold text-white shadow-2xl shadow-emerald-500/20 hover:bg-emerald-400" target="_blank" rel="noopener">
         <span class="grid h-7 w-7 place-items-center rounded-full bg-white/15">
             <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" class="h-4 w-4">
                 <path d="M10 0C4.48 0 0 4.33 0 9.67c0 1.7.45 3.36 1.31 4.85L0 20l5.36-1.27a10.64 10.64 0 0 0 4.64 1.02c5.52 0 10-4.33 10-9.68C20 4.33 15.52 0 10 0zm0 18.15a8.54 8.54 0 0 1-4.1-1.03L3.2 17l.99-2.86A7.48 7.48 0 1 1 17.5 9.6c0 4.36-3.37 7.9-7.5 7.9zm4.15-5.56c-.23-.12-1.38-.74-1.59-.82-.21-.08-.37-.12-.53.12-.16.23-.61.82-.74.99-.13.17-.27.17-.5.06-.23-.12-.97-.35-1.85-1.12-.68-.6-1.14-1.34-1.27-1.57-.13-.23-.01-.35.11-.47.12-.12.23-.24.35-.36.12-.12.16-.23.23-.38.07-.15.04-.28-.02-.4-.06-.12-.53-1.26-.73-1.72-.19-.46-.39-.4-.53-.4-.13 0-.29-.02-.44-.02-.15 0-.4.06-.62.29-.22.23-.84.82-.84 2s.86 2.32.97 2.48c.12.15 1.69 2.55 4.1 3.45.57.22 1.02.35 1.37.45.57.18 1.09.16 1.5.1.46-.07 1.38-.56 1.58-1.1.2-.54.2-1 .14-1.1-.06-.1-.21-.16-.44-.28z"/>
@@ -324,4 +324,3 @@
         Chat on WhatsApp
     </a>
 @endsection
-

@@ -17,7 +17,7 @@
                         Start with what you manage today. Upgrade anytime as your estate grows.
                     </p>
                 </div>
-                <a href="{{ route('landing') }}#trial" class="inline-flex items-center justify-center rounded-xl bg-gradient-to-br from-gold-400 to-gold-200 px-5 py-3 text-sm font-semibold text-ink shadow-lift hover:shadow-luxe">
+                <a href="{{ route('landing') }}#trial" class="inline-flex items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-amber-200 px-5 py-3 text-sm font-semibold text-slate-950 shadow-lg shadow-amber-500/30 hover:shadow-xl hover:shadow-amber-500/40">
                     Start free trial
                 </a>
             </div>
@@ -47,4 +47,3 @@
         </section>
     </main>
 @endsection
-

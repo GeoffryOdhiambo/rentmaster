@@ -49,47 +49,20 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
 
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'Noto Sans', 'Apple Color Emoji', 'Segoe UI Emoji'],
-                        display: ['Sora', 'Inter', 'ui-sans-serif', 'system-ui'],
-                    },
-                    colors: {
-                        ink: '#0B1020',
-                        gold: {
-                            50: '#fff8e6',
-                            100: '#ffefc2',
-                            200: '#ffe08a',
-                            300: '#ffd155',
-                            400: '#ffc022',
-                            500: '#f5a400',
-                            600: '#d88200',
-                            700: '#b15f00',
-                            800: '#8a4600',
-                            900: '#5a2b00',
-                        },
-                    },
-                    boxShadow: {
-                        luxe: '0 30px 90px rgba(2, 6, 23, 0.45)',
-                        lift: '0 18px 40px rgba(2, 6, 23, 0.28)',
-                    },
-                },
-            },
-        };
-    </script>
     <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', 'Apple Color Emoji', 'Segoe UI Emoji'; }
+        .font-display { font-family: Sora, Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans'; }
+    </style>
     @stack('head')
 </head>
-<body class="min-h-screen bg-ink text-white antialiased">
+<body class="min-h-screen bg-slate-950 text-white antialiased">
 <div class="pointer-events-none fixed inset-0 -z-10">
     <div class="absolute inset-0 bg-[radial-gradient(circle_at_20%_10%,rgba(255,192,34,0.22),transparent_55%),radial-gradient(circle_at_75%_0%,rgba(99,102,241,0.22),transparent_45%),radial-gradient(circle_at_50%_80%,rgba(16,185,129,0.18),transparent_55%)]"></div>
     <div class="absolute inset-0 opacity-20 [background-image:radial-gradient(rgba(255,255,255,0.25)_1px,transparent_1px)] [background-size:28px_28px]"></div>
 </div>
 
-<header class="sticky top-0 z-40 border-b border-white/10 bg-ink/70 backdrop-blur">
+<header class="sticky top-0 z-40 border-b border-white/10 bg-slate-950/70 backdrop-blur">
     <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-4">
         <a href="{{ route('landing') }}" class="flex items-center gap-3">
             @if ($systemSettings->logo_url)
@@ -114,7 +87,7 @@
                 <a href="{{ route('login') }}" class="hidden rounded-xl px-4 py-2 text-sm font-semibold text-white/80 hover:text-white hover:bg-white/10 sm:inline-flex">
                     Log in
                 </a>
-                <a href="{{ route('landing') }}#trial" class="inline-flex items-center justify-center rounded-xl bg-gradient-to-br from-gold-400 to-gold-200 px-4 py-2 text-sm font-semibold text-ink shadow-lift hover:shadow-luxe">
+                <a href="{{ route('landing') }}#trial" class="inline-flex items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-amber-200 px-4 py-2 text-sm font-semibold text-slate-950 shadow-lg shadow-amber-500/30 hover:shadow-xl hover:shadow-amber-500/40">
                     Start free trial
                 </a>
             @endauth
@@ -124,7 +97,7 @@
 
 @yield('content')
 
-<footer class="border-t border-white/10 bg-ink/60">
+<footer class="border-t border-white/10 bg-slate-950/60">
     <div class="mx-auto grid max-w-6xl gap-10 px-6 py-14 md:grid-cols-4">
         <div class="md:col-span-2">
             <div class="flex items-center gap-3">

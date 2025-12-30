@@ -36,15 +36,15 @@
         $ctaLabel = $plan->max_residential_units ? 'Start trial' : 'Talk to sales';
         $ctaClass = $plan->max_residential_units
             ? 'border border-white/15 bg-white/5 text-white/90 hover:bg-white/10'
-            : 'bg-gradient-to-br from-gold-400 to-gold-200 text-ink shadow-lift hover:shadow-luxe';
+            : 'bg-gradient-to-br from-amber-400 to-amber-200 text-slate-950 shadow-lg shadow-amber-500/30 hover:shadow-xl hover:shadow-amber-500/40';
         $cardClass = $isHighlight
-            ? 'ring-1 ring-gold-300/50 bg-gradient-to-br from-white/12 to-gold-200/10'
+            ? 'ring-1 ring-amber-300/50 bg-gradient-to-br from-white/12 to-amber-200/10'
             : 'bg-white/5';
     @endphp
 
     <div class="relative rounded-3xl border border-white/10 p-6 {{ $cardClass }}">
         @if ($isHighlight)
-            <div class="absolute right-5 top-5 rounded-full border border-gold-300/40 bg-gold-200/10 px-3 py-1 text-xs font-semibold text-gold-100">
+            <div class="absolute right-5 top-5 rounded-full border border-amber-300/40 bg-amber-200/10 px-3 py-1 text-xs font-semibold text-amber-100">
                 Most popular
             </div>
         @endif
@@ -81,8 +81,8 @@
         </ul>
         <a class="mt-7 inline-flex w-full items-center justify-center rounded-xl border border-white/15 bg-white/5 px-5 py-3 text-sm font-semibold text-white/90 hover:bg-white/10" href="{{ $trialHref }}">Start trial</a>
     </div>
-    <div class="relative rounded-3xl border border-white/10 bg-gradient-to-br from-white/12 to-gold-200/10 p-6 ring-1 ring-gold-300/50">
-        <div class="absolute right-5 top-5 rounded-full border border-gold-300/40 bg-gold-200/10 px-3 py-1 text-xs font-semibold text-gold-100">
+    <div class="relative rounded-3xl border border-white/10 bg-gradient-to-br from-white/12 to-amber-200/10 p-6 ring-1 ring-amber-300/50">
+        <div class="absolute right-5 top-5 rounded-full border border-amber-300/40 bg-amber-200/10 px-3 py-1 text-xs font-semibold text-amber-100">
             Most popular
         </div>
         <h3 class="font-display text-xl font-semibold text-white">Standard</h3>
@@ -96,7 +96,7 @@
             <li class="flex gap-3">{!! $checkIcon !!}<span>Role-based access controls</span></li>
             <li class="flex gap-3">{!! $checkIcon !!}<span>Priority implementation guidance</span></li>
         </ul>
-        <a class="mt-7 inline-flex w-full items-center justify-center rounded-xl bg-gradient-to-br from-gold-400 to-gold-200 px-5 py-3 text-sm font-semibold text-ink shadow-lift hover:shadow-luxe" href="{{ $trialHref }}">Start trial</a>
+        <a class="mt-7 inline-flex w-full items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-amber-200 px-5 py-3 text-sm font-semibold text-slate-950 shadow-lg shadow-amber-500/30 hover:shadow-xl hover:shadow-amber-500/40" href="{{ $trialHref }}">Start trial</a>
     </div>
     <div class="rounded-3xl border border-white/10 bg-white/5 p-6">
         <h3 class="font-display text-xl font-semibold text-white">Pro</h3>
@@ -110,7 +110,6 @@
             <li class="flex gap-3">{!! $checkIcon !!}<span>Advanced integrations</span></li>
             <li class="flex gap-3">{!! $checkIcon !!}<span>Unlimited estates/workspaces</span></li>
         </ul>
-        <a class="mt-7 inline-flex w-full items-center justify-center rounded-xl bg-gradient-to-br from-gold-400 to-gold-200 px-5 py-3 text-sm font-semibold text-ink shadow-lift hover:shadow-luxe" href="{{ $trialHref }}">Talk to sales</a>
+        <a class="mt-7 inline-flex w-full items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-amber-200 px-5 py-3 text-sm font-semibold text-slate-950 shadow-lg shadow-amber-500/30 hover:shadow-xl hover:shadow-amber-500/40" href="{{ $trialHref }}">Talk to sales</a>
     </div>
 @endforelse
-
