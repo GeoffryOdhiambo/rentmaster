@@ -486,7 +486,7 @@
                     @if (! $isPlatformAdmin)
                         <a href="{{ route('dashboard') }}" class="menu-item {{ request()->routeIs('dashboard') ? 'active' : '' }}">
                             <span>Dashboard</span>
-                            <span class="menu-count">{{ $navStats['residents'] ?? 0 }}</span>
+                            <span class="menu-count">&gt;</span>
                         </a>
                         <a href="{{ route('residents.index') }}" class="menu-item {{ request()->routeIs('residents.*') ? 'active' : '' }}">
                             <span>Residents</span>
@@ -494,7 +494,7 @@
                         </a>
                         <a href="{{ route('resident-categories.index') }}" class="menu-item {{ request()->routeIs('resident-categories.*') ? 'active' : '' }}">
                             <span>Categories</span>
-                            <span class="menu-count">{{ $navStats['residents'] ?? 0 }}</span>
+                            <span class="menu-count">{{ $navStats['categories'] ?? 0 }}</span>
                         </a>
                         <a href="{{ route('charges.index') }}" class="menu-item {{ request()->routeIs('charges.*') ? 'active' : '' }}">
                             <span>Service charges</span>
