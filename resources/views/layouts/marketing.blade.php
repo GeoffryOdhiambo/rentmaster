@@ -73,6 +73,7 @@
         </a>
         <nav class="hidden items-center gap-1 md:flex">
             <a class="rounded-full px-3 py-2 text-sm text-white/70 hover:text-white hover:bg-white/5" href="{{ route('landing') }}#features">Features</a>
+            <a class="rounded-full px-3 py-2 text-sm text-white/70 hover:text-white hover:bg-white/5" href="{{ route('solutions.index') }}">Solutions</a>
             <a class="rounded-full px-3 py-2 text-sm text-white/70 hover:text-white hover:bg-white/5" href="{{ route('service-charge.index') }}">Service charge</a>
             <a class="rounded-full px-3 py-2 text-sm text-white/70 hover:text-white hover:bg-white/5" href="{{ route('landing') }}#billing">Billing</a>
             <a class="rounded-full px-3 py-2 text-sm text-white/70 hover:text-white hover:bg-white/5" href="{{ route('landing') }}#reports">Reports</a>
@@ -122,6 +123,7 @@
             <h3 class="text-sm font-semibold text-white">Product</h3>
             <ul class="mt-3 space-y-2 text-sm text-white/70">
                 <li><a class="hover:text-white" href="{{ route('landing') }}#features">Features</a></li>
+                <li><a class="hover:text-white" href="{{ route('solutions.index') }}">Solutions</a></li>
                 <li><a class="hover:text-white" href="{{ route('service-charge.index') }}">Service charge pages</a></li>
                 <li><a class="hover:text-white" href="{{ route('service-charge.show', 'billing-software') }}">Billing software</a></li>
                 <li><a class="hover:text-white" href="{{ route('service-charge.show', 'arrears-management') }}">Arrears management</a></li>

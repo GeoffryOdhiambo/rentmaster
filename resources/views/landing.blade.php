@@ -163,6 +163,44 @@
             </div>
         </section>
 
+        <section class="py-14">
+            <div class="rounded-3xl border border-white/10 bg-white/5 p-8 md:p-10">
+                <div class="flex flex-wrap items-end justify-between gap-6">
+                    <div class="max-w-2xl">
+                        <div class="text-xs font-semibold uppercase tracking-[0.18em] text-white/55">Solutions</div>
+                        <h2 class="mt-3 font-display text-3xl font-semibold tracking-tight text-white md:text-4xl">
+                            Built for estate managers, committees, and developers
+                        </h2>
+                        <p class="mt-4 text-base leading-7 text-white/70">
+                            Role-based pages for decision makers evaluating service charge billing, estate accounting, and reporting.
+                        </p>
+                    </div>
+                    <a href="{{ route('solutions.index') }}" class="inline-flex items-center justify-center rounded-xl border border-white/15 bg-white/5 px-5 py-3 text-sm font-semibold text-white/90 hover:bg-white/10">
+                        Browse solutions
+                    </a>
+                </div>
+
+                <div class="mt-8 grid gap-4 md:grid-cols-2">
+                    <a href="{{ route('solutions.show', 'estate-managers') }}" class="rounded-3xl border border-white/10 bg-slate-950/30 p-6 hover:bg-white/10">
+                        <div class="text-sm font-semibold text-white">Estate management software for estate managers</div>
+                        <div class="mt-2 text-sm leading-6 text-white/70">Daily billing workflows, arrears visibility, and committee-ready reporting.</div>
+                    </a>
+                    <a href="{{ route('solutions.show', 'committees') }}" class="rounded-3xl border border-white/10 bg-slate-950/30 p-6 hover:bg-white/10">
+                        <div class="text-sm font-semibold text-white">Estate accounting system for committees</div>
+                        <div class="mt-2 text-sm leading-6 text-white/70">Billed vs paid clarity, statements, and monthly reporting for meetings.</div>
+                    </a>
+                    <a href="{{ route('solutions.show', 'management-companies') }}" class="rounded-3xl border border-white/10 bg-slate-950/30 p-6 hover:bg-white/10">
+                        <div class="text-sm font-semibold text-white">Service charge system for management companies</div>
+                        <div class="mt-2 text-sm leading-6 text-white/70">Standardize billing, reconciliation, and reporting across estates.</div>
+                    </a>
+                    <a href="{{ route('solutions.show', 'developers') }}" class="rounded-3xl border border-white/10 bg-slate-950/30 p-6 hover:bg-white/10">
+                        <div class="text-sm font-semibold text-white">Property management software for developers</div>
+                        <div class="mt-2 text-sm leading-6 text-white/70">Launch-ready billing and handover-friendly reporting for new estates.</div>
+                    </a>
+                </div>
+            </div>
+        </section>
+
         <section id="billing" class="py-14">
             <div class="rounded-3xl border border-white/10 bg-gradient-to-br from-white/10 to-white/5 p-8 md:p-10">
                 <div class="grid gap-10 lg:grid-cols-12 lg:items-center">

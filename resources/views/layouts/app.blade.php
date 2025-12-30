@@ -28,6 +28,10 @@
                 color: #0f172a;
             }
 
+            body.body--sidebar-open {
+                overflow: hidden;
+            }
+
             a {
                 color: inherit;
             }
@@ -428,7 +432,7 @@
 
             .bottom-nav__items {
                 display: grid;
-                grid-template-columns: repeat(5, minmax(0, 1fr));
+                grid-template-columns: repeat(6, minmax(0, 1fr));
                 gap: 0.4rem;
             }
 
@@ -445,6 +449,13 @@
                 font-size: 0.72rem;
                 font-weight: 700;
                 line-height: 1.1;
+            }
+
+            button.bottom-nav__item {
+                background: transparent;
+                border: none;
+                font: inherit;
+                cursor: pointer;
             }
 
             .bottom-nav__item svg {
@@ -496,6 +507,39 @@
 
                 .bottom-nav {
                     display: block;
+                }
+
+                .sidebar {
+                    position: fixed;
+                    inset: 0 auto 0 0;
+                    height: 100vh;
+                    width: min(360px, 88vw);
+                    border-right: 1px solid #e2e8f0;
+                    border-bottom: none;
+                    box-shadow: 0 30px 60px rgba(15, 23, 42, 0.18);
+                    transform: translateX(-110%);
+                    transition: transform 0.2s ease;
+                    z-index: 160;
+                    overflow: auto;
+                }
+
+                .sidebar.sidebar--open {
+                    transform: translateX(0);
+                }
+
+                .mobile-sidebar-overlay {
+                    position: fixed;
+                    inset: 0;
+                    background: rgba(15, 23, 42, 0.55);
+                    opacity: 0;
+                    pointer-events: none;
+                    transition: opacity 0.2s ease;
+                    z-index: 145;
+                }
+
+                .mobile-sidebar-overlay.mobile-sidebar-overlay--open {
+                    opacity: 1;
+                    pointer-events: auto;
                 }
 
                 table thead {
@@ -640,6 +684,7 @@
                 @yield('content')
             </main>
         </div>
+        <div class="mobile-sidebar-overlay" id="mobileSidebarOverlay" aria-hidden="true"></div>
         @if (! $isPlatformAdmin)
             <nav class="bottom-nav" aria-label="Primary">
                 <div class="bottom-nav__items">
@@ -681,11 +726,74 @@
                         </svg>
                         <span>Payments</span>
                     </a>
+                    <button type="button" class="bottom-nav__item" id="bottomNavMore" aria-label="More" aria-expanded="false">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <circle cx="12" cy="12" r="1" />
+                            <circle cx="19" cy="12" r="1" />
+                            <circle cx="5" cy="12" r="1" />
+                        </svg>
+                        <span>More</span>
+                    </button>
                 </div>
             </nav>
         @endif
         @stack('modals')
         @stack('scripts')
+        <script>
+            (function () {
+                const sidebar = document.querySelector('.sidebar');
+                const overlay = document.getElementById('mobileSidebarOverlay');
+                const moreButton = document.getElementById('bottomNavMore');
+
+                if (!sidebar || !overlay || !moreButton) return;
+
+                const isMobile = () => window.matchMedia('(max-width: 640px)').matches;
+
+                const openSidebar = () => {
+                    if (!isMobile()) return;
+                    sidebar.classList.add('sidebar--open');
+                    overlay.classList.add('mobile-sidebar-overlay--open');
+                    overlay.setAttribute('aria-hidden', 'false');
+                    document.body.classList.add('body--sidebar-open');
+                    moreButton.classList.add('active');
+                    moreButton.setAttribute('aria-expanded', 'true');
+                };
+
+                const closeSidebar = () => {
+                    sidebar.classList.remove('sidebar--open');
+                    overlay.classList.remove('mobile-sidebar-overlay--open');
+                    overlay.setAttribute('aria-hidden', 'true');
+                    document.body.classList.remove('body--sidebar-open');
+                    moreButton.classList.remove('active');
+                    moreButton.setAttribute('aria-expanded', 'false');
+                };
+
+                const toggleSidebar = () => {
+                    if (sidebar.classList.contains('sidebar--open')) {
+                        closeSidebar();
+                    } else {
+                        openSidebar();
+                    }
+                };
+
+                moreButton.addEventListener('click', toggleSidebar);
+                overlay.addEventListener('click', closeSidebar);
+
+                document.addEventListener('keydown', (event) => {
+                    if (event.key === 'Escape') closeSidebar();
+                });
+
+                sidebar.addEventListener('click', (event) => {
+                    const target = event.target;
+                    if (!(target instanceof Element)) return;
+                    if (target.closest('a')) closeSidebar();
+                });
+
+                window.addEventListener('resize', () => {
+                    if (!isMobile()) closeSidebar();
+                });
+            })();
+        </script>
     </body>
 </html>
 
