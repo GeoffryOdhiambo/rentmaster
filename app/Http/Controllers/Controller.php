@@ -14,7 +14,7 @@ abstract class Controller
 {
     protected function navigationStats(): array
     {
-        $business = BusinessContext::get();
+        $business = BusinessContext::get() ?? auth()->user()?->business;
 
         $residentQuery = Resident::query();
         $chargeQuery = ServiceCharge::query();
