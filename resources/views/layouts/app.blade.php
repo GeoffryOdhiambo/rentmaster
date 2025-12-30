@@ -1,7 +1,7 @@
-@php
+﻿@php
     $systemSettings = \App\Support\SystemSettings::get();
 @endphp
-﻿<!DOCTYPE html>
+ï»¿<!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
         <meta charset="utf-8">
@@ -91,6 +91,11 @@
             .status-pill--success {
                 background: #ecfdf5;
                 color: #047857;
+            }
+
+            .status-pill--warning {
+                background: #fffbeb;
+                color: #b45309;
             }
 
             .menu {
@@ -473,6 +478,10 @@
                             <span>System options</span>
                             <span class="menu-count">&gt;</span>
                         </a>
+                        <a href="{{ route('system.plans.index') }}" class="menu-item menu-item--plain {{ request()->routeIs('system.plans.*') ? 'active' : '' }}">
+                            <span>Plans</span>
+                            <span class="menu-count">&gt;</span>
+                        </a>
                     @endif
                     @if (! $isPlatformAdmin)
                         <a href="{{ route('dashboard') }}" class="menu-item {{ request()->routeIs('dashboard') ? 'active' : '' }}">
@@ -544,3 +553,6 @@
         @stack('scripts')
     </body>
 </html>
+
+
+

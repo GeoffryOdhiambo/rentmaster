@@ -17,5 +17,6 @@ class DatabaseSeeder extends Seeder
         $this->call(AdminUserSeeder::class);
         $this->call(ResidentSeeder::class);
         $this->call(ServiceChargeSeeder::class);
+        $this->call(PlanSeeder::class);
     }
 }

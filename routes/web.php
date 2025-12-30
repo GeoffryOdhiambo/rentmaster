@@ -12,6 +12,7 @@ use App\Http\Controllers\ResidentController;
 use App\Http\Controllers\ServiceChargeController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\SystemOptionController;
+use App\Http\Controllers\SystemPlanController;
 use App\Http\Controllers\TrialController;
 use Illuminate\Support\Facades\Route;
 
@@ -27,8 +28,15 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
     Route::get('/businesses', [BusinessController::class, 'index'])->name('businesses.index');
     Route::post('/businesses/{business}/switch', [BusinessController::class, 'switch'])->name('businesses.switch');
+
     Route::get('/system/options', [SystemOptionController::class, 'index'])->name('system.options.index');
     Route::post('/system/options', [SystemOptionController::class, 'update'])->name('system.options.update');
+
+    Route::get('/system/plans', [SystemPlanController::class, 'index'])->name('system.plans.index');
+    Route::post('/system/plans', [SystemPlanController::class, 'store'])->name('system.plans.store');
+    Route::put('/system/plans/{plan}', [SystemPlanController::class, 'update'])->name('system.plans.update');
+    Route::delete('/system/plans/{plan}', [SystemPlanController::class, 'destroy'])->name('system.plans.destroy');
+
     Route::get('/residents/categories', [ResidentCategoryController::class, 'index'])->name('resident-categories.index');
     Route::post('/residents/categories', [ResidentCategoryController::class, 'store'])->name('resident-categories.store');
     Route::get('/residents', [ResidentController::class, 'index'])->name('residents.index');
