@@ -14,11 +14,14 @@ use App\Http\Controllers\ServiceChargeController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\SystemOptionController;
 use App\Http\Controllers\SystemPlanController;
+use App\Http\Controllers\ServiceChargeLandingController;
 use App\Http\Controllers\TrialController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [LandingController::class, 'index'])->name('landing');
 Route::get('/pricing', [LandingController::class, 'pricing'])->name('pricing');
+Route::get('/service-charge', [ServiceChargeLandingController::class, 'index'])->name('service-charge.index');
+Route::get('/service-charge/{slug}', [ServiceChargeLandingController::class, 'show'])->name('service-charge.show');
 Route::post('/trial', [TrialController::class, 'store'])->name('trial.store');
 
 Route::middleware('guest')->group(function () {
