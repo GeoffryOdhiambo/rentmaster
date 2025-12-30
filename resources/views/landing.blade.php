@@ -244,6 +244,48 @@
             </div>
         </section>
 
+        <section class="py-14">
+            <div class="grid gap-10 lg:grid-cols-12 lg:items-start">
+                <div class="lg:col-span-5">
+                    <div class="text-xs font-semibold uppercase tracking-[0.18em] text-white/55">Local SEO</div>
+                    <h2 class="mt-3 font-display text-3xl font-semibold tracking-tight text-white md:text-4xl">
+                        Kenya & Nairobi pages for high-intent search
+                    </h2>
+                    <p class="mt-4 text-base leading-7 text-white/70">
+                        Dedicated pages with geo-targeted H1s and meta titles for Kenya and Nairobi queries.
+                    </p>
+                </div>
+                <div class="lg:col-span-7">
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <a href="{{ route('geo.kenya.show', 'estate-management-system') }}" class="rounded-3xl border border-white/10 bg-white/5 p-6 hover:bg-white/10">
+                            <div class="text-sm font-semibold text-white">Estate management system Kenya</div>
+                            <div class="mt-2 text-sm leading-6 text-white/70">For estates and gated communities in Kenya.</div>
+                        </a>
+                        <a href="{{ route('geo.kenya.show', 'service-charge-management') }}" class="rounded-3xl border border-white/10 bg-white/5 p-6 hover:bg-white/10">
+                            <div class="text-sm font-semibold text-white">Service charge management Kenya</div>
+                            <div class="mt-2 text-sm leading-6 text-white/70">Charges, invoicing, collections, arrears, and statements.</div>
+                        </a>
+                        <a href="{{ route('geo.nairobi.show', 'estate-service-charge-software') }}" class="rounded-3xl border border-white/10 bg-white/5 p-6 hover:bg-white/10">
+                            <div class="text-sm font-semibold text-white">Estate service charge software Nairobi</div>
+                            <div class="mt-2 text-sm leading-6 text-white/70">Billing and reporting workflows for Nairobi estates.</div>
+                        </a>
+                        <a href="{{ route('geo.nairobi.show', 'property-management-system') }}" class="rounded-3xl border border-white/10 bg-white/5 p-6 hover:bg-white/10">
+                            <div class="text-sm font-semibold text-white">Property management system Nairobi</div>
+                            <div class="mt-2 text-sm leading-6 text-white/70">Residents, billing, payments, and reporting in one system.</div>
+                        </a>
+                    </div>
+                    <div class="mt-6 flex flex-wrap gap-3">
+                        <a href="{{ route('geo.kenya.index') }}" class="inline-flex items-center justify-center rounded-xl border border-white/15 bg-white/5 px-5 py-3 text-sm font-semibold text-white/90 hover:bg-white/10">
+                            Browse Kenya pages
+                        </a>
+                        <a href="{{ route('geo.nairobi.index') }}" class="inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-semibold text-white/70 hover:text-white">
+                            Browse Nairobi pages
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
         <section id="reports" class="py-14">
             <div class="grid gap-10 lg:grid-cols-12 lg:items-start">
                 <div class="lg:col-span-5">

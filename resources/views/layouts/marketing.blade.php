@@ -77,6 +77,7 @@
             <a class="rounded-full px-3 py-2 text-sm text-white/70 hover:text-white hover:bg-white/5" href="{{ route('landing') }}#billing">Billing</a>
             <a class="rounded-full px-3 py-2 text-sm text-white/70 hover:text-white hover:bg-white/5" href="{{ route('landing') }}#reports">Reports</a>
             <a class="rounded-full px-3 py-2 text-sm text-white/70 hover:text-white hover:bg-white/5" href="{{ route('pricing') }}">Pricing</a>
+            <a class="rounded-full px-3 py-2 text-sm text-white/70 hover:text-white hover:bg-white/5" href="{{ route('geo.kenya.index') }}">Kenya</a>
             <a class="rounded-full px-3 py-2 text-sm text-white/70 hover:text-white hover:bg-white/5" href="https://estateadmin.co.ke/docs" target="_blank" rel="noopener">Docs</a>
         </nav>
         <div class="flex items-center gap-2">
@@ -99,7 +100,7 @@
 @yield('content')
 
 <footer class="border-t border-white/10 bg-slate-950/60">
-    <div class="mx-auto grid max-w-6xl gap-10 px-6 py-14 md:grid-cols-4">
+    <div class="mx-auto grid max-w-6xl gap-10 px-6 py-14 md:grid-cols-5">
         <div class="md:col-span-2">
             <div class="flex items-center gap-3">
                 @if ($systemSettings->logo_url)
@@ -136,6 +137,15 @@
                 <li><a class="hover:text-white" href="mailto:hello@estateadmin.test">hello@estateadmin.test</a></li>
                 <li><a class="hover:text-white" href="tel:+254725345345">+254 725 345 345</a></li>
                 <li><a class="hover:text-white" href="{{ route('landing') }}#trial">Start trial</a></li>
+            </ul>
+        </div>
+        <div>
+            <h3 class="text-sm font-semibold text-white">Kenya</h3>
+            <ul class="mt-3 space-y-2 text-sm text-white/70">
+                <li><a class="hover:text-white" href="{{ route('geo.kenya.show', 'estate-management-system') }}">Estate management system Kenya</a></li>
+                <li><a class="hover:text-white" href="{{ route('geo.kenya.show', 'service-charge-management') }}">Service charge management Kenya</a></li>
+                <li><a class="hover:text-white" href="{{ route('geo.kenya.show', 'property-management-software') }}">Property management software Kenya</a></li>
+                <li><a class="hover:text-white" href="{{ route('geo.nairobi.show', 'estate-service-charge-software') }}">Estate service charge software Nairobi</a></li>
             </ul>
         </div>
     </div>

@@ -101,6 +101,7 @@
             .menu {
                 display: grid;
                 gap: 0.3rem;
+                width: 100%;
             }
 
             .menu-item {
@@ -112,6 +113,7 @@
                 text-decoration: none;
                 color: #0f172a;
                 font-weight: 600;
+                width: 100%;
             }
 
             .menu-item.menu-item--plain {
@@ -127,6 +129,10 @@
             .menu-count {
                 font-size: 0.85rem;
                 color: #94a3b8;
+                margin-left: auto;
+                white-space: nowrap;
+                min-width: 2.2ch;
+                text-align: right;
             }
 
             .sidebar-footer {
@@ -417,14 +423,18 @@
                     width: 100%;
                     border-right: none;
                     border-bottom: 1px solid #e2e8f0;
-                    flex-direction: row;
-                    flex-wrap: wrap;
-                    justify-content: space-between;
+                    flex-direction: column;
+                    align-items: stretch;
+                    gap: 1rem;
                 }
 
-                .sidebar footer,
-                .workspace-card {
-                    flex: 1 1 240px;
+                .sidebar-footer {
+                    margin-top: 0;
+                }
+
+                .menu {
+                    grid-template-columns: repeat(2, minmax(0, 1fr));
+                    gap: 0.6rem;
                 }
 
                 .main-area {
@@ -433,6 +443,10 @@
             }
 
             @media (max-width: 640px) {
+                .menu {
+                    grid-template-columns: 1fr;
+                }
+
                 table thead {
                     display: none;
                 }

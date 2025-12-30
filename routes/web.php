@@ -10,6 +10,7 @@ use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ResidentCategoryController;
 use App\Http\Controllers\ResidentController;
+use App\Http\Controllers\GeoLandingController;
 use App\Http\Controllers\ServiceChargeController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\SystemOptionController;
@@ -22,6 +23,10 @@ Route::get('/', [LandingController::class, 'index'])->name('landing');
 Route::get('/pricing', [LandingController::class, 'pricing'])->name('pricing');
 Route::get('/service-charge', [ServiceChargeLandingController::class, 'index'])->name('service-charge.index');
 Route::get('/service-charge/{slug}', [ServiceChargeLandingController::class, 'show'])->name('service-charge.show');
+Route::get('/kenya', [GeoLandingController::class, 'kenyaIndex'])->name('geo.kenya.index');
+Route::get('/kenya/{slug}', [GeoLandingController::class, 'kenyaShow'])->name('geo.kenya.show');
+Route::get('/nairobi', [GeoLandingController::class, 'nairobiIndex'])->name('geo.nairobi.index');
+Route::get('/nairobi/{slug}', [GeoLandingController::class, 'nairobiShow'])->name('geo.nairobi.show');
 Route::post('/trial', [TrialController::class, 'store'])->name('trial.store');
 
 Route::middleware('guest')->group(function () {
