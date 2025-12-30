@@ -414,6 +414,49 @@
                 margin-top: 1.5rem;
             }
 
+            .bottom-nav {
+                position: fixed;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(255, 255, 255, 0.98);
+                border-top: 1px solid #e2e8f0;
+                padding: 0.35rem 0.6rem calc(0.35rem + env(safe-area-inset-bottom));
+                display: none;
+                z-index: 150;
+            }
+
+            .bottom-nav__items {
+                display: grid;
+                grid-template-columns: repeat(5, minmax(0, 1fr));
+                gap: 0.4rem;
+            }
+
+            .bottom-nav__item {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 0.2rem;
+                padding: 0.55rem 0.35rem;
+                border-radius: 14px;
+                text-decoration: none;
+                color: #64748b;
+                font-size: 0.72rem;
+                font-weight: 700;
+                line-height: 1.1;
+            }
+
+            .bottom-nav__item svg {
+                width: 20px;
+                height: 20px;
+            }
+
+            .bottom-nav__item.active {
+                background: #f1f5f9;
+                color: #0f172a;
+            }
+
             @media (max-width: 1080px) {
                 .app-shell {
                     flex-direction: column;
@@ -445,6 +488,14 @@
             @media (max-width: 640px) {
                 .menu {
                     grid-template-columns: 1fr;
+                }
+
+                .main-area {
+                    padding-bottom: calc(1.5rem + 88px);
+                }
+
+                .bottom-nav {
+                    display: block;
                 }
 
                 table thead {
@@ -589,6 +640,50 @@
                 @yield('content')
             </main>
         </div>
+        @if (! $isPlatformAdmin)
+            <nav class="bottom-nav" aria-label="Primary">
+                <div class="bottom-nav__items">
+                    <a href="{{ route('dashboard') }}" class="bottom-nav__item {{ request()->routeIs('dashboard') ? 'active' : '' }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z" />
+                        </svg>
+                        <span>Home</span>
+                    </a>
+                    <a href="{{ route('residents.index') }}" class="bottom-nav__item {{ request()->routeIs('residents.*') ? 'active' : '' }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                            <circle cx="9" cy="7" r="4" />
+                            <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                        </svg>
+                        <span>Residents</span>
+                    </a>
+                    <a href="{{ route('charges.index') }}" class="bottom-nav__item {{ request()->routeIs('charges.*') ? 'active' : '' }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path d="M12 1v22" />
+                            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7H14.5a3.5 3.5 0 0 1 0 7H6" />
+                        </svg>
+                        <span>Charges</span>
+                    </a>
+                    <a href="{{ route('invoices.index') }}" class="bottom-nav__item {{ request()->routeIs('invoices.*') ? 'active' : '' }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path d="M6 2h10l4 4v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" />
+                            <path d="M14 2v6h6" />
+                            <path d="M8 13h8" />
+                            <path d="M8 17h8" />
+                        </svg>
+                        <span>Invoices</span>
+                    </a>
+                    <a href="{{ route('payments.index') }}" class="bottom-nav__item {{ request()->routeIs('payments.*') ? 'active' : '' }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <rect x="2" y="5" width="20" height="14" rx="2" />
+                            <path d="M2 10h20" />
+                        </svg>
+                        <span>Payments</span>
+                    </a>
+                </div>
+            </nav>
+        @endif
         @stack('modals')
         @stack('scripts')
     </body>
