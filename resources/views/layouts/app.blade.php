@@ -55,6 +55,7 @@
                 font-weight: 700;
                 font-size: 1.4rem;
                 color: #f0b429;
+                text-decoration: none;
             }
 
             .brand img {
@@ -579,13 +580,13 @@
         @endphp
         <div class="app-shell">
             <aside class="sidebar">
-                <div class="brand">
+                <a class="brand" href="{{ route('landing') }}" aria-label="Go to landing page">
                     @if ($systemSettings->logo_url)
                         <img src="{{ $systemSettings->logo_url }}" alt="{{ $systemSettings->site_name }}">
                     @else
                         {{ $systemSettings->site_name ?? 'EstateAdmin' }}
                     @endif
-                </div>
+                </a>
                 <div class="workspace-card">
                     <p>WORKSPACE</p>
                     <h2>{{ $workspace->name ?? ($isPlatformAdmin ? 'No workspace selected' : 'No workspace linked') }}</h2>
