@@ -19,7 +19,12 @@
 
             <div class="mt-10 grid gap-4 md:grid-cols-2">
                 @foreach ($pages as $slug => $page)
-                    <a href="{{ route('integrations.show', $slug) }}" class="group rounded-3xl border border-white/10 bg-white/5 p-6 hover:bg-white/10">
+                    @php
+                        $href = $slug === 'mpesa-service-charge-collection'
+                            ? route('core.mpesa-service-charge-collection')
+                            : route('integrations.show', $slug);
+                    @endphp
+                    <a href="{{ $href }}" class="group rounded-3xl border border-white/10 bg-white/5 p-6 hover:bg-white/10">
                         <div class="text-sm font-semibold text-white">{{ $page['h1'] }}</div>
                         <div class="mt-2 text-sm leading-6 text-white/70">{{ $page['lede'] }}</div>
                         <div class="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-amber-200">
@@ -50,4 +55,3 @@
         </section>
     </main>
 @endsection
-

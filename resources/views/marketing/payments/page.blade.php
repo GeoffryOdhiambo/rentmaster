@@ -61,7 +61,7 @@
                             If you want the M-Pesa/Paybill messaging, use the integration pages that pair billing workflows with collections.
                         </p>
                         <div class="mt-5 flex flex-wrap gap-3">
-                            <a href="{{ route('integrations.show', 'mpesa-service-charge-collection') }}" class="inline-flex items-center justify-center rounded-xl border border-white/15 bg-white/5 px-5 py-3 text-sm font-semibold text-white/90 hover:bg-white/10">
+                            <a href="{{ route('core.mpesa-service-charge-collection') }}" class="inline-flex items-center justify-center rounded-xl border border-white/15 bg-white/5 px-5 py-3 text-sm font-semibold text-white/90 hover:bg-white/10">
                                 M-Pesa service charge collection
                             </a>
                             <a href="{{ route('integrations.show', 'service-charge-paybill-integration') }}" class="inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-semibold text-white/70 hover:text-white">
@@ -74,4 +74,3 @@
         </section>
     </main>
 @endsection
-

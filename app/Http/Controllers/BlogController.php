@@ -69,14 +69,14 @@ class BlogController extends Controller
                 'links' => [
                     ['label' => 'Automated service charge collection', 'href' => ['payments.landing.show', 'automated-service-charge-collection']],
                     ['label' => 'Estate payment reconciliation system', 'href' => ['payments.landing.show', 'estate-payment-reconciliation-system']],
-                    ['label' => 'M-Pesa service charge collection', 'href' => ['integrations.show', 'mpesa-service-charge-collection']],
+                    ['label' => 'M-Pesa service charge collection', 'href' => ['core.mpesa-service-charge-collection']],
                 ],
             ],
             'how-to-reduce-service-charge-arrears' => [
-                'title' => 'How to reduce service charge arrears (practical steps for estates)',
-                'description' => 'How to reduce service charge arrears: consistent billing, accurate balances, clear statements, and targeted follow-ups for gated communities.',
+                'title' => 'How to Reduce Service Charge Arrears in Estates',
+                'description' => 'How to reduce service charge arrears in estates: consistent billing, accurate balances, clear statements, and targeted follow-ups for gated communities.',
                 'keywords' => 'how to reduce service charge arrears, service charge arrears management, service charge statements software',
-                'h1' => 'How to reduce service charge arrears',
+                'h1' => 'How to Reduce Service Charge Arrears in Estates',
                 'lede' => 'Arrears go down when residents trust the numbers and follow-up is consistent. Start with accurate billing and statements.',
                 'sections' => [
                     ['title' => '1) Bill on a predictable schedule', 'body' => 'Inconsistent billing creates confusion and excuses. Generate invoices on the same day each period with clear due dates.'],
@@ -89,6 +89,43 @@ class BlogController extends Controller
                     ['label' => 'Service charge arrears management', 'href' => ['service-charge.show', 'arrears-management']],
                     ['label' => 'Service charge statements software', 'href' => ['service-charge.show', 'statements-software']],
                     ['label' => 'Service charge payment system Kenya', 'href' => ['payments.landing.show', 'service-charge-payment-system-kenya']],
+                ],
+            ],
+            'why-automated-service-charge-billing-is-better' => [
+                'title' => 'Why Automated Service Charge Billing is Better',
+                'description' => 'Why automated service charge billing is better than manual spreadsheets: consistency, accurate balances, fewer disputes, and faster reconciliation.',
+                'keywords' => 'why automated service charge billing is better, manual vs automated service charge billing, automated service charge collection',
+                'h1' => 'Why Automated Service Charge Billing is Better',
+                'lede' => 'Automation wins when it produces consistent invoices, accurate balances, and faster reconciliation—month after month.',
+                'sections' => [
+                    ['title' => 'Consistency improves collections', 'body' => 'Bulk invoice generation with predictable due dates and numbering increases trust and reduces resident pushback.'],
+                    ['title' => 'Accuracy reduces disputes', 'body' => 'When payments are applied to invoices and balances update automatically, disputes drop because the ledger is consistent.'],
+                    ['title' => 'Reconciliation becomes manageable', 'body' => 'Manual matching of receipts to residents is expensive. A system that ties payments to invoices reduces finance workload.'],
+                    ['title' => 'Start with the core workflow', 'body' => 'Automate service charges → invoice generation → payment application first. Add M-Pesa/Paybill messaging and integrations once the ledger is stable.'],
+                ],
+                'links' => [
+                    ['label' => 'Automated service charge collection', 'href' => ['payments.landing.show', 'automated-service-charge-collection']],
+                    ['label' => 'Service charge billing software', 'href' => ['service-charge.show', 'billing-software']],
+                    ['label' => 'M-Pesa service charge collection', 'href' => ['core.mpesa-service-charge-collection']],
+                ],
+            ],
+            'best-service-charge-management-system-in-kenya' => [
+                'title' => 'Best Service Charge Management System in Kenya',
+                'description' => 'Best service charge management system in Kenya: decision-stage checklist covering billing, payments, arrears, statements, reporting, roles, and pricing.',
+                'keywords' => 'best service charge management system in Kenya, best service charge software, service charge management Kenya',
+                'h1' => 'Best Service Charge Management System in Kenya',
+                'lede' => 'A buyer-intent checklist for Kenya: choose a system that keeps billing consistent, balances accurate, and reporting defensible.',
+                'sections' => [
+                    ['title' => 'Billing workflow fit', 'body' => 'Look for service charge setup, bulk invoicing, consistent due dates, and predictable monthly cycles.'],
+                    ['title' => 'Payments and reconciliation', 'body' => 'Payments should be applied to invoices so balances update automatically and reconciliation time drops.'],
+                    ['title' => 'Arrears and statements', 'body' => 'Arrears visibility plus resident statements reduce disputes and improve follow-up.'],
+                    ['title' => 'Reporting for committees', 'body' => 'Monthly invoices and payments summaries plus exports help committees make decisions based on consistent numbers.'],
+                    ['title' => 'Pricing and ROI', 'body' => 'Compare service charge software cost against time saved on billing and reconciliation, and the impact on arrears reduction.'],
+                ],
+                'links' => [
+                    ['label' => 'Service charge management system', 'href' => ['core.service-charge-management']],
+                    ['label' => 'Estate management system pricing', 'href' => ['pricing']],
+                    ['label' => 'Best estate management system in Kenya', 'href' => ['compare.show', 'best-estate-management-system-kenya']],
                 ],
             ],
             'service-charge-tracking-for-estates' => [
@@ -149,4 +186,3 @@ class BlogController extends Controller
         ];
     }
 }
-

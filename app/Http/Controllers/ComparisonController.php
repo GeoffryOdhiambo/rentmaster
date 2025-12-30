@@ -98,9 +98,8 @@ class ComparisonController extends Controller
                     ['title' => 'Adoption and usability', 'body' => 'A system only works if managers and accountants use it consistently. Prefer simple, repeatable flows.'],
                     ['title' => 'Data integrity and roles', 'body' => 'Look for role-based access and audit-friendly history so committees can trust the numbers.'],
                 ],
-                'cta' => ['label' => 'Estate management system features', 'href' => ['features.estate-management-system']],
+                'cta' => ['label' => 'Estate management system features', 'href' => ['core.estate-management-system']],
             ],
         ];
     }
 }
-

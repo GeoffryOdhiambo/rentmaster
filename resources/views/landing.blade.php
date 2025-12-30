@@ -34,6 +34,13 @@
                     </a>
                 </div>
 
+                <div class="mt-5 flex flex-wrap gap-2 text-xs text-white/60">
+                    <span class="rounded-full border border-white/10 bg-white/5 px-3 py-1">Core pages:</span>
+                    <a href="{{ route('core.service-charge-management') }}" class="rounded-full border border-white/10 bg-white/5 px-3 py-1 hover:bg-white/10">/service-charge-management</a>
+                    <a href="{{ route('core.estate-management-system') }}" class="rounded-full border border-white/10 bg-white/5 px-3 py-1 hover:bg-white/10">/estate-management-system</a>
+                    <a href="{{ route('core.mpesa-service-charge-collection') }}" class="rounded-full border border-white/10 bg-white/5 px-3 py-1 hover:bg-white/10">/mpesa-service-charge-collection</a>
+                </div>
+
                 <div class="mt-8 grid gap-3 sm:grid-cols-2">
                     <div class="rounded-2xl border border-white/10 bg-white/5 p-4">
                         <div class="text-sm font-semibold text-white">Service charge billing system</div>
@@ -265,7 +272,7 @@
                 </div>
                 <div class="lg:col-span-7">
                     <div class="grid gap-4 sm:grid-cols-2">
-                        <a href="{{ route('integrations.show', 'mpesa-service-charge-collection') }}" class="rounded-3xl border border-white/10 bg-white/5 p-6 hover:bg-white/10">
+                        <a href="{{ route('core.mpesa-service-charge-collection') }}" class="rounded-3xl border border-white/10 bg-white/5 p-6 hover:bg-white/10">
                             <div class="text-sm font-semibold text-white">M-Pesa service charge collection</div>
                             <div class="mt-2 text-sm leading-6 text-white/70">Clear invoices, accurate balances, and statement-driven follow-ups.</div>
                         </a>
@@ -309,17 +316,17 @@
                         <div class="text-sm font-semibold text-white">How to reduce service charge arrears</div>
                         <div class="mt-2 text-sm leading-6 text-white/70">Practical steps: consistent billing, accurate balances, and statements.</div>
                     </a>
-                    <a href="{{ route('blog.show', 'manual-vs-automated-service-charge-billing') }}" class="rounded-3xl border border-white/10 bg-slate-950/30 p-6 hover:bg-white/10">
-                        <div class="text-sm font-semibold text-white">Manual vs automated service charge billing</div>
-                        <div class="mt-2 text-sm leading-6 text-white/70">Why automation reduces disputes and reconciliation workload.</div>
+                    <a href="{{ route('blog.show', 'why-automated-service-charge-billing-is-better') }}" class="rounded-3xl border border-white/10 bg-slate-950/30 p-6 hover:bg-white/10">
+                        <div class="text-sm font-semibold text-white">Why automated service charge billing is better</div>
+                        <div class="mt-2 text-sm leading-6 text-white/70">Consistency, accurate balances, and faster reconciliation.</div>
                     </a>
                     <a href="{{ route('blog.show', 'service-charge-collection-challenges') }}" class="rounded-3xl border border-white/10 bg-slate-950/30 p-6 hover:bg-white/10">
                         <div class="text-sm font-semibold text-white">Service charge collection challenges</div>
                         <div class="mt-2 text-sm leading-6 text-white/70">Fix workflow issues that block collections and follow-up.</div>
                     </a>
-                    <a href="{{ route('blog.show', 'managing-estate-finances-digitally') }}" class="rounded-3xl border border-white/10 bg-slate-950/30 p-6 hover:bg-white/10">
-                        <div class="text-sm font-semibold text-white">Managing estate finances digitally</div>
-                        <div class="mt-2 text-sm leading-6 text-white/70">From spreadsheets to consistent billing, payments, and reporting.</div>
+                    <a href="{{ route('blog.show', 'best-service-charge-management-system-in-kenya') }}" class="rounded-3xl border border-white/10 bg-slate-950/30 p-6 hover:bg-white/10">
+                        <div class="text-sm font-semibold text-white">Best service charge management system in Kenya</div>
+                        <div class="mt-2 text-sm leading-6 text-white/70">Decision-stage checklist: billing, payments, statements, and pricing.</div>
                     </a>
                 </div>
             </div>

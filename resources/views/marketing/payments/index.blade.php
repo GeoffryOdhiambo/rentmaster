@@ -42,7 +42,7 @@
                         <a href="{{ route('integrations.index') }}" class="inline-flex items-center justify-center rounded-xl border border-white/15 bg-white/5 px-5 py-3 text-sm font-semibold text-white/90 hover:bg-white/10">
                             Integrations pages
                         </a>
-                        <a href="{{ route('integrations.show', 'mpesa-service-charge-collection') }}" class="inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-semibold text-white/70 hover:text-white">
+                        <a href="{{ route('core.mpesa-service-charge-collection') }}" class="inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-semibold text-white/70 hover:text-white">
                             M-Pesa service charge collection
                         </a>
                     </div>
@@ -51,4 +51,3 @@
         </section>
     </main>
 @endsection
-

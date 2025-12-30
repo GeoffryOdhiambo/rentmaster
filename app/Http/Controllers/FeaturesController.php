@@ -2,13 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\View\View;
+use Illuminate\Http\RedirectResponse;
 
 class FeaturesController extends Controller
 {
-    public function estateManagementSystem(): View
+    public function estateManagementSystem(): RedirectResponse
     {
-        return view('marketing.features.estate-management-system');
+        return redirect()->route('core.estate-management-system');
     }
 }
-

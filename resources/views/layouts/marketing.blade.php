@@ -122,6 +122,13 @@
                 <span class="rounded-full border border-white/10 bg-white/5 px-3 py-1">Estate accounting software</span>
                 <span class="rounded-full border border-white/10 bg-white/5 px-3 py-1">Multi-workspace</span>
             </div>
+            <div class="mt-6 flex flex-wrap gap-2">
+                <a href="{{ route('core.service-charge-management') }}" class="text-xs font-semibold text-amber-200 hover:text-amber-100">/service-charge-management</a>
+                <span class="text-white/30">·</span>
+                <a href="{{ route('core.estate-management-system') }}" class="text-xs font-semibold text-amber-200 hover:text-amber-100">/estate-management-system</a>
+                <span class="text-white/30">·</span>
+                <a href="{{ route('core.mpesa-service-charge-collection') }}" class="text-xs font-semibold text-amber-200 hover:text-amber-100">/mpesa-service-charge-collection</a>
+            </div>
         </div>
         <div>
             <h3 class="text-sm font-semibold text-white">Product</h3>
@@ -133,7 +140,9 @@
                 <li><a class="hover:text-white" href="{{ route('integrations.index') }}">Integrations pages</a></li>
                 <li><a class="hover:text-white" href="{{ route('blog.index') }}">Blog</a></li>
                 <li><a class="hover:text-white" href="{{ route('compare.index') }}">Comparison pages</a></li>
-                <li><a class="hover:text-white" href="{{ route('features.estate-management-system') }}">Features overview</a></li>
+                <li><a class="hover:text-white" href="{{ route('core.estate-management-system') }}">Estate management system</a></li>
+                <li><a class="hover:text-white" href="{{ route('core.service-charge-management') }}">Service charge management system</a></li>
+                <li><a class="hover:text-white" href="{{ route('core.mpesa-service-charge-collection') }}">M-Pesa service charge collection</a></li>
                 <li><a class="hover:text-white" href="{{ route('service-charge.show', 'billing-software') }}">Billing software</a></li>
                 <li><a class="hover:text-white" href="{{ route('service-charge.show', 'arrears-management') }}">Arrears management</a></li>
                 <li><a class="hover:text-white" href="{{ route('service-charge.show', 'statements-software') }}">Statements</a></li>

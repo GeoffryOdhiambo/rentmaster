@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 class IntegrationsLandingController extends Controller
@@ -13,8 +14,12 @@ class IntegrationsLandingController extends Controller
         ]);
     }
 
-    public function show(string $slug): View
+    public function show(string $slug): View|RedirectResponse
     {
+        if ($slug === 'mpesa-service-charge-collection') {
+            return redirect()->route('core.mpesa-service-charge-collection');
+        }
+
         $pages = $this->pages();
         abort_unless(isset($pages[$slug]), 404);
 
@@ -74,4 +79,3 @@ class IntegrationsLandingController extends Controller
         ];
     }
 }
-

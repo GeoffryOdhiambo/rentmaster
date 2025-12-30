@@ -35,6 +35,78 @@ class ServiceChargeLandingController extends Controller
     private function pages(): array
     {
         return [
+            'service-charge-system-for-gated-estates' => [
+                'title' => 'Service charge system for gated estates',
+                'description' => 'Service charge system for gated estates: charges, bulk invoicing, payment tracking, arrears management, statements, and reporting.',
+                'keywords' => 'service charge system for gated estates, service charge management for gated communities, service charge billing software',
+                'h1' => 'Service charge system for gated estates',
+                'lede' => 'A repeatable service charge workflow for gated estates: invoice generation, payment tracking, arrears visibility, and statements.',
+                'sections' => [
+                    ['title' => 'Consistent billing cycles', 'body' => 'Generate invoices per service charge and period with consistent numbering and due dates.'],
+                    ['title' => 'Payments and balances', 'body' => 'Record payments against invoices so balances stay accurate and statuses update automatically.'],
+                    ['title' => 'Arrears and statements', 'body' => 'Use statements for follow-up and committee reporting to reduce disputes and improve collections.'],
+                ],
+            ],
+            'estate-service-charge-tracking-software' => [
+                'title' => 'Estate service charge tracking software',
+                'description' => 'Estate service charge tracking software: track billed vs paid, outstanding balances, invoice statuses, and monthly reporting for committees.',
+                'keywords' => 'estate service charge tracking software, service charge tracking for estates, service charge arrears management',
+                'h1' => 'Estate service charge tracking software',
+                'lede' => 'Track invoices, payments, balances, and arrears with a clean workflow and committee-ready reporting.',
+                'sections' => [
+                    ['title' => 'Track billed vs paid', 'body' => 'Measure invoices issued and payments received per period to forecast cash flow and spot problems early.'],
+                    ['title' => 'Track invoice statuses', 'body' => 'Use draft/issued/partial/paid status to focus follow-up where it matters.'],
+                    ['title' => 'Track outstanding balances', 'body' => 'Outstanding balances by resident and in total is the simplest arrears indicator.'],
+                ],
+            ],
+            'online-service-charge-management-system' => [
+                'title' => 'Online service charge management system',
+                'description' => 'Online service charge management system for estates: service charges, invoices, payments, arrears tracking, reconciliation, and statements.',
+                'keywords' => 'online service charge management system, service charge management system, service charge billing system',
+                'h1' => 'Online service charge management system',
+                'lede' => 'Move service charge billing and records online to reduce spreadsheet drift and keep balances accurate.',
+                'sections' => [
+                    ['title' => 'Centralize billing', 'body' => 'Keep service charges, invoices, and payments in one workflow instead of multiple spreadsheets.'],
+                    ['title' => 'Reduce reconciliation workload', 'body' => 'Apply payments to invoices and let balances update automatically.'],
+                    ['title' => 'Statements and reporting', 'body' => 'Generate statements and monthly summaries for committees and auditors.'],
+                ],
+            ],
+            'cloud-based-estate-management-system' => [
+                'title' => 'Cloud-based estate management system',
+                'description' => 'Cloud-based estate management system: run service charge billing, payments, arrears, statements, and reporting with consistent data.',
+                'keywords' => 'cloud-based estate management system, estate management system, managing estate finances digitally',
+                'h1' => 'Cloud-based estate management system',
+                'lede' => 'A cloud-based workflow helps estates stop emailing spreadsheets and arguing over mismatched balances.',
+                'sections' => [
+                    ['title' => 'One source of truth', 'body' => 'Centralize residents, service charges, invoices, and payments so reporting stays consistent.'],
+                    ['title' => 'Billing accuracy', 'body' => 'Automate invoice generation and status updates to prevent balance drift.'],
+                    ['title' => 'Reporting and exports', 'body' => 'Create monthly reporting and exports for committees and accountants.'],
+                ],
+            ],
+            'service-charge-system-for-apartments' => [
+                'title' => 'Service charge system for apartments',
+                'description' => 'Service charge system for apartments: recurring billing, payment tracking, arrears management, statements, and reporting.',
+                'keywords' => 'service charge system for apartments, service charge billing software, service charge arrears management',
+                'h1' => 'Service charge system for apartments',
+                'lede' => 'Bill apartments consistently, track partial payments, and keep statements clear for residents and committees.',
+                'sections' => [
+                    ['title' => 'Recurring billing', 'body' => 'Generate monthly invoices with consistent due dates and numbering.'],
+                    ['title' => 'Partial payments', 'body' => 'Track partial payments with accurate balances and invoice status updates.'],
+                    ['title' => 'Statements for transparency', 'body' => 'Provide billed vs paid statements to reduce disputes and improve follow-ups.'],
+                ],
+            ],
+            'estate-billing-system-with-statements' => [
+                'title' => 'Estate billing system with statements',
+                'description' => 'Estate billing system with statements: invoice generation, payments, arrears visibility, resident statements, and reporting.',
+                'keywords' => 'estate billing system with statements, service charge statements software, service charge billing system',
+                'h1' => 'Estate billing system with statements',
+                'lede' => 'Statements make billing defensible: show billed vs paid with a running balance to reduce disputes and increase collections.',
+                'sections' => [
+                    ['title' => 'Invoice generation', 'body' => 'Generate invoices by service charge and period so billing stays consistent.'],
+                    ['title' => 'Payments and balances', 'body' => 'Apply payments to invoices so balances and statuses update automatically.'],
+                    ['title' => 'Resident statements', 'body' => 'Share statements that show billed vs paid and the running balance over time.'],
+                ],
+            ],
             'collection-system' => [
                 'title' => 'Service charge collection system for gated communities',
                 'description' => 'Improve collections with a service charge collection system built for estates: invoices, receipts, arrears visibility, and board-ready reporting.',
@@ -206,4 +278,3 @@ class ServiceChargeLandingController extends Controller
         ];
     }
 }
-

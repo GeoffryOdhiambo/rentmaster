@@ -83,8 +83,8 @@
                             <a href="{{ $ctaHref }}" class="inline-flex items-center justify-center rounded-xl border border-white/15 bg-white/5 px-5 py-3 text-sm font-semibold text-white/90 hover:bg-white/10">
                                 {{ $ctaLabel }}
                             </a>
-                            <a href="{{ route('features.estate-management-system') }}" class="inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-semibold text-white/70 hover:text-white">
-                                Features overview
+                            <a href="{{ route('core.estate-management-system') }}" class="inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-semibold text-white/70 hover:text-white">
+                                Estate management system
                             </a>
                         </div>
                     </div>
@@ -93,4 +93,3 @@
         </section>
     </main>
 @endsection
-
