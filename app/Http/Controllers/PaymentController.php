@@ -2,13 +2,19 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\PaymentsImportTemplateExport;
+use App\Imports\PaymentsImport;
 use App\Models\Invoice;
 use App\Models\Payment;
 use App\Models\Resident;
 use App\Models\ServiceCharge;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
+use Maatwebsite\Excel\Facades\Excel;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use App\Support\BusinessContext;
 
 class PaymentController extends Controller
 {
@@ -30,6 +36,21 @@ class PaymentController extends Controller
             'openInvoices' => $openInvoices,
             'navStats' => $this->navigationStats(),
         ]);
+    }
+
+    public function template(): BinaryFileResponse
+    {
+        $business = BusinessContext::get() ?? auth()->user()?->business;
+
+        $sampleCharge = ServiceCharge::query()
+            ->when($business, fn ($query) => $query->where('business_id', $business->id))
+            ->orderBy('name')
+            ->value('name');
+
+        return Excel::download(
+            new PaymentsImportTemplateExport(sampleCharge: $sampleCharge),
+            'payments-import-template.xlsx',
+        );
     }
 
     public function store(Request $request): RedirectResponse
@@ -65,5 +86,32 @@ class PaymentController extends Controller
         return redirect()
             ->route('payments.index')
             ->with('status', 'Payment recorded.');
+    }
+
+    public function import(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'import_file' => 'required|file|mimes:xls,xlsx,csv|max:10240',
+        ]);
+
+        $business = BusinessContext::get() ?? auth()->user()?->business;
+        $businessId = $business?->id;
+        abort_unless($businessId, 403, 'No workspace selected.');
+
+        $import = new PaymentsImport($businessId);
+
+        try {
+            DB::transaction(function () use ($import, $data): void {
+                Excel::import($import, $data['import_file']);
+            });
+        } catch (\Throwable $exception) {
+            return back()
+                ->withErrors(['import_file' => 'Import failed: ' . $exception->getMessage()])
+                ->withInput();
+        }
+
+        return redirect()
+            ->route('payments.index')
+            ->with('status', sprintf('Payments imported successfully (%d row%s).', $import->importedCount(), $import->importedCount() === 1 ? '' : 's'));
     }
 }

@@ -14,9 +14,8 @@ class ServiceChargeController extends Controller
     public function index(): View
     {
         $chargeQuery = ServiceCharge::query()->orderBy('name');
-        if ($business = BusinessContext::get()) {
-            $chargeQuery->where('business_id', $business->id);
-        }
+        $business = BusinessContext::get() ?? auth()->user()?->business;
+        $chargeQuery->when($business, fn ($query) => $query->where('business_id', $business->id));
 
         return view('charges.index', [
             'charges' => $chargeQuery->get(),
@@ -27,13 +26,12 @@ class ServiceChargeController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $businessId = BusinessContext::get()?->id;
+        $businessId = BusinessContext::get()?->id ?? $request->user()?->business_id;
+        abort_unless($businessId, 403, 'No workspace selected.');
 
         $codeRules = ['nullable', 'string', 'max:100'];
-        if ($businessId) {
-            $codeRules[] = Rule::unique('service_charges', 'code')
-                ->where(fn ($query) => $query->where('business_id', $businessId));
-        }
+        $codeRules[] = Rule::unique('service_charges', 'code')
+            ->where(fn ($query) => $query->where('business_id', $businessId));
 
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -63,14 +61,14 @@ class ServiceChargeController extends Controller
 
     public function update(Request $request, ServiceCharge $serviceCharge): RedirectResponse
     {
-        $businessId = BusinessContext::get()?->id;
+        $businessId = BusinessContext::get()?->id ?? $request->user()?->business_id;
+        abort_unless($businessId, 403, 'No workspace selected.');
+        abort_unless($serviceCharge->business_id === $businessId, 403);
 
         $codeRules = ['nullable', 'string', 'max:100'];
-        if ($businessId) {
-            $codeRules[] = Rule::unique('service_charges', 'code')
-                ->where(fn ($query) => $query->where('business_id', $businessId))
-                ->ignore($serviceCharge->id);
-        }
+        $codeRules[] = Rule::unique('service_charges', 'code')
+            ->where(fn ($query) => $query->where('business_id', $businessId))
+            ->ignore($serviceCharge->id);
 
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],

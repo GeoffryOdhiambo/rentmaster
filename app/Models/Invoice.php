@@ -13,6 +13,7 @@ class Invoice extends Model
     protected $fillable = [
         'business_id',
         'resident_id',
+        'service_charge_id',
         'number',
         'issue_date',
         'due_date',
@@ -32,6 +33,11 @@ class Invoice extends Model
     public function resident(): BelongsTo
     {
         return $this->belongsTo(Resident::class);
+    }
+
+    public function serviceCharge(): BelongsTo
+    {
+        return $this->belongsTo(ServiceCharge::class);
     }
 
     public function items(): HasMany

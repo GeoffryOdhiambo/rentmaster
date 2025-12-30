@@ -1,4 +1,4 @@
-﻿@extends('layouts.app')
+@extends('layouts.app')
 
 @section('title', 'EstateAdmin - Dashboard')
 @section('page-breadcrumb', 'Home / Dashboard')

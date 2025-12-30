@@ -1,4 +1,4 @@
-﻿@extends('layouts.app')
+@extends('layouts.app')
 
 @section('title', $resident->name . ' - Resident profile')
 @section('page-breadcrumb', 'Residents / Profile')

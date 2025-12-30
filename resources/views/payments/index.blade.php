@@ -15,12 +15,19 @@
             <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
                 <a class="btn btn-secondary" href="{{ route('residents.index') }}">Residents</a>
                 <a class="btn btn-secondary" href="{{ route('charges.index') }}">Service charges</a>
+                <button class="btn btn-secondary" type="button" id="openPaymentsImportModal">Import from Excel</button>
             </div>
         </div>
 
         @if (session('status'))
             <div class="alert">{{ session('status') }}</div>
         @endif
+
+        @error('import_file')
+            <div class="alert" style="margin-top:1rem;border-left-color:#f87171;background:#fef2f2;color:#b91c1c;">
+                {{ $message }}
+            </div>
+        @enderror
 
         <div class="grid" style="margin-top:1rem;gap:1.5rem;">
             <form method="POST" action="{{ route('payments.store') }}" style="display:grid;gap:1rem;">
@@ -154,10 +161,39 @@
     </section>
 @endsection
 
+@push('modals')
+    <div class="modal" id="paymentsImportModal" aria-hidden="true">
+        <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="paymentsImportTitle">
+            <button class="modal-close" type="button" data-close-payments-import aria-label="Close import modal">&times;</button>
+            <h2 class="modal-title" id="paymentsImportTitle">Import payments</h2>
+            <p class="muted" style="margin-top:-0.25rem;">
+                Upload an Excel/CSV file with <strong>plot_number</strong>, <strong>service_charge</strong>, and <strong>amount</strong>.
+            </p>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin:0.75rem 0 1rem;">
+                <a class="btn btn-secondary" href="{{ route('payments.import.template') }}">Download sample Excel</a>
+            </div>
+            <form method="POST" action="{{ route('payments.import') }}" enctype="multipart/form-data" style="display:grid;gap:0.8rem;">
+                @csrf
+                <label>
+                    <span>Excel file</span>
+                    <input type="file" name="import_file" accept=".xlsx,.xls,.csv" required>
+                </label>
+                <div class="modal-actions">
+                    <button class="btn btn-secondary" type="button" data-close-payments-import>Cancel</button>
+                    <button class="btn btn-primary" type="submit">Upload</button>
+                </div>
+            </form>
+        </div>
+    </div>
+@endpush
+
 @push('scripts')
     <script>
         const chargeSelect = document.getElementById('chargeSelect');
         const amountInput = document.getElementById('amountInput');
+        const paymentsImportModal = document.getElementById('paymentsImportModal');
+        const openPaymentsImportBtn = document.getElementById('openPaymentsImportModal');
+        const closePaymentsImportButtons = paymentsImportModal?.querySelectorAll('[data-close-payments-import]') ?? [];
 
         chargeSelect?.addEventListener('change', (event) => {
             const option = event.target.selectedOptions[0];
@@ -165,5 +201,27 @@
                 amountInput.value = option.dataset.amount;
             }
         });
+
+        function openPaymentsImportModal() {
+            paymentsImportModal?.classList.add('open');
+            paymentsImportModal?.setAttribute('aria-hidden', 'false');
+        }
+
+        function closePaymentsImportModal() {
+            paymentsImportModal?.classList.remove('open');
+            paymentsImportModal?.setAttribute('aria-hidden', 'true');
+        }
+
+        openPaymentsImportBtn?.addEventListener('click', openPaymentsImportModal);
+        closePaymentsImportButtons.forEach((button) => button.addEventListener('click', closePaymentsImportModal));
+        paymentsImportModal?.addEventListener('click', (event) => {
+            if (event.target === paymentsImportModal) {
+                closePaymentsImportModal();
+            }
+        });
+
+        @if ($errors->has('import_file'))
+            openPaymentsImportModal();
+        @endif
     </script>
 @endpush

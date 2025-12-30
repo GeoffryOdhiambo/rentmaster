@@ -1,4 +1,4 @@
-﻿@php
+@php
     $systemSettings = \App\Support\SystemSettings::get();
 @endphp
 ï»¿<!DOCTYPE html>
@@ -169,7 +169,7 @@
                 text-transform: uppercase;
                 letter-spacing: 0.08em;
                 font-size: 0.78rem;
-                color: #94a3b8;
+                color: #64748b;
                 margin: 0;
             }
 
@@ -179,7 +179,7 @@
             }
 
             .muted {
-                color: #94a3b8;
+                color: #64748b;
                 margin: 0;
             }
 
@@ -213,6 +213,19 @@
                 box-shadow: 0 30px 60px rgba(15, 23, 42, 0.15);
             }
 
+            .hero .eyebrow {
+                color: rgba(255, 255, 255, 0.82);
+            }
+
+            .hero p {
+                color: rgba(255, 255, 255, 0.92);
+            }
+
+            .hero h2,
+            .hero h3 {
+                text-shadow: 0 1px 2px rgba(15, 23, 42, 0.25);
+            }
+
             .hero-tags {
                 display: flex;
                 flex-wrap: wrap;
@@ -221,10 +234,18 @@
             }
 
             .tag {
-                background: rgba(255, 255, 255, 0.2);
+                background: #f1f5f9;
+                border: 1px solid #e2e8f0;
                 border-radius: 999px;
                 padding: 0.3rem 0.9rem;
                 font-weight: 600;
+                color: #0f172a;
+            }
+
+            .hero .tag {
+                background: rgba(255, 255, 255, 0.16);
+                border-color: rgba(255, 255, 255, 0.22);
+                color: rgba(255, 255, 255, 0.96);
             }
 
             .btn {
@@ -294,7 +315,7 @@
                 text-transform: uppercase;
                 letter-spacing: 0.05em;
                 font-size: 0.8rem;
-                color: #94a3b8;
+                color: #64748b;
             }
 
             .table-wrapper {
@@ -337,7 +358,7 @@
 
             .empty-state {
                 text-align: center;
-                color: #94a3b8;
+                color: #64748b;
                 padding: 2rem;
                 margin: 0;
             }

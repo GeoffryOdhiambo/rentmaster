@@ -1,4 +1,4 @@
-﻿@extends('layouts.app')
+@extends('layouts.app')
 
 @section('title', 'Add resident - EstateAdmin')
 @section('page-breadcrumb', 'Residents / Add member')

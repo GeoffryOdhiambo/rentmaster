@@ -138,7 +138,10 @@ class InvoiceController extends Controller
         $alreadyInvoiced = Invoice::query()
             ->where('business_id', $business->id)
             ->whereDate('issue_date', $issueDate->toDateString())
-            ->whereHas('items', fn ($items) => $items->where('service_charge_id', $charge->id))
+            ->where(function ($query) use ($charge) {
+                $query->where('service_charge_id', $charge->id)
+                    ->orWhereHas('items', fn ($items) => $items->where('service_charge_id', $charge->id));
+            })
             ->pluck('resident_id')
             ->all();
 
@@ -156,6 +159,7 @@ class InvoiceController extends Controller
             $invoice = Invoice::create([
                 'business_id' => $business->id,
                 'resident_id' => $resident->id,
+                'service_charge_id' => $charge->id,
                 'number' => $number,
                 'issue_date' => $issueDate,
                 'due_date' => $dueDate,
