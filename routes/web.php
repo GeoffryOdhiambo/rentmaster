@@ -41,6 +41,7 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/residents/categories', [ResidentCategoryController::class, 'index'])->name('resident-categories.index');
     Route::post('/residents/categories', [ResidentCategoryController::class, 'store'])->name('resident-categories.store');
+    Route::put('/residents/categories/{category}', [ResidentCategoryController::class, 'update'])->name('resident-categories.update');
     Route::get('/residents', [ResidentController::class, 'index'])->name('residents.index');
     Route::get('/residents/create', [ResidentController::class, 'create'])->name('residents.create');
     Route::post('/residents', [ResidentController::class, 'store'])->name('residents.store');

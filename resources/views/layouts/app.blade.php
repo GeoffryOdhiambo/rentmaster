@@ -165,20 +165,6 @@
                 flex-wrap: wrap;
             }
 
-            .topbar-search {
-                flex: 1;
-                min-width: min(420px, 100%);
-                max-width: 560px;
-                display: flex;
-                gap: 0.6rem;
-                align-items: center;
-                justify-content: center;
-            }
-
-            .topbar-search input {
-                width: 100%;
-            }
-
             .eyebrow {
                 text-transform: uppercase;
                 letter-spacing: 0.08em;
@@ -578,9 +564,6 @@
                         <h1>@yield('page-title', 'Overview')</h1>
                         <p class="muted">@yield('page-subtitle', 'Stay ahead of occupancy, inflows, and open balances.')</p>
                     </div>
-                    @hasSection('topbar')
-                        @yield('topbar')
-                    @endif
                     <div class="user-pill">
                         <div class="user-chip">{{ auth()->user()->email ?? 'admin@example.com' }}</div>
                         <div class="workspace-switch">{{ $workspace->name ?? 'No workspace' }}</div>

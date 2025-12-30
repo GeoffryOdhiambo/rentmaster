@@ -53,4 +53,34 @@ class ResidentCategoryController extends Controller
             ->route('resident-categories.index')
             ->with('status', 'Category created.');
     }
+
+    public function update(Request $request, ResidentCategory $category): RedirectResponse
+    {
+        $business = BusinessContext::get() ?? $request->user()?->business;
+        abort_unless($business, 403, 'No workspace selected.');
+        abort_unless((int) $category->business_id === (int) $business->id, 403);
+
+        $data = $request->validateWithBag('editCategory', [
+            'edit_name' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('resident_categories')
+                    ->where(fn ($query) => $query->where('business_id', $business->id))
+                    ->ignore($category->id),
+            ],
+            'edit_description' => ['nullable', 'string', 'max:500'],
+            'edit_color' => ['nullable', 'string', 'max:20'],
+        ]);
+
+        $category->update([
+            'name' => $data['edit_name'],
+            'description' => $data['edit_description'] ?? null,
+            'color' => $data['edit_color'] ?? null,
+        ]);
+
+        return redirect()
+            ->route('resident-categories.index')
+            ->with('status', 'Category updated.');
+    }
 }

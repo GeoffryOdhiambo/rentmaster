@@ -116,10 +116,16 @@ class ResidentController extends Controller
 
     public function show(Resident $resident): View
     {
+        $business = BusinessContext::get() ?? auth()->user()?->business;
+        $businessId = $business?->id;
+        if ($businessId && (int) $resident->business_id !== (int) $businessId) {
+            abort(403);
+        }
+
         $resident->load(['payments.serviceCharge', 'category']);
 
         $charges = ServiceCharge::query()
-            ->when(($business = BusinessContext::get() ?? auth()->user()?->business), fn ($q) => $q->where('business_id', $business->id))
+            ->when($business, fn ($q) => $q->where('business_id', $business->id))
             ->orderBy('name')
             ->get();
         $payments = $resident->payments()->orderByDesc('paid_on')->get();
@@ -133,6 +139,10 @@ class ResidentController extends Controller
             'charges' => $charges,
             'payments' => $payments,
             'totalsByCharge' => $totalsByCharge,
+            'categories' => ResidentCategory::query()
+                ->when($business, fn ($query) => $query->where('business_id', $business->id))
+                ->orderBy('name')
+                ->get(),
             'navStats' => $this->navigationStats(),
         ]);
     }
@@ -155,12 +165,29 @@ class ResidentController extends Controller
                 'nullable',
                 Rule::exists('resident_categories', 'id')->where(fn ($query) => $query->where('business_id', $businessId)),
             ],
+            'redirect_to' => ['nullable', 'string', 'max:2048'],
         ]);
+
+        $redirectTo = $data['redirect_to'] ?? null;
+        unset($data['redirect_to']);
 
         $resident->update($data);
 
+        if (is_string($redirectTo) && $redirectTo !== '') {
+            $requestHost = $request->getHost();
+            $redirectHost = parse_url($redirectTo, PHP_URL_HOST);
+
+            if ($redirectHost === null && str_starts_with($redirectTo, '/')) {
+                return redirect($redirectTo)->with('status', 'Resident updated.');
+            }
+
+            if ($redirectHost !== null && $requestHost !== '' && strcasecmp($redirectHost, $requestHost) === 0) {
+                return redirect()->to($redirectTo)->with('status', 'Resident updated.');
+            }
+        }
+
         return redirect()
-            ->route('residents.index')
+            ->route('residents.show', $resident)
             ->with('status', 'Resident updated.');
     }
 

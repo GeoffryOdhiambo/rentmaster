@@ -46,12 +46,13 @@
                         <td data-label="Actions" style="text-align:right;">
                             @php
                                 $chargePayload = $charge->only(['name', 'code', 'amount', 'frequency', 'next_due_date', 'description']);
+                                $chargePayload['next_due_date'] = optional($charge->next_due_date)->toDateString();
                             @endphp
                             <button
                                 type="button"
                                 class="btn btn-secondary btn-sm edit-charge"
                                 data-action="{{ route('charges.update', $charge) }}"
-                                data-charge="{{ e(json_encode($chargePayload)) }}"
+                                data-charge='@json($chargePayload, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT)'
                             >
                                 Edit
                             </button>
@@ -204,7 +205,14 @@
 
         const openEditModal = (button) => {
             if (!button || !editChargeModal || !editChargeForm) return;
-            const payload = JSON.parse(button.dataset.charge || '{}');
+            let payload = {};
+            try {
+                payload = JSON.parse(button.dataset.charge || '{}');
+            } catch (error) {
+                console.error('Failed to parse charge payload', error, button.dataset.charge);
+                alert('Could not open this charge for editing. Please refresh and try again.');
+                return;
+            }
             editChargeForm.action = button.dataset.action;
             const nameInput = field(editChargeForm, 'name');
             const codeInput = field(editChargeForm, 'code');

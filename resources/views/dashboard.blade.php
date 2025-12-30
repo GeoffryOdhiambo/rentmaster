@@ -5,18 +5,6 @@
 @section('page-title', ($currentBusiness->name ?? 'Estate') . ' overview')
 @section('page-subtitle', 'Stay ahead of occupancy, inflows, and open balances.')
 
-@section('topbar')
-    <form class="topbar-search" action="{{ route('residents.index') }}" method="GET" role="search">
-        <input
-            type="search"
-            name="search"
-            placeholder="Search residents by name, phone, email, or plot…"
-            aria-label="Search residents"
-        >
-        <button class="btn btn-secondary" type="submit">Search</button>
-    </form>
-@endsection
-
 @section('hero')
     <section class="hero">
         <div>
