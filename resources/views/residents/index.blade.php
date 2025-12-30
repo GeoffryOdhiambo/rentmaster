@@ -103,14 +103,17 @@
                                     @php
                                         $residentPayload = $resident->only(['name', 'plot_number', 'mobile_number', 'email', 'resident_category_id']);
                                     @endphp
-                                    <button
-                                        type="button"
-                                        class="btn btn-secondary edit-resident"
-                                        data-action="{{ route('residents.update', $resident) }}"
-                                        data-resident='@json($residentPayload, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT)'
-                                    >
-                                        Edit
-                                    </button>
+                                    <div style="display:flex;gap:0.5rem;justify-content:flex-end;flex-wrap:wrap;">
+                                        <a class="btn btn-secondary" href="{{ route('residents.show', $resident) }}">View</a>
+                                        <button
+                                            type="button"
+                                            class="btn btn-secondary edit-resident"
+                                            data-action="{{ route('residents.update', $resident) }}"
+                                            data-resident='@json($residentPayload, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT)'
+                                        >
+                                            Edit
+                                        </button>
+                                    </div>
                                 </td>
                             </tr>
                         @endforeach

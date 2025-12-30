@@ -26,7 +26,19 @@
                         </select>
                         @error('service_charge_id') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
                     </label>
-                    @if ($selectedChargeId)
+                    <label style="display:grid;gap:0.25rem;">
+                        <span class="muted" style="font-size:0.85rem;">Status</span>
+                        <select name="status" onchange="this.form.submit()" style="min-width:10rem;">
+                            <option value="">All statuses</option>
+                            @foreach ($statusOptions as $value => $label)
+                                <option value="{{ $value }}" @selected((string) $selectedStatus === (string) $value)>
+                                    {{ $label }}
+                                </option>
+                            @endforeach
+                        </select>
+                        @error('status') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+                    </label>
+                    @if ($selectedChargeId || $selectedStatus)
                         <a class="btn btn-secondary" href="{{ route('invoices.index') }}">Clear</a>
                     @endif
                 </form>
@@ -37,8 +49,8 @@
 
         @if ($invoices->isEmpty())
             <p class="empty-state">
-                @if ($selectedChargeId)
-                    No invoices found for that service charge.
+                @if ($selectedChargeId || $selectedStatus)
+                    No invoices found for those filters.
                 @else
                     No invoices have been generated yet.
                 @endif

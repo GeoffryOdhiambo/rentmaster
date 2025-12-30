@@ -19,15 +19,24 @@ class InvoiceController extends Controller
     {
         $business = BusinessContext::get() ?? $request->user()?->business;
 
+        $statusOptions = [
+            'draft' => 'Draft',
+            'issued' => 'Issued',
+            'partial' => 'Partial',
+            'paid' => 'Paid',
+        ];
+
         $data = $request->validate([
             'service_charge_id' => [
                 'nullable',
                 Rule::exists('service_charges', 'id')
                     ->when($business, fn ($rule) => $rule->where(fn ($query) => $query->where('business_id', $business->id))),
             ],
+            'status' => ['nullable', Rule::in(array_keys($statusOptions))],
         ]);
 
         $serviceChargeId = $data['service_charge_id'] ?? null;
+        $selectedStatus = $data['status'] ?? null;
 
         $invoices = Invoice::with('resident')
             ->when($serviceChargeId, function ($query) use ($serviceChargeId) {
@@ -36,6 +45,7 @@ class InvoiceController extends Controller
                         ->orWhereHas('items', fn ($items) => $items->where('service_charge_id', $serviceChargeId));
                 });
             })
+            ->when($selectedStatus, fn ($query) => $query->where('status', $selectedStatus))
             ->orderByDesc('issue_date')
             ->orderByDesc('created_at')
             ->get();
@@ -49,6 +59,8 @@ class InvoiceController extends Controller
             'invoices' => $invoices,
             'charges' => $charges,
             'selectedChargeId' => $serviceChargeId,
+            'statusOptions' => $statusOptions,
+            'selectedStatus' => $selectedStatus,
             'navStats' => $this->navigationStats(),
         ]);
     }
