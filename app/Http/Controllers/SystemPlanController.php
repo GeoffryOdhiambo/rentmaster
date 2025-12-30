@@ -32,6 +32,7 @@ class SystemPlanController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'slug' => ['nullable', 'string', 'max:255', 'alpha_dash', Rule::unique('plans', 'slug')],
             'price_kes' => ['required', 'integer', 'min:0'],
+            'max_residential_units' => ['nullable', 'integer', 'min:1'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
             'is_active' => ['nullable', 'boolean'],
         ]);
@@ -50,6 +51,7 @@ class SystemPlanController extends Controller
             'slug' => $slug,
             'price_kes' => $validated['price_kes'],
             'billing_period' => 'month',
+            'max_residential_units' => $validated['max_residential_units'] ?? null,
             'is_active' => array_key_exists('is_active', $validated) ? (bool) $validated['is_active'] : true,
             'sort_order' => $validated['sort_order'] ?? 0,
         ]);
@@ -67,6 +69,7 @@ class SystemPlanController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'slug' => ['nullable', 'string', 'max:255', 'alpha_dash', Rule::unique('plans', 'slug')->ignore($plan->id)],
             'price_kes' => ['required', 'integer', 'min:0'],
+            'max_residential_units' => ['nullable', 'integer', 'min:1'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
             'is_active' => ['nullable', 'boolean'],
         ]);
@@ -78,6 +81,7 @@ class SystemPlanController extends Controller
             'name' => $validated['name'],
             'slug' => $slug,
             'price_kes' => $validated['price_kes'],
+            'max_residential_units' => $validated['max_residential_units'] ?? null,
             'is_active' => (bool) ($validated['is_active'] ?? false),
             'sort_order' => $validated['sort_order'] ?? 0,
         ]);

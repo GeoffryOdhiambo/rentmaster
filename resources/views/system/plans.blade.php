@@ -29,6 +29,7 @@
                         <th>Name</th>
                         <th>Slug</th>
                         <th>Price</th>
+                        <th>Units</th>
                         <th>Status</th>
                         <th>Order</th>
                         <th>Actions</th>
@@ -37,12 +38,19 @@
                 <tbody>
                     @forelse ($plans as $plan)
                         @php
-                            $planPayload = $plan->only(['id', 'name', 'slug', 'price_kes', 'is_active', 'sort_order']);
+                            $planPayload = $plan->only(['id', 'name', 'slug', 'price_kes', 'max_residential_units', 'is_active', 'sort_order']);
                         @endphp
                         <tr>
                             <td data-label="Name">{{ $plan->name }}</td>
                             <td data-label="Slug" class="muted">{{ $plan->slug }}</td>
                             <td data-label="Price">KES {{ number_format($plan->price_kes) }} / {{ $plan->billing_period }}</td>
+                            <td data-label="Units">
+                                @if ($plan->max_residential_units)
+                                    Up to {{ number_format($plan->max_residential_units) }}
+                                @else
+                                    Unlimited
+                                @endif
+                            </td>
                             <td data-label="Status">
                                 @if ($plan->is_active)
                                     <span class="status-pill status-pill--success">Active</span>
@@ -65,7 +73,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="empty-state">No plans configured yet.</td>
+                            <td colspan="7" class="empty-state">No plans configured yet.</td>
                         </tr>
                     @endforelse
                 </tbody>
@@ -101,6 +109,12 @@
                     <span>Price (KES / month)</span>
                     <input type="number" min="0" step="1" name="price_kes" value="{{ old('price_kes') }}" required>
                     @error('price_kes') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+                </label>
+
+                <label>
+                    <span>Max residential units (blank = unlimited)</span>
+                    <input type="number" min="1" step="1" name="max_residential_units" value="{{ old('max_residential_units') }}" placeholder="100">
+                    @error('max_residential_units') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
                 </label>
 
                 <label>
@@ -147,6 +161,11 @@
                 <label>
                     <span>Price (KES / month)</span>
                     <input type="number" min="0" step="1" name="price_kes" required>
+                </label>
+
+                <label>
+                    <span>Max residential units (blank = unlimited)</span>
+                    <input type="number" min="1" step="1" name="max_residential_units" placeholder="100">
                 </label>
 
                 <label>
@@ -217,6 +236,7 @@
             editPlanForm.name.value = payload.name || '';
             editPlanForm.slug.value = payload.slug || '';
             editPlanForm.price_kes.value = payload.price_kes ?? '';
+            editPlanForm.max_residential_units.value = payload.max_residential_units ?? '';
             editPlanForm.sort_order.value = payload.sort_order ?? 0;
             editPlanForm.is_active.checked = !!payload.is_active;
 

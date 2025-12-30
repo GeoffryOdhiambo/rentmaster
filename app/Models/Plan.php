@@ -14,12 +14,14 @@ class Plan extends Model
         'slug',
         'price_kes',
         'billing_period',
+        'max_residential_units',
         'is_active',
         'sort_order',
     ];
 
     protected $casts = [
         'price_kes' => 'integer',
+        'max_residential_units' => 'integer',
         'is_active' => 'boolean',
         'sort_order' => 'integer',
     ];
