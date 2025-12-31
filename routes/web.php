@@ -25,32 +25,42 @@ use App\Http\Controllers\SystemOptionController;
 use App\Http\Controllers\SystemPlanController;
 use App\Http\Controllers\ServiceChargeLandingController;
 use App\Http\Controllers\TrialController;
+use App\Http\Controllers\ReconciliationController;
+use App\Http\Controllers\MpesaStkController;
+use App\Http\Controllers\MpesaWebhookController;
+use App\Http\Controllers\SettingsMpesaController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', [LandingController::class, 'index'])->name('landing');
-Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
-Route::get('/pricing', [LandingController::class, 'pricing'])->name('pricing');
-Route::get('/service-charge', [ServiceChargeLandingController::class, 'index'])->name('service-charge.index');
-Route::get('/service-charge/{slug}', [ServiceChargeLandingController::class, 'show'])->name('service-charge.show');
-Route::get('/solutions', [SolutionsLandingController::class, 'index'])->name('solutions.index');
-Route::get('/solutions/{slug}', [SolutionsLandingController::class, 'show'])->name('solutions.show');
-Route::get('/payments-pages', [PaymentsLandingController::class, 'index'])->name('payments.landing.index');
-Route::get('/payments/{slug}', [PaymentsLandingController::class, 'show'])->name('payments.landing.show');
-Route::get('/integrations', [IntegrationsLandingController::class, 'index'])->name('integrations.index');
-Route::get('/integrations/{slug}', [IntegrationsLandingController::class, 'show'])->name('integrations.show');
-Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
-Route::get('/blog/{slug}', [BlogController::class, 'show'])->name('blog.show');
-Route::get('/compare', [ComparisonController::class, 'index'])->name('compare.index');
-Route::get('/compare/{slug}', [ComparisonController::class, 'show'])->name('compare.show');
-Route::get('/features/estate-management-system', [FeaturesController::class, 'estateManagementSystem'])->name('features.estate-management-system');
-Route::get('/service-charge-management', [CorePagesController::class, 'serviceChargeManagement'])->name('core.service-charge-management');
-Route::get('/estate-management-system', [CorePagesController::class, 'estateManagementSystem'])->name('core.estate-management-system');
-Route::get('/mpesa-service-charge-collection', [CorePagesController::class, 'mpesaServiceChargeCollection'])->name('core.mpesa-service-charge-collection');
-Route::get('/kenya', [GeoLandingController::class, 'kenyaIndex'])->name('geo.kenya.index');
-Route::get('/kenya/{slug}', [GeoLandingController::class, 'kenyaShow'])->name('geo.kenya.show');
-Route::get('/nairobi', [GeoLandingController::class, 'nairobiIndex'])->name('geo.nairobi.index');
-Route::get('/nairobi/{slug}', [GeoLandingController::class, 'nairobiShow'])->name('geo.nairobi.show');
-Route::post('/trial', [TrialController::class, 'store'])->name('trial.store');
+Route::post('/mpesa/validation', [MpesaWebhookController::class, 'validation'])->name('mpesa.validation');
+Route::post('/mpesa/confirmation', [MpesaWebhookController::class, 'confirmation'])->name('mpesa.confirmation');
+Route::post('/mpesa/stk/callback', [MpesaStkController::class, 'callback'])->name('mpesa.stk.callback');
+
+Route::middleware('redirect-tenant-to-app')->group(function () {
+    Route::get('/', [LandingController::class, 'index'])->name('landing');
+    Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
+    Route::get('/pricing', [LandingController::class, 'pricing'])->name('pricing');
+    Route::get('/service-charge', [ServiceChargeLandingController::class, 'index'])->name('service-charge.index');
+    Route::get('/service-charge/{slug}', [ServiceChargeLandingController::class, 'show'])->name('service-charge.show');
+    Route::get('/solutions', [SolutionsLandingController::class, 'index'])->name('solutions.index');
+    Route::get('/solutions/{slug}', [SolutionsLandingController::class, 'show'])->name('solutions.show');
+    Route::get('/payments-pages', [PaymentsLandingController::class, 'index'])->name('payments.landing.index');
+    Route::get('/payments/{slug}', [PaymentsLandingController::class, 'show'])->name('payments.landing.show');
+    Route::get('/integrations', [IntegrationsLandingController::class, 'index'])->name('integrations.index');
+    Route::get('/integrations/{slug}', [IntegrationsLandingController::class, 'show'])->name('integrations.show');
+    Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
+    Route::get('/blog/{slug}', [BlogController::class, 'show'])->name('blog.show');
+    Route::get('/compare', [ComparisonController::class, 'index'])->name('compare.index');
+    Route::get('/compare/{slug}', [ComparisonController::class, 'show'])->name('compare.show');
+    Route::get('/features/estate-management-system', [FeaturesController::class, 'estateManagementSystem'])->name('features.estate-management-system');
+    Route::get('/service-charge-management', [CorePagesController::class, 'serviceChargeManagement'])->name('core.service-charge-management');
+    Route::get('/estate-management-system', [CorePagesController::class, 'estateManagementSystem'])->name('core.estate-management-system');
+    Route::get('/mpesa-service-charge-collection', [CorePagesController::class, 'mpesaServiceChargeCollection'])->name('core.mpesa-service-charge-collection');
+    Route::get('/kenya', [GeoLandingController::class, 'kenyaIndex'])->name('geo.kenya.index');
+    Route::get('/kenya/{slug}', [GeoLandingController::class, 'kenyaShow'])->name('geo.kenya.show');
+    Route::get('/nairobi', [GeoLandingController::class, 'nairobiIndex'])->name('geo.nairobi.index');
+    Route::get('/nairobi/{slug}', [GeoLandingController::class, 'nairobiShow'])->name('geo.nairobi.show');
+    Route::post('/trial', [TrialController::class, 'store'])->name('trial.store');
+});
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
@@ -58,7 +68,10 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
-    Route::get('/dashboard', DashboardController::class)->name('dashboard');
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+});
+
+Route::middleware(['auth', 'no-tenant'])->group(function () {
     Route::get('/businesses', [BusinessController::class, 'index'])->name('businesses.index');
     Route::post('/businesses/{business}/switch', [BusinessController::class, 'switch'])->name('businesses.switch');
 
@@ -69,6 +82,10 @@ Route::middleware('auth')->group(function () {
     Route::post('/system/plans', [SystemPlanController::class, 'store'])->name('system.plans.store');
     Route::put('/system/plans/{plan}', [SystemPlanController::class, 'update'])->name('system.plans.update');
     Route::delete('/system/plans/{plan}', [SystemPlanController::class, 'destroy'])->name('system.plans.destroy');
+});
+
+Route::middleware(['auth', 'tenant', 'tenant-user', 'subscription'])->group(function () {
+    Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
     Route::get('/residents/categories', [ResidentCategoryController::class, 'index'])->name('resident-categories.index');
     Route::post('/residents/categories', [ResidentCategoryController::class, 'store'])->name('resident-categories.store');
@@ -83,29 +100,67 @@ Route::middleware('auth')->group(function () {
     Route::get('/charges', [ServiceChargeController::class, 'index'])->name('charges.index');
     Route::post('/charges', [ServiceChargeController::class, 'store'])->name('charges.store');
 
-    Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
-    Route::get('/reports/financial', [ReportController::class, 'financial'])->name('reports.financial');
-    Route::get('/reports/invoices/monthly', [ReportController::class, 'monthlyInvoices'])->name('reports.invoices.monthly');
-    Route::get('/reports/payments/monthly', [ReportController::class, 'monthlyPayments'])->name('reports.payments.monthly');
-    Route::get('/reports/residents/statements', [ReportController::class, 'residentStatements'])->name('reports.residents.statements');
-    Route::post('/reports/entries', [ReportController::class, 'store'])->name('reports.entries.store');
+    Route::get('/reports', [ReportController::class, 'index'])
+        ->middleware('capability:reports,view|manage')
+        ->name('reports.index');
+    Route::get('/reports/financial', [ReportController::class, 'financial'])
+        ->middleware('capability:reports,view|manage')
+        ->name('reports.financial');
+    Route::get('/reports/invoices/monthly', [ReportController::class, 'monthlyInvoices'])
+        ->middleware('capability:reports,view|manage')
+        ->name('reports.invoices.monthly');
+    Route::get('/reports/payments/monthly', [ReportController::class, 'monthlyPayments'])
+        ->middleware('capability:reports,view|manage')
+        ->name('reports.payments.monthly');
+    Route::get('/reports/residents/statements', [ReportController::class, 'residentStatements'])
+        ->middleware('capability:reports,view|manage')
+        ->name('reports.residents.statements');
+    Route::post('/reports/entries', [ReportController::class, 'store'])
+        ->middleware('capability:ledger,manage')
+        ->name('reports.entries.store');
     Route::put('/charges/{serviceCharge}', [ServiceChargeController::class, 'update'])->name('charges.update');
 
-    Route::get('/payments', [PaymentController::class, 'index'])->name('payments.index');
-    Route::post('/payments', [PaymentController::class, 'store'])->name('payments.store');
-    Route::post('/payments/import', [PaymentController::class, 'import'])->name('payments.import');
-    Route::get('/payments/import/template', [PaymentController::class, 'template'])->name('payments.import.template');
+    Route::get('/payments', [PaymentController::class, 'index'])
+        ->middleware('capability:payments,view|manage')
+        ->name('payments.index');
+    Route::post('/payments', [PaymentController::class, 'store'])
+        ->middleware('capability:payments,manage')
+        ->name('payments.store');
+    Route::post('/payments/import', [PaymentController::class, 'import'])
+        ->middleware('capability:payments,manage')
+        ->name('payments.import');
+    Route::get('/payments/import/template', [PaymentController::class, 'template'])
+        ->middleware('capability:payments,view|manage')
+        ->name('payments.import.template');
+
+    Route::get('/reconciliation', [ReconciliationController::class, 'index'])
+        ->middleware('capability:reconciliation,view|manage')
+        ->name('reconciliation.index');
+    Route::post('/reconciliation/import', [ReconciliationController::class, 'import'])
+        ->middleware('capability:reconciliation,manage')
+        ->name('reconciliation.import');
+    Route::post('/reconciliation/auto-match', [ReconciliationController::class, 'autoMatch'])
+        ->middleware('capability:reconciliation,manage')
+        ->name('reconciliation.auto-match');
 
     Route::get('/invoices', [InvoiceController::class, 'index'])->name('invoices.index');
     Route::get('/invoices/create', [InvoiceController::class, 'create'])->name('invoices.create');
     Route::post('/invoices', [InvoiceController::class, 'store'])->name('invoices.store');
     Route::get('/invoices/{invoice}', [InvoiceController::class, 'show'])->name('invoices.show');
     Route::get('/invoices/{invoice}/print', [InvoiceController::class, 'print'])->name('invoices.print');
+    Route::post('/invoices/{invoice}/stk', [MpesaStkController::class, 'sendForInvoice'])
+        ->middleware('capability:payments,manage')
+        ->name('invoices.stk');
     Route::post('/invoices/generate', [InvoiceController::class, 'generateForCharge'])->name('invoices.generate');
 
-    Route::get('/users', [BusinessUserController::class, 'index'])->name('users.index');
-    Route::post('/users', [BusinessUserController::class, 'store'])->name('users.store');
+    Route::get('/users', [BusinessUserController::class, 'index'])
+        ->middleware('capability:users,view|manage')
+        ->name('users.index');
+    Route::post('/users', [BusinessUserController::class, 'store'])
+        ->middleware('capability:users,manage')
+        ->name('users.store');
     Route::get('/settings', SettingsController::class)->name('settings.index');
-
-    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    Route::post('/settings/mpesa', [SettingsMpesaController::class, 'update'])
+        ->middleware('roles:owner,admin')
+        ->name('settings.mpesa.update');
 });

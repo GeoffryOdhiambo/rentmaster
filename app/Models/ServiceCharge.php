@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToBusiness;
+use App\Models\Concerns\Auditable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
@@ -10,6 +11,7 @@ use Illuminate\Support\Carbon;
 class ServiceCharge extends Model
 {
     use BelongsToBusiness;
+    use Auditable;
     public const FREQUENCY_OPTIONS = [
         'one_time' => 'One-time',
         'weekly' => 'Weekly',

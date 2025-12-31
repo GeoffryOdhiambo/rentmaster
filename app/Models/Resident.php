@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToBusiness;
+use App\Models\Concerns\Auditable;
 use App\Models\ResidentCategory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -11,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Resident extends Model
 {
     use BelongsToBusiness;
+    use Auditable;
     /**
      * Attributes that can be mass-assigned when importing rows.
      */

@@ -576,7 +576,7 @@
         @php
             $navStats = $navStats ?? ['residents' => 0, 'charges' => 0, 'invoices' => 0, 'payments' => 0, 'categories' => 0, 'reports' => 0];
             $workspace = $currentBusiness ?? auth()->user()?->business;
-            $isPlatformAdmin = auth()->user()?->role === 'admin';
+            $isPlatformAdmin = auth()->user()?->role === 'admin' && empty(auth()->user()?->business_id);
         @endphp
         <div class="app-shell">
             <aside class="sidebar">
@@ -647,6 +647,10 @@
                         <a href="{{ route('payments.index') }}" class="menu-item {{ request()->routeIs('payments.*') ? 'active' : '' }}">
                             <span>Payments</span>
                             <span class="menu-count">{{ $navStats['payments'] ?? 0 }}</span>
+                        </a>
+                        <a href="{{ route('reconciliation.index') }}" class="menu-item {{ request()->routeIs('reconciliation.*') ? 'active' : '' }}">
+                            <span>Reconciliation</span>
+                            <span class="menu-count">{{ $navStats['reconciliation'] ?? 0 }}</span>
                         </a>
                         <a href="{{ route('users.index') }}" class="menu-item menu-item--plain {{ request()->routeIs('users.*') ? 'active' : '' }}">
                             <span>Users</span>

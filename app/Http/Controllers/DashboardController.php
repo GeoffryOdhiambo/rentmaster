@@ -15,17 +15,19 @@ class DashboardController extends Controller
     {
         $business = BusinessContext::get();
 
+        if (! $business) {
+            return redirect()->route('businesses.index');
+        }
+
         $paymentQuery = Payment::query();
         $invoiceQuery = Invoice::query();
         $residentQuery = Resident::query();
         $chargeQuery = ServiceCharge::query();
 
-        if ($business) {
-            $paymentQuery->where('business_id', $business->id);
-            $invoiceQuery->where('business_id', $business->id);
-            $residentQuery->where('business_id', $business->id);
-            $chargeQuery->where('business_id', $business->id);
-        }
+        $paymentQuery->where('business_id', $business->id);
+        $invoiceQuery->where('business_id', $business->id);
+        $residentQuery->where('business_id', $business->id);
+        $chargeQuery->where('business_id', $business->id);
 
         $collections = $paymentQuery->sum('amount');
         $arrears = $invoiceQuery->sum('balance');

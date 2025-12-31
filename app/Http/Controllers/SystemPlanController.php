@@ -104,7 +104,8 @@ class SystemPlanController extends Controller
 
     private function ensureAdmin(Request $request): void
     {
-        abort_unless($request->user()?->role === 'admin', 403);
+        $user = $request->user();
+        abort_unless($user?->role === 'admin' && empty($user->business_id), 403);
     }
 
     private function normalizeSlug(?string $slug): ?string

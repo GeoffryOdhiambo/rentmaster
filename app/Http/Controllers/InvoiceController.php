@@ -7,6 +7,7 @@ use App\Models\InvoiceItem;
 use App\Models\Resident;
 use App\Models\ServiceCharge;
 use App\Support\BusinessContext;
+use App\Support\Billing\ServiceChargeInvoiceGenerator;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -15,6 +16,9 @@ use Illuminate\View\View;
 
 class InvoiceController extends Controller
 {
+    public function __construct(protected ServiceChargeInvoiceGenerator $generator)
+    {
+    }
     public function index(Request $request): View
     {
         $business = BusinessContext::get() ?? $request->user()?->business;
@@ -67,8 +71,17 @@ class InvoiceController extends Controller
 
     public function create(): View
     {
-        $residents = Resident::orderBy('name')->get();
-        $charges = ServiceCharge::orderBy('name')->get();
+        $business = BusinessContext::get() ?? auth()->user()?->business;
+        abort_unless($business, 403, 'No workspace selected.');
+
+        $residents = Resident::query()
+            ->where('business_id', $business->id)
+            ->orderBy('name')
+            ->get();
+        $charges = ServiceCharge::query()
+            ->where('business_id', $business->id)
+            ->orderBy('name')
+            ->get();
 
         return view('invoices.create', [
             'residents' => $residents,
@@ -79,8 +92,15 @@ class InvoiceController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        $business = BusinessContext::get() ?? $request->user()?->business;
+        $businessId = $business?->id;
+        abort_unless($businessId, 403, 'No workspace selected.');
+
         $data = $request->validate([
-            'resident_id' => ['required', 'exists:residents,id'],
+            'resident_id' => [
+                'required',
+                Rule::exists('residents', 'id')->where(fn ($query) => $query->where('business_id', $businessId)),
+            ],
             'issue_date' => ['required', 'date'],
             'due_date' => ['nullable', 'date'],
             'notes' => ['nullable', 'string'],
@@ -88,11 +108,14 @@ class InvoiceController extends Controller
             'items.*.description' => ['required', 'string', 'max:255'],
             'items.*.quantity' => ['required', 'numeric', 'min:0.01'],
             'items.*.unit_price' => ['required', 'numeric', 'min:0'],
-            'items.*.service_charge_id' => ['nullable', 'exists:service_charges,id'],
+            'items.*.service_charge_id' => [
+                'nullable',
+                Rule::exists('service_charges', 'id')->where(fn ($query) => $query->where('business_id', $businessId)),
+            ],
         ]);
 
         $issueDate = $data['issue_date'];
-        $data['number'] = $this->generateInvoiceNumber($issueDate);
+        $data['number'] = $this->generateInvoiceNumber($issueDate, $businessId);
 
         $lineItems = collect($data['items'])->map(function ($item) {
             $quantity = (float) $item['quantity'];
@@ -110,6 +133,7 @@ class InvoiceController extends Controller
         $totals = $lineItems->sum('line_total');
 
         $invoice = Invoice::create([
+            'business_id' => $businessId,
             'resident_id' => $data['resident_id'],
             'number' => $data['number'],
             'issue_date' => $issueDate,
@@ -120,7 +144,7 @@ class InvoiceController extends Controller
             'notes' => $data['notes'] ?? null,
         ]);
 
-        $invoice->items()->createMany($lineItems->all());
+        $invoice->items()->createMany($lineItems->map(fn ($item) => ['business_id' => $businessId] + $item)->all());
 
         return redirect()
             ->route('invoices.show', $invoice)
@@ -169,58 +193,7 @@ class InvoiceController extends Controller
         }
 
         $issueDate = $charge->next_due_date instanceof Carbon ? $charge->next_due_date->copy() : Carbon::parse($charge->next_due_date);
-        $dueDate = $issueDate->copy()->endOfMonth();
-        $residents = Resident::where('business_id', $business->id)->orderBy('name')->get();
-
-        if ($residents->isEmpty()) {
-            return back()->withErrors(['generate_invoices' => 'No residents available for invoice generation.']);
-        }
-
-        $alreadyInvoiced = Invoice::query()
-            ->where('business_id', $business->id)
-            ->whereDate('issue_date', $issueDate->toDateString())
-            ->where(function ($query) use ($charge) {
-                $query->where('service_charge_id', $charge->id)
-                    ->orWhereHas('items', fn ($items) => $items->where('service_charge_id', $charge->id));
-            })
-            ->pluck('resident_id')
-            ->all();
-
-        $created = 0;
-
-        foreach ($residents as $resident) {
-            if (in_array($resident->id, $alreadyInvoiced, true)) {
-                continue;
-            }
-
-            $number = $this->generateInvoiceNumber($issueDate->toDateString());
-            $description = sprintf('%s - %s %s', $charge->name, $issueDate->format('F'), $issueDate->year);
-            $amount = (float) $charge->amount;
-
-            $invoice = Invoice::create([
-                'business_id' => $business->id,
-                'resident_id' => $resident->id,
-                'service_charge_id' => $charge->id,
-                'number' => $number,
-                'issue_date' => $issueDate,
-                'due_date' => $dueDate,
-                'total' => $amount,
-                'balance' => $amount,
-                'status' => 'issued',
-                'notes' => $description,
-            ]);
-
-            $invoice->items()->create([
-                'business_id' => $business->id,
-                'service_charge_id' => $charge->id,
-                'description' => $description,
-                'quantity' => 1,
-                'unit_price' => $amount,
-                'line_total' => $amount,
-            ]);
-
-            $created++;
-        }
+        $created = $this->generator->generateForCharge($business, $charge);
 
         if ($created === 0) {
             return redirect()
@@ -228,17 +201,17 @@ class InvoiceController extends Controller
                 ->with('status', 'All residents already have invoices for that period and charge.');
         }
 
-        $charge->advanceNextDueDate();
-
         return redirect()
             ->route('settings.index')
             ->with('status', sprintf('Generated %d invoices for %s (%s).', $created, $charge->name, $issueDate->format('d M Y')));
     }
 
-    protected function generateInvoiceNumber(string $issueDate): string
+    protected function generateInvoiceNumber(string $issueDate, ?int $businessId = null): string
     {
         $prefix = 'INV-' . date('Ymd', strtotime($issueDate)) . '-';
-        $latest = Invoice::where('number', 'like', $prefix . '%')
+        $latest = Invoice::query()
+            ->when($businessId !== null, fn ($query) => $query->where('business_id', $businessId))
+            ->where('number', 'like', $prefix . '%')
             ->orderByDesc('number')
             ->value('number');
 

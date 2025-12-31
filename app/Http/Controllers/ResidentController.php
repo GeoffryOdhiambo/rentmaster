@@ -10,6 +10,7 @@ use App\Support\BusinessContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Maatwebsite\Excel\Facades\Excel;
 
@@ -89,7 +90,17 @@ class ResidentController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $businessId = BusinessContext::get()?->id ?? auth()->user()?->business_id;
+        $business = BusinessContext::get() ?? auth()->user()?->business;
+        $businessId = $business?->id;
+        abort_unless($businessId, 403, 'No workspace selected.');
+
+        if ($business && ! $business->canAddResidentialUnits(1)) {
+            $limit = $business->maxResidentialUnits();
+
+            throw ValidationException::withMessages([
+                'name' => sprintf('Plan limit reached (%s residential unit%s). Upgrade your plan to add more.', $limit ?? 0, ($limit ?? 0) === 1 ? '' : 's'),
+            ]);
+        }
 
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],

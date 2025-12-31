@@ -16,6 +16,7 @@
                 <span class="tag" style="background:#e0f2fe;color:#0369a1;">{{ ucfirst($invoice->status) }}</span>
                 @if ((float) $invoice->balance > 0)
                     <button class="btn btn-primary" type="button" id="openPayNow">Pay now</button>
+                    <button class="btn btn-secondary" type="button" id="openStkModal">Send STK</button>
                 @endif
                 <a class="btn btn-secondary" href="{{ route('invoices.print', $invoice) }}">Print</a>
             </div>
@@ -23,6 +24,11 @@
         @if (session('status'))
             <div class="alert">{{ session('status') }}</div>
         @endif
+        @error('stk')
+            <div class="alert" style="margin-top:1rem;border-left-color:#f87171;background:#fef2f2;color:#b91c1c;">
+                {{ $message }}
+            </div>
+        @enderror
         <div style="display:grid;gap:0.8rem;margin-top:1rem;">
             <div><strong>Resident:</strong> {{ $invoice->resident->name }}</div>
             <div class="muted">{{ $invoice->resident->mobile_number ?? 'No mobile listed' }}</div>
@@ -170,6 +176,28 @@
             </form>
         </div>
     </div>
+
+    <div class="modal" id="stkModal" aria-hidden="true">
+        <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="stkTitle">
+            <button class="modal-close" type="button" data-close-stk aria-label="Close STK modal">&times;</button>
+            <h2 class="modal-title" id="stkTitle">Send M-Pesa STK</h2>
+            <p class="muted" style="margin-bottom:1rem;">
+                Invoice <strong>{{ $invoice->number }}</strong> &middot; Amount KES {{ number_format($invoice->balance, 2) }}
+            </p>
+            <form method="POST" action="{{ route('invoices.stk', $invoice) }}" style="display:grid;gap:0.8rem;">
+                @csrf
+                <label>
+                    <span>Phone number</span>
+                    <input type="text" name="phone" value="{{ old('phone', $invoice->resident->mobile_number) }}" placeholder="2547XXXXXXXX" required>
+                    @error('phone') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+                </label>
+                <div class="modal-actions">
+                    <button class="btn btn-secondary" type="button" data-close-stk>Cancel</button>
+                    <button class="btn btn-primary" type="submit">Send STK</button>
+                </div>
+            </form>
+        </div>
+    </div>
 @endpush
 
 @push('scripts')
@@ -177,6 +205,10 @@
         const payModal = document.getElementById('payNowModal');
         const openPayBtn = document.getElementById('openPayNow');
         const closePayButtons = payModal?.querySelectorAll('[data-close-pay]') ?? [];
+
+        const stkModal = document.getElementById('stkModal');
+        const openStkBtn = document.getElementById('openStkModal');
+        const closeStkButtons = stkModal?.querySelectorAll('[data-close-stk]') ?? [];
 
         const open = (target) => {
             target?.classList.add('open');
@@ -190,6 +222,8 @@
 
         openPayBtn?.addEventListener('click', () => open(payModal));
         closePayButtons.forEach((btn) => btn.addEventListener('click', () => close(payModal)));
+        openStkBtn?.addEventListener('click', () => open(stkModal));
+        closeStkButtons.forEach((btn) => btn.addEventListener('click', () => close(stkModal)));
 
         payModal?.addEventListener('click', (event) => {
             if (event.target === payModal) {
@@ -197,9 +231,18 @@
             }
         });
 
-        @if ($errors->any())
+        stkModal?.addEventListener('click', (event) => {
+            if (event.target === stkModal) {
+                close(stkModal);
+            }
+        });
+
+        @if ($errors->any() && ! $errors->has('stk'))
             open(payModal);
+        @endif
+
+        @if ($errors->has('stk') || $errors->has('phone'))
+            open(stkModal);
         @endif
     </script>
 @endpush
-

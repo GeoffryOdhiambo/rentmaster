@@ -30,7 +30,7 @@
                 @csrf
                 <label>
                     <span>Email address</span>
-                    <input type="email" name="email" value="{{ old('email') }}" autocomplete="username" required>
+                    <input type="email" name="email" value="{{ old('email', request('email')) }}" autocomplete="username" required>
                     @error('email')
                         <span class="error">{{ $message }}</span>
                     @enderror

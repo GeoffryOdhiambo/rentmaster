@@ -2,6 +2,7 @@
 
 namespace App\Imports;
 
+use App\Models\Business;
 use App\Models\Resident;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -12,8 +13,17 @@ use Maatwebsite\Excel\Concerns\WithValidation;
 
 class ResidentsImport implements ToCollection, WithHeadingRow, SkipsEmptyRows, WithValidation
 {
+    protected ?int $maxUnits = null;
+    protected int $startingCount = 0;
+    protected int $addedCount = 0;
+
     public function __construct(protected ?int $businessId = null)
     {
+        if ($this->businessId) {
+            $business = Business::query()->with('plan')->find($this->businessId);
+            $this->maxUnits = $business?->maxResidentialUnits();
+            $this->startingCount = Resident::query()->where('business_id', $this->businessId)->count();
+        }
     }
 
     /**
@@ -35,6 +45,15 @@ class ResidentsImport implements ToCollection, WithHeadingRow, SkipsEmptyRows, W
 
             $match['business_id'] = $this->businessId;
 
+            $exists = Resident::query()->where($match)->exists();
+
+            if (! $exists && $this->maxUnits !== null) {
+                $nextTotal = $this->startingCount + $this->addedCount + 1;
+                if ($nextTotal > $this->maxUnits) {
+                    throw new \RuntimeException(sprintf('Plan limit reached (%d residential unit%s).', $this->maxUnits, $this->maxUnits === 1 ? '' : 's'));
+                }
+            }
+
             Resident::updateOrCreate($match, [
                 'name' => $row['name'],
                 'amount' => $this->numericValue($row['amount'] ?? null),
@@ -44,6 +63,10 @@ class ResidentsImport implements ToCollection, WithHeadingRow, SkipsEmptyRows, W
                 'receipt_number' => $receiptNumber,
                 'business_id' => $this->businessId,
             ]);
+
+            if (! $exists) {
+                $this->addedCount++;
+            }
         }
     }
 

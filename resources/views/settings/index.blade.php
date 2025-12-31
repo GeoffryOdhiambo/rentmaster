@@ -105,6 +105,93 @@
         @endif
     </section>
 
+    <section class="panel">
+        <div class="card-header">
+            <div>
+                <p class="eyebrow">Payments</p>
+                <h3 style="margin:0;">M-Pesa integration</h3>
+                <p class="muted">Configure Safaricom Daraja credentials and default charge mapping for webhooks and STK.</p>
+            </div>
+        </div>
+
+        @php
+            $callbackUrl = route('mpesa.stk.callback');
+            $c2bValidationUrl = route('mpesa.validation');
+            $c2bConfirmationUrl = route('mpesa.confirmation');
+        @endphp
+
+        <div class="muted" style="margin-top: 1rem;">
+            Webhook endpoints for this tenant:
+            <div><strong>Validation:</strong> {{ $c2bValidationUrl }}</div>
+            <div><strong>Confirmation:</strong> {{ $c2bConfirmationUrl }}</div>
+            <div><strong>STK callback:</strong> {{ $callbackUrl }}</div>
+        </div>
+
+        <form method="POST" action="{{ route('settings.mpesa.update') }}" style="display:grid;gap:1rem;margin-top:1.5rem;">
+            @csrf
+            <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+                <label>
+                    M-Pesa Base URL
+                    <input type="text" name="mpesa_base_url" value="{{ old('mpesa_base_url', $workspace->mpesa_base_url ?? '') }}" placeholder="https://sandbox.safaricom.co.ke">
+                    @error('mpesa_base_url') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+                </label>
+                <label>
+                    Paybill number (optional)
+                    <input type="text" name="mpesa_paybill_number" value="{{ old('mpesa_paybill_number', $workspace->mpesa_paybill_number ?? '') }}" placeholder="e.g. 522522">
+                    @error('mpesa_paybill_number') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+                </label>
+                <label>
+                    Short code
+                    <input type="text" name="mpesa_short_code" value="{{ old('mpesa_short_code', $workspace->mpesa_short_code ?? '') }}" placeholder="e.g. 174379">
+                    @error('mpesa_short_code') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+                </label>
+            </div>
+
+            <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+                <label>
+                    Passkey
+                    <input type="text" name="mpesa_passkey" value="{{ old('mpesa_passkey', $workspace->mpesa_passkey ?? '') }}">
+                    @error('mpesa_passkey') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+                </label>
+                <label>
+                    Consumer Key
+                    <input type="text" name="mpesa_consumer_key" value="{{ old('mpesa_consumer_key', $workspace->mpesa_consumer_key ?? '') }}">
+                    @error('mpesa_consumer_key') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+                </label>
+                <label>
+                    Consumer Secret
+                    <input type="text" name="mpesa_consumer_secret" value="{{ old('mpesa_consumer_secret', $workspace->mpesa_consumer_secret ?? '') }}">
+                    @error('mpesa_consumer_secret') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+                </label>
+            </div>
+
+            <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+                <label>
+                    STK Callback URL (optional override)
+                    <input type="text" name="mpesa_stk_callback_url" value="{{ old('mpesa_stk_callback_url', $workspace->mpesa_stk_callback_url ?? '') }}" placeholder="{{ $callbackUrl }}">
+                    @error('mpesa_stk_callback_url') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+                </label>
+                <label>
+                    Default service charge for M-Pesa / reconciliation
+                    <select name="mpesa_default_service_charge_id">
+                        <option value="">None (require explicit mapping)</option>
+                        @foreach ($serviceCharges as $charge)
+                            <option value="{{ $charge->id }}" @selected((string) old('mpesa_default_service_charge_id', $workspace->mpesa_default_service_charge_id ?? '') === (string) $charge->id)>
+                                {{ $charge->name }}
+                            </option>
+                        @endforeach
+                    </select>
+                    @error('mpesa_default_service_charge_id') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+                </label>
+            </div>
+
+            <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+                <button type="submit" class="btn btn-primary">Save M-Pesa settings</button>
+                <a href="{{ route('payments.index') }}" class="btn btn-secondary">Open payments</a>
+            </div>
+        </form>
+    </section>
+
     <section class="panel" style="border-color: #fee2e2; background: #fff7f7;">
         <div class="card-header">
             <div>

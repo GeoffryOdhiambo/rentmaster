@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Support\BusinessContext;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
@@ -24,10 +25,25 @@ class AuthController extends Controller
             'password' => ['required'],
         ]);
 
-        if (Auth::attempt($credentials, $request->boolean('remember'))) {
+        $tenantBusiness = BusinessContext::get();
+        $remember = $request->boolean('remember');
+
+        if ($tenantBusiness) {
+            $ok = Auth::attemptWhen($credentials, function ($user) use ($tenantBusiness) {
+                return (int) $user->business_id === (int) $tenantBusiness->id;
+            }, $remember);
+        } else {
+            $ok = Auth::attemptWhen($credentials, function ($user) {
+                return (string) ($user->role ?? '') === 'admin' && empty($user->business_id);
+            }, $remember);
+        }
+
+        if ($ok) {
             $request->session()->regenerate();
 
-            return redirect()->intended(route('dashboard'));
+            $default = $tenantBusiness ? route('dashboard') : route('businesses.index');
+
+            return redirect()->intended($default);
         }
 
         throw ValidationException::withMessages([

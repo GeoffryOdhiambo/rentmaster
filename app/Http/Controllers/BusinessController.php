@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Business;
 use App\Support\BusinessContext;
+use App\Support\TenantContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -31,15 +32,15 @@ class BusinessController extends Controller
     {
         $this->ensureAdmin($request);
 
-        $request->session()->put('active_business_id', $business->id);
+        $target = $business->subdomain ?: $business->slug;
+        $targetUrl = TenantContext::tenantUrl((string) $target, '/');
 
-        return redirect()
-            ->route('dashboard')
-            ->with('status', 'Switched to ' . $business->name . '.');
+        return redirect()->away($targetUrl);
     }
 
     private function ensureAdmin(Request $request): void
     {
-        abort_unless($request->user()?->role === 'admin', 403);
+        $user = $request->user();
+        abort_unless($user?->role === 'admin' && empty($user->business_id), 403);
     }
 }

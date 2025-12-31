@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Business;
+use App\Models\Plan;
 use App\Models\User;
+use App\Support\TenantContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -27,12 +29,15 @@ class TrialController extends Controller
             'password' => ['required', 'string', 'min:8'],
         ]);
 
-        $user = DB::transaction(function () use ($data) {
+        [$user, $business] = DB::transaction(function () use ($data) {
             $slug = $this->generateUniqueSlug($data['business_name']);
+            $subdomain = $this->generateUniqueSubdomain($slug);
 
             $business = Business::create([
                 'name' => $data['business_name'],
                 'slug' => $slug,
+                'subdomain' => $subdomain,
+                'plan_id' => Plan::query()->where('is_active', true)->orderBy('sort_order')->orderBy('price_kes')->value('id'),
                 'contact_name' => $data['admin_name'],
                 'email' => $data['email'],
                 'phone' => $data['phone'] ?? null,
@@ -40,19 +45,23 @@ class TrialController extends Controller
                 'trial_ends_at' => now()->addDays(14),
             ]);
 
-            return User::create([
+            $user = User::create([
                 'business_id' => $business->id,
                 'name' => $data['admin_name'],
                 'email' => $data['email'],
+                'role' => 'owner',
                 'password' => Hash::make($data['password']),
             ]);
+
+            return [$user, $business];
         });
 
-        Auth::login($user);
+        Auth::logout();
 
-        return redirect()
-            ->route('dashboard')
-            ->with('status', 'Workspace created. Welcome aboard!');
+        $loginUrl = TenantContext::tenantUrl((string) ($business->subdomain ?: $business->slug), '/login');
+        $loginUrl .= '?email=' . urlencode($user->email);
+
+        return redirect()->away($loginUrl);
     }
 
     protected function generateUniqueSlug(string $name): string
@@ -71,5 +80,23 @@ class TrialController extends Controller
         }
 
         return $slug;
+    }
+
+    protected function generateUniqueSubdomain(string $preferred): string
+    {
+        $base = Str::slug($preferred);
+        if ($base === '') {
+            $base = 'business';
+        }
+
+        $subdomain = $base;
+        $suffix = 1;
+
+        while (Business::where('subdomain', $subdomain)->exists()) {
+            $subdomain = $base . '-' . $suffix;
+            $suffix++;
+        }
+
+        return $subdomain;
     }
 }

@@ -3,12 +3,14 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToBusiness;
+use App\Models\Concerns\Auditable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Payment extends Model
 {
     use BelongsToBusiness;
+    use Auditable;
     protected $fillable = [
         'business_id',
         'resident_id',
@@ -19,6 +21,8 @@ class Payment extends Model
         'method',
         'notes',
         'invoice_id',
+        'mpesa_transaction_id',
+        'reconciliation_id',
     ];
 
     protected $casts = [
@@ -39,5 +43,15 @@ class Payment extends Model
     public function invoice(): BelongsTo
     {
         return $this->belongsTo(Invoice::class);
+    }
+
+    public function mpesaTransaction(): BelongsTo
+    {
+        return $this->belongsTo(MpesaTransaction::class);
+    }
+
+    public function reconciliation(): BelongsTo
+    {
+        return $this->belongsTo(Reconciliation::class);
     }
 }

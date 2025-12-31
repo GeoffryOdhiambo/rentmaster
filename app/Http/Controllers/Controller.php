@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\FinancialLedgerEntry;
 use App\Models\Invoice;
 use App\Models\Payment;
+use App\Models\Reconciliation;
 use App\Models\Resident;
 use App\Models\ResidentCategory;
 use App\Models\ServiceCharge;
@@ -22,6 +23,7 @@ abstract class Controller
         $invoiceQuery = Invoice::query();
         $paymentQuery = Payment::query();
         $ledgerQuery = FinancialLedgerEntry::query();
+        $reconciliationQuery = Reconciliation::query();
 
         if ($business) {
             $residentQuery->where('business_id', $business->id);
@@ -30,6 +32,7 @@ abstract class Controller
             $invoiceQuery->where('business_id', $business->id);
             $paymentQuery->where('business_id', $business->id);
             $ledgerQuery->where('business_id', $business->id);
+            $reconciliationQuery->where('business_id', $business->id);
         }
 
         return [
@@ -39,6 +42,7 @@ abstract class Controller
             'payments' => $paymentQuery->count(),
             'categories' => $categoryQuery->count(),
             'reports' => $ledgerQuery->count(),
+            'reconciliation' => $reconciliationQuery->where('status', Reconciliation::STATUS_PENDING)->count(),
         ];
     }
 }
