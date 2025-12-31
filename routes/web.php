@@ -27,13 +27,17 @@ use App\Http\Controllers\ServiceChargeLandingController;
 use App\Http\Controllers\TrialController;
 use App\Http\Controllers\ReconciliationController;
 use App\Http\Controllers\MpesaStkController;
+use App\Http\Controllers\MpesaTransactionController;
 use App\Http\Controllers\MpesaWebhookController;
 use App\Http\Controllers\SettingsMpesaController;
+use App\Http\Controllers\BillingController;
 use Illuminate\Support\Facades\Route;
 
-Route::post('/mpesa/validation', [MpesaWebhookController::class, 'validation'])->name('mpesa.validation');
-Route::post('/mpesa/confirmation', [MpesaWebhookController::class, 'confirmation'])->name('mpesa.confirmation');
-Route::post('/mpesa/stk/callback', [MpesaStkController::class, 'callback'])->name('mpesa.stk.callback');
+Route::middleware('mpesa-ip')->group(function () {
+    Route::post('/mpesa/validation', [MpesaWebhookController::class, 'validation'])->name('mpesa.validation');
+    Route::post('/mpesa/confirmation', [MpesaWebhookController::class, 'confirmation'])->name('mpesa.confirmation');
+    Route::post('/mpesa/stk/callback', [MpesaStkController::class, 'callback'])->name('mpesa.stk.callback');
+});
 
 Route::middleware('redirect-tenant-to-app')->group(function () {
     Route::get('/', [LandingController::class, 'index'])->name('landing');
@@ -84,83 +88,120 @@ Route::middleware(['auth', 'no-tenant'])->group(function () {
     Route::delete('/system/plans/{plan}', [SystemPlanController::class, 'destroy'])->name('system.plans.destroy');
 });
 
-Route::middleware(['auth', 'tenant', 'tenant-user', 'subscription'])->group(function () {
-    Route::get('/dashboard', DashboardController::class)->name('dashboard');
+Route::middleware(['auth', 'tenant', 'tenant-user'])->group(function () {
+    Route::get('/billing', [BillingController::class, 'index'])->name('billing.index');
+    Route::post('/billing/issue', [BillingController::class, 'issue'])
+        ->middleware('roles:owner,admin')
+        ->name('billing.issue');
+    Route::post('/billing/plan', [BillingController::class, 'changePlan'])
+        ->middleware('roles:owner,admin')
+        ->name('billing.change-plan');
 
-    Route::get('/residents/categories', [ResidentCategoryController::class, 'index'])->name('resident-categories.index');
-    Route::post('/residents/categories', [ResidentCategoryController::class, 'store'])->name('resident-categories.store');
-    Route::put('/residents/categories/{category}', [ResidentCategoryController::class, 'update'])->name('resident-categories.update');
-    Route::get('/residents', [ResidentController::class, 'index'])->name('residents.index');
-    Route::get('/residents/create', [ResidentController::class, 'create'])->name('residents.create');
-    Route::post('/residents', [ResidentController::class, 'store'])->name('residents.store');
-    Route::post('/residents/import', [ResidentController::class, 'import'])->name('residents.import');
-    Route::get('/residents/{resident}', [ResidentController::class, 'show'])->name('residents.show');
-    Route::put('/residents/{resident}', [ResidentController::class, 'update'])->name('residents.update');
+    Route::post('/subscription-invoices/{subscriptionInvoice}/stk', [MpesaStkController::class, 'sendForSubscriptionInvoice'])
+        ->middleware('roles:owner,admin')
+        ->name('subscription-invoices.stk');
 
-    Route::get('/charges', [ServiceChargeController::class, 'index'])->name('charges.index');
-    Route::post('/charges', [ServiceChargeController::class, 'store'])->name('charges.store');
-
-    Route::get('/reports', [ReportController::class, 'index'])
-        ->middleware('capability:reports,view|manage')
-        ->name('reports.index');
-    Route::get('/reports/financial', [ReportController::class, 'financial'])
-        ->middleware('capability:reports,view|manage')
-        ->name('reports.financial');
-    Route::get('/reports/invoices/monthly', [ReportController::class, 'monthlyInvoices'])
-        ->middleware('capability:reports,view|manage')
-        ->name('reports.invoices.monthly');
-    Route::get('/reports/payments/monthly', [ReportController::class, 'monthlyPayments'])
-        ->middleware('capability:reports,view|manage')
-        ->name('reports.payments.monthly');
-    Route::get('/reports/residents/statements', [ReportController::class, 'residentStatements'])
-        ->middleware('capability:reports,view|manage')
-        ->name('reports.residents.statements');
-    Route::post('/reports/entries', [ReportController::class, 'store'])
-        ->middleware('capability:ledger,manage')
-        ->name('reports.entries.store');
-    Route::put('/charges/{serviceCharge}', [ServiceChargeController::class, 'update'])->name('charges.update');
-
-    Route::get('/payments', [PaymentController::class, 'index'])
-        ->middleware('capability:payments,view|manage')
-        ->name('payments.index');
-    Route::post('/payments', [PaymentController::class, 'store'])
-        ->middleware('capability:payments,manage')
-        ->name('payments.store');
-    Route::post('/payments/import', [PaymentController::class, 'import'])
-        ->middleware('capability:payments,manage')
-        ->name('payments.import');
-    Route::get('/payments/import/template', [PaymentController::class, 'template'])
-        ->middleware('capability:payments,view|manage')
-        ->name('payments.import.template');
-
-    Route::get('/reconciliation', [ReconciliationController::class, 'index'])
-        ->middleware('capability:reconciliation,view|manage')
-        ->name('reconciliation.index');
-    Route::post('/reconciliation/import', [ReconciliationController::class, 'import'])
-        ->middleware('capability:reconciliation,manage')
-        ->name('reconciliation.import');
-    Route::post('/reconciliation/auto-match', [ReconciliationController::class, 'autoMatch'])
-        ->middleware('capability:reconciliation,manage')
-        ->name('reconciliation.auto-match');
-
-    Route::get('/invoices', [InvoiceController::class, 'index'])->name('invoices.index');
-    Route::get('/invoices/create', [InvoiceController::class, 'create'])->name('invoices.create');
-    Route::post('/invoices', [InvoiceController::class, 'store'])->name('invoices.store');
-    Route::get('/invoices/{invoice}', [InvoiceController::class, 'show'])->name('invoices.show');
-    Route::get('/invoices/{invoice}/print', [InvoiceController::class, 'print'])->name('invoices.print');
-    Route::post('/invoices/{invoice}/stk', [MpesaStkController::class, 'sendForInvoice'])
-        ->middleware('capability:payments,manage')
-        ->name('invoices.stk');
-    Route::post('/invoices/generate', [InvoiceController::class, 'generateForCharge'])->name('invoices.generate');
-
-    Route::get('/users', [BusinessUserController::class, 'index'])
-        ->middleware('capability:users,view|manage')
-        ->name('users.index');
-    Route::post('/users', [BusinessUserController::class, 'store'])
-        ->middleware('capability:users,manage')
-        ->name('users.store');
     Route::get('/settings', SettingsController::class)->name('settings.index');
     Route::post('/settings/mpesa', [SettingsMpesaController::class, 'update'])
         ->middleware('roles:owner,admin')
         ->name('settings.mpesa.update');
+
+    Route::middleware('subscription')->group(function () {
+        Route::get('/dashboard', DashboardController::class)->name('dashboard');
+
+        Route::get('/residents/categories', [ResidentCategoryController::class, 'index'])->name('resident-categories.index');
+        Route::post('/residents/categories', [ResidentCategoryController::class, 'store'])->name('resident-categories.store');
+        Route::put('/residents/categories/{category}', [ResidentCategoryController::class, 'update'])->name('resident-categories.update');
+        Route::get('/residents', [ResidentController::class, 'index'])->name('residents.index');
+        Route::get('/residents/create', [ResidentController::class, 'create'])->name('residents.create');
+        Route::post('/residents', [ResidentController::class, 'store'])->name('residents.store');
+        Route::post('/residents/import', [ResidentController::class, 'import'])->name('residents.import');
+        Route::get('/residents/{resident}', [ResidentController::class, 'show'])->name('residents.show');
+        Route::put('/residents/{resident}', [ResidentController::class, 'update'])->name('residents.update');
+
+        Route::get('/charges', [ServiceChargeController::class, 'index'])->name('charges.index');
+        Route::post('/charges', [ServiceChargeController::class, 'store'])->name('charges.store');
+
+        Route::get('/reports', [ReportController::class, 'index'])
+            ->middleware('capability:reports,view|manage')
+            ->name('reports.index');
+        Route::get('/reports/financial', [ReportController::class, 'financial'])
+            ->middleware('capability:reports,view|manage')
+            ->name('reports.financial');
+        Route::get('/reports/invoices/monthly', [ReportController::class, 'monthlyInvoices'])
+            ->middleware('capability:reports,view|manage')
+            ->name('reports.invoices.monthly');
+        Route::get('/reports/payments/monthly', [ReportController::class, 'monthlyPayments'])
+            ->middleware('capability:reports,view|manage')
+            ->name('reports.payments.monthly');
+        Route::get('/reports/residents/statements', [ReportController::class, 'residentStatements'])
+            ->middleware('capability:reports,view|manage')
+            ->name('reports.residents.statements');
+        Route::post('/reports/entries', [ReportController::class, 'store'])
+            ->middleware('capability:ledger,manage')
+            ->name('reports.entries.store');
+        Route::put('/charges/{serviceCharge}', [ServiceChargeController::class, 'update'])->name('charges.update');
+
+        Route::get('/payments', [PaymentController::class, 'index'])
+            ->middleware('capability:payments,view|manage')
+            ->name('payments.index');
+        Route::post('/payments', [PaymentController::class, 'store'])
+            ->middleware('capability:payments,manage')
+            ->name('payments.store');
+        Route::post('/payments/import', [PaymentController::class, 'import'])
+            ->middleware('capability:payments,manage')
+            ->name('payments.import');
+        Route::get('/payments/import/template', [PaymentController::class, 'template'])
+            ->middleware('capability:payments,view|manage')
+            ->name('payments.import.template');
+
+        Route::get('/mpesa/transactions', [MpesaTransactionController::class, 'index'])
+            ->middleware('capability:payments,view|manage')
+            ->name('mpesa.transactions.index');
+        Route::get('/mpesa/transactions/{transaction}', [MpesaTransactionController::class, 'show'])
+            ->middleware('capability:payments,view|manage')
+            ->name('mpesa.transactions.show');
+        Route::post('/mpesa/transactions/{transaction}/query', [MpesaTransactionController::class, 'query'])
+            ->middleware('capability:payments,manage')
+            ->name('mpesa.transactions.query');
+
+        Route::get('/reconciliation', [ReconciliationController::class, 'index'])
+            ->middleware('capability:reconciliation,view|manage')
+            ->name('reconciliation.index');
+        Route::post('/reconciliation/import', [ReconciliationController::class, 'import'])
+            ->middleware('capability:reconciliation,manage')
+            ->name('reconciliation.import');
+        Route::get('/reconciliation/import/template', [ReconciliationController::class, 'template'])
+            ->middleware('capability:reconciliation,view|manage')
+            ->name('reconciliation.import.template');
+        Route::get('/reconciliation/{reconciliation}', [ReconciliationController::class, 'show'])
+            ->middleware('capability:reconciliation,view|manage')
+            ->name('reconciliation.show');
+        Route::post('/reconciliation/{reconciliation}/match', [ReconciliationController::class, 'match'])
+            ->middleware('capability:reconciliation,manage')
+            ->name('reconciliation.match');
+        Route::post('/reconciliation/{reconciliation}/ignore', [ReconciliationController::class, 'ignore'])
+            ->middleware('capability:reconciliation,manage')
+            ->name('reconciliation.ignore');
+        Route::post('/reconciliation/auto-match', [ReconciliationController::class, 'autoMatch'])
+            ->middleware('capability:reconciliation,manage')
+            ->name('reconciliation.auto-match');
+
+        Route::get('/invoices', [InvoiceController::class, 'index'])->name('invoices.index');
+        Route::get('/invoices/create', [InvoiceController::class, 'create'])->name('invoices.create');
+        Route::post('/invoices', [InvoiceController::class, 'store'])->name('invoices.store');
+        Route::get('/invoices/{invoice}', [InvoiceController::class, 'show'])->name('invoices.show');
+        Route::get('/invoices/{invoice}/print', [InvoiceController::class, 'print'])->name('invoices.print');
+        Route::post('/invoices/{invoice}/stk', [MpesaStkController::class, 'sendForInvoice'])
+            ->middleware('capability:payments,manage')
+            ->name('invoices.stk');
+        Route::post('/invoices/generate', [InvoiceController::class, 'generateForCharge'])->name('invoices.generate');
+
+        Route::get('/users', [BusinessUserController::class, 'index'])
+            ->middleware('capability:users,view|manage')
+            ->name('users.index');
+        Route::post('/users', [BusinessUserController::class, 'store'])
+            ->middleware('capability:users,manage')
+            ->name('users.store');
+    });
 });

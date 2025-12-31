@@ -13,6 +13,7 @@
                 <p class="muted">Upload statement rows (date, amount, reference, name, plot_number) and let EstateAdmin create payments.</p>
             </div>
             <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                <a class="btn btn-secondary" href="{{ route('reconciliation.import.template') }}">Download template</a>
                 <button class="btn btn-secondary" type="button" id="openReconImportModal">Import statement</button>
                 <form method="POST" action="{{ route('reconciliation.auto-match') }}">
                     @csrf
@@ -47,6 +48,7 @@
                             <th>Plot</th>
                             <th>Reference</th>
                             <th>Name</th>
+                            <th></th>
                         </tr>
                         </thead>
                         <tbody>
@@ -57,6 +59,9 @@
                                 <td data-label="Plot">{{ $row->plot_number ?? '-' }}</td>
                                 <td data-label="Reference">{{ $row->reference ?? '-' }}</td>
                                 <td data-label="Name">{{ $row->name ?? '-' }}</td>
+                                <td data-label="Review" style="text-align:right;white-space:nowrap;">
+                                    <a class="btn btn-secondary" href="{{ route('reconciliation.show', $row) }}">Review</a>
+                                </td>
                             </tr>
                         @endforeach
                         </tbody>
@@ -77,6 +82,7 @@
                             <th>Amount</th>
                             <th>Plot</th>
                             <th>Payment</th>
+                            <th></th>
                         </tr>
                         </thead>
                         <tbody>
@@ -91,6 +97,9 @@
                                     @else
                                         <span class="muted">-</span>
                                     @endif
+                                </td>
+                                <td data-label="Details" style="text-align:right;white-space:nowrap;">
+                                    <a class="btn btn-secondary" href="{{ route('reconciliation.show', $row) }}">Details</a>
                                 </td>
                             </tr>
                         @endforeach
@@ -110,6 +119,9 @@
             <p class="muted" style="margin-top:-0.25rem;">
                 Upload an Excel/CSV file with at least <strong>amount</strong> and a <strong>date</strong> column.
             </p>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.75rem;">
+                <a class="btn btn-secondary" href="{{ route('reconciliation.import.template') }}">Download template</a>
+            </div>
             <form method="POST" action="{{ route('reconciliation.import') }}" enctype="multipart/form-data" style="display:grid;gap:0.8rem;margin-top:1rem;">
                 @csrf
                 <label>
@@ -158,4 +170,3 @@
         @endif
     </script>
 @endpush
-

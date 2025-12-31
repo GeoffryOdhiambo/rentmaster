@@ -574,7 +574,7 @@
     <body>
         @include('partials.logout')
         @php
-            $navStats = $navStats ?? ['residents' => 0, 'charges' => 0, 'invoices' => 0, 'payments' => 0, 'categories' => 0, 'reports' => 0];
+            $navStats = $navStats ?? ['residents' => 0, 'charges' => 0, 'invoices' => 0, 'payments' => 0, 'categories' => 0, 'reports' => 0, 'reconciliation' => 0];
             $workspace = $currentBusiness ?? auth()->user()?->business;
             $isPlatformAdmin = auth()->user()?->role === 'admin' && empty(auth()->user()?->business_id);
         @endphp
@@ -648,9 +648,17 @@
                             <span>Payments</span>
                             <span class="menu-count">{{ $navStats['payments'] ?? 0 }}</span>
                         </a>
+                        <a href="{{ route('mpesa.transactions.index') }}" class="menu-item menu-item--plain {{ request()->routeIs('mpesa.transactions.*') ? 'active' : '' }}">
+                            <span>M-Pesa</span>
+                            <span class="menu-count">&gt;</span>
+                        </a>
                         <a href="{{ route('reconciliation.index') }}" class="menu-item {{ request()->routeIs('reconciliation.*') ? 'active' : '' }}">
                             <span>Reconciliation</span>
                             <span class="menu-count">{{ $navStats['reconciliation'] ?? 0 }}</span>
+                        </a>
+                        <a href="{{ route('billing.index') }}" class="menu-item menu-item--plain {{ request()->routeIs('billing.*') ? 'active' : '' }}">
+                            <span>Billing</span>
+                            <span class="menu-count">&gt;</span>
                         </a>
                         <a href="{{ route('users.index') }}" class="menu-item menu-item--plain {{ request()->routeIs('users.*') ? 'active' : '' }}">
                             <span>Users</span>

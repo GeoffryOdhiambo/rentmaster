@@ -17,6 +17,7 @@ class MpesaTransaction extends Model
     protected $fillable = [
         'business_id',
         'payment_id',
+        'subscription_payment_id',
         'trans_id',
         'checkout_request_id',
         'phone',
@@ -40,5 +41,9 @@ class MpesaTransaction extends Model
     {
         return $this->belongsTo(Payment::class);
     }
-}
 
+    public function subscriptionPayment(): BelongsTo
+    {
+        return $this->belongsTo(SubscriptionPayment::class);
+    }
+}

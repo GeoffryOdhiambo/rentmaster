@@ -5,8 +5,10 @@ namespace App\Http\Controllers;
 use App\Models\Invoice;
 use App\Models\MpesaTransaction;
 use App\Models\Payment;
+use App\Models\SubscriptionInvoice;
 use App\Support\BusinessContext;
 use App\Support\SafaricomDaraja;
+use App\Support\Billing\SubscriptionPaymentService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -141,6 +143,14 @@ class MpesaStkController extends Controller
         }
 
         $context = $transaction->meta ?? [];
+        $subscriptionInvoiceId = $context['subscription_invoice_id'] ?? null;
+
+        if ($subscriptionInvoiceId) {
+            $this->settleSubscriptionInvoiceFromCallback($transaction, $callback);
+
+            return response()->json(['ok' => true]);
+        }
+
         $invoiceId = $context['invoice_id'] ?? null;
         $residentId = $context['resident_id'] ?? null;
         $serviceChargeId = $context['service_charge_id'] ?? null;
@@ -193,6 +203,100 @@ class MpesaStkController extends Controller
         });
 
         return response()->json(['ok' => true]);
+    }
+
+    public function sendForSubscriptionInvoice(Request $request, SubscriptionInvoice $subscriptionInvoice): RedirectResponse
+    {
+        $business = BusinessContext::get() ?? $request->user()?->business;
+        abort_unless($business, 403, 'No workspace selected.');
+        abort_unless((int) $subscriptionInvoice->business_id === (int) $business->id, 403);
+
+        if ($subscriptionInvoice->status === SubscriptionInvoice::STATUS_PAID || (float) $subscriptionInvoice->balance <= 0) {
+            return back()->withErrors(['stk' => 'Subscription invoice is already paid.']);
+        }
+
+        $data = $request->validate([
+            'phone' => ['required', 'string', 'max:30'],
+        ]);
+
+        $phone = preg_replace('/\\s+/', '', $data['phone']);
+        $amount = (float) $subscriptionInvoice->balance;
+
+        $config = $business->mpesaConfig();
+        $config['callback_url'] = $config['callback_url'] ?: route('mpesa.stk.callback');
+
+        $response = SafaricomDaraja::stkPushRequest($phone, $amount, $subscriptionInvoice->number, 'Subscription ' . $business->name, $config);
+        if (($response['status'] ?? null) !== 'success') {
+            return back()->withErrors(['stk' => $response['message'] ?? 'STK push failed.']);
+        }
+
+        $checkoutId = $response['data']['CheckoutRequestID'] ?? null;
+        $transId = $checkoutId ? 'SUB-STK-' . $checkoutId : ('SUB-STK-' . Str::uuid());
+
+        MpesaTransaction::query()
+            ->withoutGlobalScopes()
+            ->updateOrCreate(
+                ['trans_id' => $transId],
+                [
+                    'business_id' => $business->id,
+                    'payment_id' => null,
+                    'subscription_payment_id' => null,
+                    'checkout_request_id' => $checkoutId,
+                    'phone' => $phone,
+                    'amount' => $amount,
+                    'bill_reference' => $subscriptionInvoice->number,
+                    'first_name' => null,
+                    'business_short_code' => $config['short_code'] ?? null,
+                    'transaction_type' => 'SUBSCRIPTION_STK',
+                    'transaction_date' => null,
+                    'status' => MpesaTransaction::STATUS_PENDING,
+                    'meta' => [
+                        'subscription_invoice_id' => $subscriptionInvoice->id,
+                        'business_id' => $business->id,
+                        'plan_id' => $subscriptionInvoice->plan_id,
+                        'stk' => $response['data'] ?? $response,
+                    ],
+                ],
+            );
+
+        return back()->with('status', 'STK push sent to ' . $phone . '. Awaiting approval.');
+    }
+
+    protected function settleSubscriptionInvoiceFromCallback(MpesaTransaction $transaction, array $callback): void
+    {
+        if ($transaction->subscription_payment_id) {
+            return;
+        }
+
+        $context = $transaction->meta ?? [];
+        $subscriptionInvoiceId = $context['subscription_invoice_id'] ?? null;
+        $businessId = $transaction->business_id ?? ($context['business_id'] ?? null);
+
+        if (! $subscriptionInvoiceId || ! $businessId) {
+            return;
+        }
+
+        $amount = $this->readCallbackAmount($callback) ?? (float) $transaction->amount;
+        $receipt = $this->readCallbackReceipt($callback) ?: $transaction->trans_id;
+        $paidOn = $this->readCallbackTransactionDate($callback) ?? now();
+
+        $invoice = SubscriptionInvoice::query()
+            ->withoutGlobalScopes()
+            ->where('business_id', $businessId)
+            ->find($subscriptionInvoiceId);
+
+        if (! $invoice) {
+            return;
+        }
+
+        app(SubscriptionPaymentService::class)->recordPayment(
+            invoice: $invoice,
+            amount: $amount,
+            reference: $receipt,
+            method: 'M-Pesa STK',
+            paidOn: $paidOn,
+            mpesaTransaction: $transaction,
+        );
     }
 
     protected function readCallbackItems(array $callback): array
@@ -264,4 +368,3 @@ class MpesaStkController extends Controller
         }
     }
 }
-

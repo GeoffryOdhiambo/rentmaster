@@ -25,7 +25,7 @@
             <p>Your workspace <strong>{{ $business->name }}</strong> is not currently active.</p>
             <p class="muted">Renew or upgrade to keep billing, statements, and reporting available.</p>
             <div class="cta-row">
-                <a class="btn btn-primary" href="{{ rtrim(config('app.url'), '/') }}/pricing">View plans</a>
+                <a class="btn btn-primary" href="{{ route('billing.index') }}">Manage billing</a>
                 <a class="btn btn-secondary" href="{{ route('logout') }}"
                    onclick="event.preventDefault(); document.getElementById('logoutForm').submit();">Sign out</a>
             </div>
@@ -36,4 +36,3 @@
         </div>
     </body>
 </html>
-
