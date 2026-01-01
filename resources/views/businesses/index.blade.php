@@ -13,7 +13,7 @@
                 <p class="muted">{{ $businesses->count() }} estate{{ $businesses->count() === 1 ? '' : 's' }} onboarded</p>
             </div>
             <div>
-                <a class="btn btn-secondary" href="{{ route('dashboard') }}">Back to dashboard</a>
+                <a class="btn btn-secondary" href="{{ route('system.options.index') }}">System options</a>
             </div>
         </div>
 
@@ -52,10 +52,13 @@
                                 @if ($isActive)
                                     <span class="status-pill status-pill--success">Active</span>
                                 @else
-                                    <form method="POST" action="{{ route('businesses.switch', $business) }}">
-                                        @csrf
-                                        <button class="btn btn-primary" type="submit">Manage</button>
-                                    </form>
+                                    <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
+                                        <a class="btn btn-secondary" href="{{ route('businesses.show', $business) }}">View</a>
+                                        <form method="POST" action="{{ route('businesses.switch', $business) }}">
+                                            @csrf
+                                            <button class="btn btn-primary" type="submit">Manage</button>
+                                        </form>
+                                    </div>
                                 @endif
                             </td>
                         </tr>
