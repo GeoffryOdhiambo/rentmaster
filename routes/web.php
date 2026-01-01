@@ -91,14 +91,14 @@ Route::middleware(['auth', 'no-tenant'])->group(function () {
 Route::middleware(['auth', 'tenant', 'tenant-user'])->group(function () {
     Route::get('/billing', [BillingController::class, 'index'])->name('billing.index');
     Route::post('/billing/issue', [BillingController::class, 'issue'])
-        ->middleware('roles:owner,admin')
+        ->middleware('roles:owner,admin,client')
         ->name('billing.issue');
     Route::post('/billing/plan', [BillingController::class, 'changePlan'])
-        ->middleware('roles:owner,admin')
+        ->middleware('roles:owner,admin,client')
         ->name('billing.change-plan');
 
     Route::post('/subscription-invoices/{subscriptionInvoice}/stk', [MpesaStkController::class, 'sendForSubscriptionInvoice'])
-        ->middleware('roles:owner,admin')
+        ->middleware('roles:owner,admin,client')
         ->name('subscription-invoices.stk');
 
     Route::get('/settings', SettingsController::class)->name('settings.index');
