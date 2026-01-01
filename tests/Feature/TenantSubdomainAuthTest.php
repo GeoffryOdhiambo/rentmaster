@@ -93,6 +93,9 @@ class TenantSubdomainAuthTest extends TestCase
 
         $this->assertAuthenticatedAs($platformAdmin);
 
+        $this->get('http://localhost/login')
+            ->assertRedirect('/businesses');
+
         auth()->logout();
 
         $this->from('http://acme.localhost/login')

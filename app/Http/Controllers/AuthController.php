@@ -15,6 +15,11 @@ class AuthController extends Controller
     public function showLoginForm()
     {
         if (Auth::check()) {
+            $user = Auth::user();
+            if ($user && (string) ($user->role ?? '') === 'admin' && empty($user->business_id)) {
+                return redirect()->route('businesses.index');
+            }
+
             return redirect()->route('dashboard');
         }
 

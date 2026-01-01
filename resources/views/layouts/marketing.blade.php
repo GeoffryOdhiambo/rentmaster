@@ -79,8 +79,13 @@
         </nav>
         <div class="flex items-center gap-2">
             @auth
-                <a href="{{ route('dashboard') }}" class="inline-flex items-center justify-center rounded-xl bg-white/10 px-4 py-2 text-sm font-semibold text-white hover:bg-white/15">
-                    Dashboard
+                @php
+                    $user = auth()->user();
+                    $isPlatformAdmin = $user && (string) ($user->role ?? '') === 'admin' && empty($user->business_id);
+                @endphp
+                <a href="{{ $isPlatformAdmin ? route('businesses.index') : route('dashboard') }}"
+                   class="inline-flex items-center justify-center rounded-xl bg-white/10 px-4 py-2 text-sm font-semibold text-white hover:bg-white/15">
+                    {{ $isPlatformAdmin ? 'Admin portal' : 'Dashboard' }}
                 </a>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
