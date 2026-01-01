@@ -82,6 +82,12 @@
                 <a href="{{ route('dashboard') }}" class="inline-flex items-center justify-center rounded-xl bg-white/10 px-4 py-2 text-sm font-semibold text-white hover:bg-white/15">
                     Dashboard
                 </a>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" class="inline-flex items-center justify-center rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-sm font-semibold text-white/80 hover:bg-white/10 hover:text-white">
+                        Log out
+                    </button>
+                </form>
             @else
                 <a href="{{ route('login') }}" class="hidden rounded-xl px-4 py-2 text-sm font-semibold text-white/80 hover:text-white hover:bg-white/10 sm:inline-flex">
                     Log in
