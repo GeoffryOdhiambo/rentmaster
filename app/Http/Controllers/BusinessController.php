@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Business;
 use App\Models\Invoice;
 use App\Models\Payment;
+use App\Models\Plan;
 use App\Models\Resident;
 use App\Models\ServiceCharge;
 use App\Models\SubscriptionInvoice;
@@ -13,6 +14,7 @@ use App\Support\BusinessContext;
 use App\Support\TenantContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class BusinessController extends Controller
@@ -80,6 +82,70 @@ class BusinessController extends Controller
             'tenantUrl' => TenantContext::tenantUrl((string) ($business->subdomain ?: $business->slug), '/'),
             'navStats' => $this->navigationStats(),
         ]);
+    }
+
+    public function edit(Request $request, Business $business): View
+    {
+        $this->ensureAdmin($request);
+
+        $plans = Plan::query()
+            ->orderByDesc('is_active')
+            ->orderBy('sort_order')
+            ->orderBy('price_kes')
+            ->get();
+
+        return view('businesses.edit', [
+            'business' => $business,
+            'plans' => $plans,
+            'navStats' => $this->navigationStats(),
+        ]);
+    }
+
+    public function update(Request $request, Business $business): RedirectResponse
+    {
+        $this->ensureAdmin($request);
+
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'slug' => ['required', 'string', 'max:255', Rule::unique('businesses', 'slug')->ignore($business->id)],
+            'subdomain' => ['nullable', 'string', 'max:80', Rule::unique('businesses', 'subdomain')->ignore($business->id)],
+            'contact_name' => ['nullable', 'string', 'max:255'],
+            'email' => ['nullable', 'email', 'max:255'],
+            'phone' => ['nullable', 'string', 'max:50'],
+            'status' => ['required', Rule::in(['trial', 'active', 'suspended'])],
+            'trial_ends_at' => ['nullable', 'date'],
+            'plan_id' => ['nullable', Rule::exists('plans', 'id')],
+        ]);
+
+        $business->update($data);
+
+        return redirect()
+            ->route('businesses.show', $business)
+            ->with('status', 'Business updated.');
+    }
+
+    public function activate(Request $request, Business $business): RedirectResponse
+    {
+        $this->ensureAdmin($request);
+
+        $planId = $business->plan_id;
+        if (! $planId) {
+            $planId = Plan::query()
+                ->where('is_active', true)
+                ->orderBy('sort_order')
+                ->orderBy('price_kes')
+                ->value('id');
+        }
+
+        $business->update([
+            'status' => 'active',
+            'trial_ends_at' => null,
+            'plan_id' => $planId,
+        ]);
+
+        return redirect()
+            ->route('businesses.show', $business)
+            ->with('status', 'Business activated.');
     }
 
     private function ensureAdmin(Request $request): void

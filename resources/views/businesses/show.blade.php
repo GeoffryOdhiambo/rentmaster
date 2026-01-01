@@ -19,13 +19,26 @@
             </div>
             <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
                 <a class="btn btn-secondary" href="{{ route('businesses.index') }}">Back</a>
+                <a class="btn btn-secondary" href="{{ route('businesses.edit', $business) }}">Edit</a>
                 <a class="btn btn-secondary" href="{{ $tenantUrl }}" target="_blank" rel="noopener">Open tenant</a>
+                @if ($business->status !== 'active')
+                    <form method="POST" action="{{ route('businesses.activate', $business) }}" onsubmit="return confirm('Make this business active?');">
+                        @csrf
+                        <button class="btn btn-secondary" type="submit">Make active</button>
+                    </form>
+                @endif
                 <form method="POST" action="{{ route('businesses.switch', $business) }}">
                     @csrf
                     <button class="btn btn-primary" type="submit">Manage</button>
                 </form>
             </div>
         </div>
+
+        @if (session('status'))
+            <div class="alert" style="margin-top:1rem;">
+                {{ session('status') }}
+            </div>
+        @endif
 
         <div class="grid" style="margin-top:1.25rem;gap:1.25rem;">
             <div class="panel">
@@ -122,4 +135,3 @@
         </div>
     </section>
 @endsection
-

@@ -78,6 +78,9 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth', 'no-tenant'])->group(function () {
     Route::get('/businesses', [BusinessController::class, 'index'])->name('businesses.index');
     Route::get('/businesses/{business}', [BusinessController::class, 'show'])->name('businesses.show');
+    Route::get('/businesses/{business}/edit', [BusinessController::class, 'edit'])->name('businesses.edit');
+    Route::put('/businesses/{business}', [BusinessController::class, 'update'])->name('businesses.update');
+    Route::post('/businesses/{business}/activate', [BusinessController::class, 'activate'])->name('businesses.activate');
     Route::post('/businesses/{business}/switch', [BusinessController::class, 'switch'])->name('businesses.switch');
 
     Route::get('/system/options', [SystemOptionController::class, 'index'])->name('system.options.index');
