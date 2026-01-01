@@ -10,6 +10,7 @@ use App\Http\Middleware\EnsureRoles;
 use App\Http\Middleware\CaptureAuditContext;
 use App\Http\Middleware\EnsureBusinessSubscriptionActive;
 use App\Http\Middleware\EnsureMpesaWebhookIp;
+use App\Http\Middleware\ResolveTenantFromUser;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -57,6 +58,7 @@ return Application::configure(basePath: dirname(__DIR__))
             return route('dashboard');
         });
         $middleware->web(prepend: ResolveTenantFromHost::class);
+        $middleware->web(append: ResolveTenantFromUser::class);
         $middleware->web(append: CaptureAuditContext::class);
 
         $middleware->alias([

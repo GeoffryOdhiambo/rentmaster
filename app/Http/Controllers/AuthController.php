@@ -37,14 +37,26 @@ class AuthController extends Controller
             }, $remember);
         } else {
             $ok = Auth::attemptWhen($credentials, function ($user) {
-                return (string) ($user->role ?? '') === 'admin' && empty($user->business_id);
+                if ((string) ($user->role ?? '') === 'admin' && empty($user->business_id)) {
+                    return true;
+                }
+
+                if (empty($user->business_id)) {
+                    return false;
+                }
+
+                $business = $user->business;
+                return $business && empty($business->subdomain);
             }, $remember);
         }
 
         if ($ok) {
             $request->session()->regenerate();
 
-            $default = $tenantBusiness ? route('dashboard') : route('businesses.index');
+            $authenticated = $request->user();
+            $default = ($tenantBusiness || ($authenticated && ! empty($authenticated->business_id)))
+                ? route('dashboard')
+                : route('businesses.index');
 
             return redirect()->intended($default);
         }
