@@ -14,6 +14,8 @@ class TenantSubdomainAuthTest extends TestCase
 
     public function test_tenant_user_can_only_log_in_on_their_tenant_host(): void
     {
+        config(['app.url' => 'http://localhost']);
+
         $businessA = Business::create([
             'name' => 'Acme Estate',
             'slug' => 'acme-estate',
@@ -54,8 +56,7 @@ class TenantSubdomainAuthTest extends TestCase
 
         $this->from('http://localhost/login')
             ->post('http://localhost/login', ['email' => $tenantUserA->email, 'password' => $password])
-            ->assertRedirect('/login')
-            ->assertSessionHasErrors('email');
+            ->assertRedirect('http://acme.localhost/login?notice=tenant&email=user%40example.test');
 
         $this->post('http://acme.localhost/login', ['email' => $tenantUserA->email, 'password' => $password])
             ->assertRedirect('/dashboard');
@@ -65,6 +66,8 @@ class TenantSubdomainAuthTest extends TestCase
 
     public function test_platform_admin_can_only_log_in_on_base_domain(): void
     {
+        config(['app.url' => 'http://localhost']);
+
         $password = 'secret-password';
 
         Business::create([
@@ -94,8 +97,7 @@ class TenantSubdomainAuthTest extends TestCase
 
         $this->from('http://acme.localhost/login')
             ->post('http://acme.localhost/login', ['email' => $platformAdmin->email, 'password' => $password])
-            ->assertRedirect('/login')
-            ->assertSessionHasErrors('email');
+            ->assertRedirect('http://localhost/login?notice=platform&email=platform%40example.test');
     }
 
     public function test_platform_routes_are_not_available_on_tenant_hosts(): void

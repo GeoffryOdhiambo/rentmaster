@@ -42,5 +42,21 @@ class TenantContext
 
         return $path;
     }
-}
 
+    public static function baseUrl(string $path = '/'): string
+    {
+        $path = $path === '' ? '/' : $path;
+        if (! str_starts_with($path, '/')) {
+            $path = '/' . $path;
+        }
+
+        $baseDomain = self::baseDomain();
+        $scheme = parse_url((string) config('app.url'), PHP_URL_SCHEME) ?: 'http';
+
+        if ($baseDomain) {
+            return sprintf('%s://%s%s', $scheme, $baseDomain, $path);
+        }
+
+        return $path;
+    }
+}

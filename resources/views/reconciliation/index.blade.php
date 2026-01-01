@@ -13,6 +13,7 @@
                 <p class="muted">Upload statement rows (date, amount, reference, name, plot_number) and let EstateAdmin create payments.</p>
             </div>
             <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                <a class="btn btn-secondary" href="{{ route('reconciliation.import-mapping') }}">Import with mapping</a>
                 <a class="btn btn-secondary" href="{{ route('reconciliation.import.template') }}">Download template</a>
                 <button class="btn btn-secondary" type="button" id="openReconImportModal">Import statement</button>
                 <form method="POST" action="{{ route('reconciliation.auto-match') }}">
@@ -33,6 +34,16 @@
             </div>
         @enderror
 
+        @if (! empty($statusSummary))
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:1rem;">
+                <span class="tag" style="background:#f1f5f9;color:#475569;">Total {{ $statusSummary['total'] ?? 0 }}</span>
+                <span class="tag" style="background:#fffbeb;color:#b45309;">Pending {{ $statusSummary['pending'] ?? 0 }}</span>
+                <span class="tag" style="background:#ecfdf5;color:#047857;">Matched {{ $statusSummary['matched'] ?? 0 }}</span>
+                <span class="tag" style="background:#f1f5f9;color:#475569;">Ignored {{ $statusSummary['ignored'] ?? 0 }}</span>
+                <span class="tag" style="background:#fef2f2;color:#b91c1c;">Failed {{ $statusSummary['failed'] ?? 0 }}</span>
+            </div>
+        @endif
+
         <div class="grid" style="margin-top:1.5rem;gap:1.5rem;">
             <div class="card" style="padding:1rem;">
                 <h3 style="margin:0;">Pending</h3>
@@ -40,32 +51,56 @@
                 @if ($pending->isEmpty())
                     <p class="muted">No pending rows.</p>
                 @else
-                    <table class="table" style="margin-top:1rem;">
-                        <thead>
-                        <tr>
-                            <th>Date</th>
-                            <th>Amount</th>
-                            <th>Plot</th>
-                            <th>Reference</th>
-                            <th>Name</th>
-                            <th></th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        @foreach ($pending as $row)
+                    <form method="POST" action="{{ route('reconciliation.bulk-status') }}" id="reconBulkStatusForm">
+                        @csrf
+                        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.75rem;">
+                            <button class="btn btn-secondary" type="submit" name="status" value="{{ \App\Models\Reconciliation::STATUS_IGNORED }}">Ignore selected</button>
+                            <button class="btn btn-secondary" type="submit" name="status" value="{{ \App\Models\Reconciliation::STATUS_FAILED }}">Mark failed</button>
+                        </div>
+                        <table class="table" style="margin-top:1rem;">
+                            <thead>
                             <tr>
-                                <td data-label="Date">{{ optional($row->occurred_on)->format('d M Y') ?? '-' }}</td>
-                                <td data-label="Amount">KES {{ number_format((float) $row->amount, 2) }}</td>
-                                <td data-label="Plot">{{ $row->plot_number ?? '-' }}</td>
-                                <td data-label="Reference">{{ $row->reference ?? '-' }}</td>
-                                <td data-label="Name">{{ $row->name ?? '-' }}</td>
-                                <td data-label="Review" style="text-align:right;white-space:nowrap;">
-                                    <a class="btn btn-secondary" href="{{ route('reconciliation.show', $row) }}">Review</a>
-                                </td>
+                                <th style="width:32px;"></th>
+                                <th>Date</th>
+                                <th>Amount</th>
+                                <th>Plot</th>
+                                <th>Reference</th>
+                                <th>Name</th>
+                                <th></th>
                             </tr>
-                        @endforeach
-                        </tbody>
-                    </table>
+                            </thead>
+                            <tbody>
+                            @foreach ($pending as $row)
+                                <tr>
+                                    <td data-label="Select">
+                                        <input type="checkbox" name="reconciliation_ids[]" value="{{ $row->id }}">
+                                    </td>
+                                    <td data-label="Date">{{ optional($row->occurred_on)->format('d M Y') ?? '-' }}</td>
+                                    <td data-label="Amount">KES {{ number_format((float) $row->amount, 2) }}</td>
+                                    <td data-label="Plot">{{ $row->plot_number ?? '-' }}</td>
+                                    <td data-label="Reference">{{ $row->reference ?? '-' }}</td>
+                                    <td data-label="Name">{{ $row->name ?? '-' }}</td>
+                                    <td data-label="Review" style="text-align:right;white-space:nowrap;">
+                                        <a class="btn btn-secondary" href="{{ route('reconciliation.show', $row) }}">Review</a>
+                                    </td>
+                                </tr>
+                            @endforeach
+                            </tbody>
+                        </table>
+                    </form>
+                    <script>
+                        (function () {
+                            const bulkForm = document.getElementById('reconBulkStatusForm');
+                            if (!bulkForm) return;
+                            bulkForm.addEventListener('submit', (event) => {
+                                const checked = bulkForm.querySelectorAll('input[name="reconciliation_ids[]"]:checked');
+                                if (!checked.length) {
+                                    event.preventDefault();
+                                    alert('Select at least one row.');
+                                }
+                            });
+                        })();
+                    </script>
                 @endif
             </div>
 
@@ -98,6 +133,72 @@
                                         <span class="muted">-</span>
                                     @endif
                                 </td>
+                                <td data-label="Details" style="text-align:right;white-space:nowrap;">
+                                    <a class="btn btn-secondary" href="{{ route('reconciliation.show', $row) }}">Details</a>
+                                </td>
+                            </tr>
+                        @endforeach
+                        </tbody>
+                    </table>
+                @endif
+            </div>
+
+            <div class="card" style="padding:1rem;">
+                <h3 style="margin:0;">Ignored</h3>
+                <p class="muted" style="margin-top:0.25rem;">Rows you decided not to process.</p>
+                @if (($ignored ?? collect())->isEmpty())
+                    <p class="muted">No ignored rows.</p>
+                @else
+                    <table class="table" style="margin-top:1rem;">
+                        <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Amount</th>
+                            <th>Plot</th>
+                            <th>Reference</th>
+                            <th></th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        @foreach ($ignored as $row)
+                            <tr>
+                                <td data-label="Date">{{ optional($row->occurred_on)->format('d M Y') ?? '-' }}</td>
+                                <td data-label="Amount">KES {{ number_format((float) $row->amount, 2) }}</td>
+                                <td data-label="Plot">{{ $row->plot_number ?? '-' }}</td>
+                                <td data-label="Reference">{{ $row->reference ?? '-' }}</td>
+                                <td data-label="Details" style="text-align:right;white-space:nowrap;">
+                                    <a class="btn btn-secondary" href="{{ route('reconciliation.show', $row) }}">Details</a>
+                                </td>
+                            </tr>
+                        @endforeach
+                        </tbody>
+                    </table>
+                @endif
+            </div>
+
+            <div class="card" style="padding:1rem;">
+                <h3 style="margin:0;">Failed</h3>
+                <p class="muted" style="margin-top:0.25rem;">Rows that need attention (bad data, duplicates, etc.).</p>
+                @if (($failed ?? collect())->isEmpty())
+                    <p class="muted">No failed rows.</p>
+                @else
+                    <table class="table" style="margin-top:1rem;">
+                        <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Amount</th>
+                            <th>Plot</th>
+                            <th>Reference</th>
+                            <th></th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        @foreach ($failed as $row)
+                            <tr>
+                                <td data-label="Date">{{ optional($row->occurred_on)->format('d M Y') ?? '-' }}</td>
+                                <td data-label="Amount">KES {{ number_format((float) $row->amount, 2) }}</td>
+                                <td data-label="Plot">{{ $row->plot_number ?? '-' }}</td>
+                                <td data-label="Reference">{{ $row->reference ?? '-' }}</td>
                                 <td data-label="Details" style="text-align:right;white-space:nowrap;">
                                     <a class="btn btn-secondary" href="{{ route('reconciliation.show', $row) }}">Details</a>
                                 </td>

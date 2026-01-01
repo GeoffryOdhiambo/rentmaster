@@ -19,6 +19,26 @@
                         @csrf
                         <button class="btn btn-secondary" type="submit">Ignore</button>
                     </form>
+                    <form method="POST" action="{{ route('reconciliation.bulk-status') }}">
+                        @csrf
+                        <input type="hidden" name="reconciliation_ids[]" value="{{ $reconciliation->id }}">
+                        <input type="hidden" name="status" value="{{ \App\Models\Reconciliation::STATUS_FAILED }}">
+                        <button class="btn btn-secondary" type="submit">Mark failed</button>
+                    </form>
+                @endif
+                @if ($reconciliation->status === \App\Models\Reconciliation::STATUS_MATCHED && $reconciliation->payment_id)
+                    <form method="POST" action="{{ route('reconciliation.unmatch', $reconciliation) }}">
+                        @csrf
+                        <button class="btn btn-secondary" type="submit">Unmatch</button>
+                    </form>
+                @endif
+                @if (in_array($reconciliation->status, [\App\Models\Reconciliation::STATUS_IGNORED, \App\Models\Reconciliation::STATUS_FAILED], true) && ! $reconciliation->payment_id)
+                    <form method="POST" action="{{ route('reconciliation.bulk-status') }}">
+                        @csrf
+                        <input type="hidden" name="reconciliation_ids[]" value="{{ $reconciliation->id }}">
+                        <input type="hidden" name="status" value="{{ \App\Models\Reconciliation::STATUS_PENDING }}">
+                        <button class="btn btn-secondary" type="submit">Restore pending</button>
+                    </form>
                 @endif
             </div>
         </div>
@@ -33,6 +53,16 @@
             </div>
         @enderror
         @error('ignore')
+            <div class="alert" style="margin-top:1rem;border-left-color:#f87171;background:#fef2f2;color:#b91c1c;">
+                {{ $message }}
+            </div>
+        @enderror
+        @error('update')
+            <div class="alert" style="margin-top:1rem;border-left-color:#f87171;background:#fef2f2;color:#b91c1c;">
+                {{ $message }}
+            </div>
+        @enderror
+        @error('unmatch')
             <div class="alert" style="margin-top:1rem;border-left-color:#f87171;background:#fef2f2;color:#b91c1c;">
                 {{ $message }}
             </div>
@@ -54,6 +84,49 @@
 
                 @if ($reconciliation->payment_id)
                     <p class="muted" style="margin-top:0.9rem;">Linked payment: #{{ $reconciliation->payment_id }}</p>
+                @endif
+            </div>
+
+            <div class="panel">
+                <h3 style="margin-top:0;">Edit row</h3>
+                @if ($reconciliation->status !== \App\Models\Reconciliation::STATUS_PENDING || $reconciliation->payment_id)
+                    <p class="muted">Only pending rows without payments can be edited.</p>
+                @else
+                    <form method="POST" action="{{ route('reconciliation.update', $reconciliation) }}" style="display:grid;gap:0.9rem;">
+                        @csrf
+                        @method('PATCH')
+                        <div class="grid">
+                            <label>
+                                <span>Date</span>
+                                <input type="date" name="occurred_on" value="{{ old('occurred_on', optional($reconciliation->occurred_on)->toDateString()) }}">
+                            </label>
+                            <label>
+                                <span>Amount (KES)</span>
+                                <input type="number" step="0.01" min="0" name="amount" value="{{ old('amount', (float) $reconciliation->amount) }}" required>
+                            </label>
+                        </div>
+                        <div class="grid">
+                            <label>
+                                <span>Plot / Unit</span>
+                                <input type="text" name="plot_number" value="{{ old('plot_number', $reconciliation->plot_number) }}">
+                            </label>
+                            <label>
+                                <span>Reference</span>
+                                <input type="text" name="reference" value="{{ old('reference', $reconciliation->reference) }}">
+                            </label>
+                        </div>
+                        <label>
+                            <span>Name</span>
+                            <input type="text" name="name" value="{{ old('name', $reconciliation->name) }}">
+                        </label>
+                        <label>
+                            <span>Source</span>
+                            <input type="text" name="source" value="{{ old('source', $reconciliation->source) }}">
+                        </label>
+                        <div style="display:flex;justify-content:flex-end;">
+                            <button class="btn btn-secondary" type="submit">Save changes</button>
+                        </div>
+                    </form>
                 @endif
             </div>
 
@@ -156,4 +229,3 @@
         </div>
     </section>
 @endsection
-

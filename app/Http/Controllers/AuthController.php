@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Support\BusinessContext;
+use App\Support\TenantContext;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
@@ -44,6 +47,32 @@ class AuthController extends Controller
             $default = $tenantBusiness ? route('dashboard') : route('businesses.index');
 
             return redirect()->intended($default);
+        }
+
+        $user = User::query()->where('email', $credentials['email'])->first();
+        if ($user && Hash::check($credentials['password'], (string) $user->password)) {
+            if ($tenantBusiness) {
+                if ((string) ($user->role ?? '') === 'admin' && empty($user->business_id)) {
+                    $url = TenantContext::baseUrl('/login') . '?notice=platform&email=' . urlencode($credentials['email']);
+                    return redirect()->to($url);
+                }
+
+                if (! empty($user->business_id) && (int) $user->business_id !== (int) $tenantBusiness->id) {
+                    $business = $user->business;
+                    if ($business?->subdomain) {
+                        $url = TenantContext::tenantUrl($business->subdomain, '/login') . '?notice=tenant&email=' . urlencode($credentials['email']);
+                        return redirect()->to($url);
+                    }
+                }
+            } else {
+                if (! empty($user->business_id)) {
+                    $business = $user->business;
+                    if ($business?->subdomain) {
+                        $url = TenantContext::tenantUrl($business->subdomain, '/login') . '?notice=tenant&email=' . urlencode($credentials['email']);
+                        return redirect()->to($url);
+                    }
+                }
+            }
         }
 
         throw ValidationException::withMessages([

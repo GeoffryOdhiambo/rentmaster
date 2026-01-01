@@ -171,6 +171,12 @@ Route::middleware(['auth', 'tenant', 'tenant-user'])->group(function () {
         Route::post('/reconciliation/import', [ReconciliationController::class, 'import'])
             ->middleware('capability:reconciliation,manage')
             ->name('reconciliation.import');
+        Route::get('/reconciliation/import/mapping', [ReconciliationController::class, 'showImportMapping'])
+            ->middleware('capability:reconciliation,manage')
+            ->name('reconciliation.import-mapping');
+        Route::post('/reconciliation/import/mapping', [ReconciliationController::class, 'previewImportMapping'])
+            ->middleware('capability:reconciliation,manage')
+            ->name('reconciliation.import-mapping.preview');
         Route::get('/reconciliation/import/template', [ReconciliationController::class, 'template'])
             ->middleware('capability:reconciliation,view|manage')
             ->name('reconciliation.import.template');
@@ -180,9 +186,18 @@ Route::middleware(['auth', 'tenant', 'tenant-user'])->group(function () {
         Route::post('/reconciliation/{reconciliation}/match', [ReconciliationController::class, 'match'])
             ->middleware('capability:reconciliation,manage')
             ->name('reconciliation.match');
+        Route::post('/reconciliation/{reconciliation}/unmatch', [ReconciliationController::class, 'unmatch'])
+            ->middleware('capability:reconciliation,manage')
+            ->name('reconciliation.unmatch');
         Route::post('/reconciliation/{reconciliation}/ignore', [ReconciliationController::class, 'ignore'])
             ->middleware('capability:reconciliation,manage')
             ->name('reconciliation.ignore');
+        Route::post('/reconciliation/bulk-status', [ReconciliationController::class, 'bulkStatus'])
+            ->middleware('capability:reconciliation,manage')
+            ->name('reconciliation.bulk-status');
+        Route::patch('/reconciliation/{reconciliation}', [ReconciliationController::class, 'update'])
+            ->middleware('capability:reconciliation,manage')
+            ->name('reconciliation.update');
         Route::post('/reconciliation/auto-match', [ReconciliationController::class, 'autoMatch'])
             ->middleware('capability:reconciliation,manage')
             ->name('reconciliation.auto-match');

@@ -22,9 +22,27 @@
         </style>
     </head>
     <body>
+        @php
+            $tenantBusiness = \App\Support\BusinessContext::get();
+            $notice = request('notice');
+        @endphp
         <div class="card">
             <h1>Sign in</h1>
-            <p class="muted">Use your administrator account to access the residents register.</p>
+            @if ($tenantBusiness)
+                <p class="muted">Sign in to <strong>{{ $tenantBusiness->name }}</strong>.</p>
+            @else
+                <p class="muted">Platform sign-in (system administrators). Tenant users must sign in on their workspace subdomain.</p>
+            @endif
+
+            @if ($notice === 'tenant')
+                <p class="muted" style="margin-top:-0.75rem;color:#b45309;">
+                    This account belongs to a workspace. You are being redirected to the correct subdomain login.
+                </p>
+            @elseif ($notice === 'platform')
+                <p class="muted" style="margin-top:-0.75rem;color:#b45309;">
+                    This is a platform admin account. Please sign in on the main domain.
+                </p>
+            @endif
 
             <form method="POST" action="{{ route('login.attempt') }}">
                 @csrf
