@@ -13,7 +13,15 @@
                 <p class="muted">Stay on top of balances and due dates.</p>
             </div>
             <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:flex-end;">
+                @if (! empty($selectedResident))
+                    <div class="tag" style="background:#eef2ff;color:#3730a3;">
+                        Resident: {{ $selectedResident->name }}
+                    </div>
+                @endif
                 <form method="GET" action="{{ route('invoices.index') }}" style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:flex-end;">
+                    @if (! empty($selectedResident))
+                        <input type="hidden" name="resident_id" value="{{ $selectedResident->id }}">
+                    @endif
                     <label style="display:grid;gap:0.25rem;">
                         <span class="muted" style="font-size:0.85rem;">Service charge</span>
                         <select name="service_charge_id" onchange="this.form.submit()" style="min-width:14rem;">
@@ -38,7 +46,7 @@
                         </select>
                         @error('status') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
                     </label>
-                    @if ($selectedChargeId || $selectedStatus)
+                    @if (! empty($showClear))
                         <a class="btn btn-secondary" href="{{ route('invoices.index') }}">Clear</a>
                     @endif
                 </form>
@@ -49,7 +57,7 @@
 
         @if ($invoices->isEmpty())
             <p class="empty-state">
-                @if ($selectedChargeId || $selectedStatus)
+                @if (! empty($showClear))
                     No invoices found for those filters.
                 @else
                     No invoices have been generated yet.

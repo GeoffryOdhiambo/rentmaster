@@ -16,6 +16,7 @@
                 <button class="btn btn-primary" type="button" id="openEditResident">Edit resident</button>
                 <a class="btn btn-secondary" href="{{ route('residents.index') }}">Back to register</a>
                 <a class="btn btn-secondary" href="{{ route('payments.index') }}">Log payment</a>
+                <a class="btn btn-secondary" href="{{ route('invoices.index', ['resident_id' => $resident->id]) }}">Resident invoices</a>
                 <a class="btn btn-secondary" href="{{ route('charges.index') }}">Service charges</a>
             </div>
         </div>
@@ -212,4 +213,3 @@
         @endif
     </script>
 @endpush
-

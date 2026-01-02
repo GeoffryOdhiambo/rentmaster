@@ -29,6 +29,11 @@ class InvoiceController extends Controller
         ];
 
         $data = $request->validate([
+            'resident_id' => [
+                'nullable',
+                Rule::exists('residents', 'id')
+                    ->when($business, fn ($rule) => $rule->where(fn ($query) => $query->where('business_id', $business->id))),
+            ],
             'service_charge_id' => [
                 'nullable',
                 Rule::exists('service_charges', 'id')
@@ -37,12 +42,21 @@ class InvoiceController extends Controller
             'status' => ['nullable', Rule::in(array_keys($statusOptions))],
         ]);
 
+        $residentId = $data['resident_id'] ?? null;
         $serviceChargeId = $data['service_charge_id'] ?? null;
+        $selectedResident = null;
+        if ($residentId && $business) {
+            $selectedResident = Resident::query()
+                ->where('business_id', $business->id)
+                ->find($residentId);
+        }
+
         $selectedStatus = $request->exists('status')
             ? ($data['status'] ?? null)
             : 'pending';
 
         $invoices = Invoice::with('resident')
+            ->when($residentId, fn ($query) => $query->where('resident_id', $residentId))
             ->when($serviceChargeId, function ($query) use ($serviceChargeId) {
                 $query->where(function ($query) use ($serviceChargeId) {
                     $query->where('service_charge_id', $serviceChargeId)
@@ -74,9 +88,11 @@ class InvoiceController extends Controller
         return view('invoices.index', [
             'invoices' => $invoices,
             'charges' => $charges,
+            'selectedResident' => $selectedResident,
             'selectedChargeId' => $serviceChargeId,
             'statusOptions' => $statusOptions,
             'selectedStatus' => $selectedStatus,
+            'showClear' => $request->exists('resident_id') || $request->exists('service_charge_id') || $request->exists('status'),
             'navStats' => $this->navigationStats(),
         ]);
     }
