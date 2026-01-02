@@ -38,7 +38,9 @@ class InvoiceController extends Controller
         ]);
 
         $serviceChargeId = $data['service_charge_id'] ?? null;
-        $selectedStatus = $data['status'] ?? null;
+        $selectedStatus = $request->exists('status')
+            ? ($data['status'] ?? null)
+            : 'pending';
 
         $invoices = Invoice::with('resident')
             ->when($serviceChargeId, function ($query) use ($serviceChargeId) {
@@ -49,12 +51,12 @@ class InvoiceController extends Controller
             })
             ->when($selectedStatus, function ($query) use ($selectedStatus) {
                 if ($selectedStatus === 'pending') {
-                    $query->whereNotIn('status', ['paid', 'closed']);
+                    $query->where('balance', '>', 0);
                     return;
                 }
 
                 if ($selectedStatus === 'closed') {
-                    $query->whereIn('status', ['paid', 'closed']);
+                    $query->where('balance', '<=', 0);
                     return;
                 }
 
