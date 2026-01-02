@@ -16,7 +16,21 @@ class BillingController extends Controller
     public function index(Request $request): View
     {
         $business = BusinessContext::get() ?? $request->user()?->business;
-        abort_unless($business, 403, 'No workspace selected.');
+
+        if (! $business) {
+            $user = $request->user();
+            $isPlatformAdmin = $user && (string) $user->role === 'admin' && empty($user->business_id);
+            abort_unless($isPlatformAdmin, 403, 'No workspace selected.');
+
+            $businesses = \App\Models\Business::query()
+                ->orderBy('name')
+                ->get();
+
+            return view('billing.select-workspace', [
+                'businesses' => $businesses,
+                'navStats' => $this->navigationStats(),
+            ]);
+        }
 
         $business->loadMissing('plan');
 
@@ -98,4 +112,3 @@ class BillingController extends Controller
             ->with('status', 'Plan updated to ' . $plan->name . '.');
     }
 }
-

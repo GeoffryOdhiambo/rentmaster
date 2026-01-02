@@ -13,12 +13,16 @@ class EnsureTenantUser
         $business = BusinessContext::get();
         $user = $request->user();
 
-        if (! $business || ! $user) {
-            abort(403);
+        if ((string) ($user->role ?? '') === 'admin' && empty($user->business_id)) {
+            if (! $business && $request->routeIs('billing.index')) {
+                return $next($request);
+            }
+
+            return $next($request);
         }
 
-        if ((string) ($user->role ?? '') === 'admin' && empty($user->business_id)) {
-            return $next($request);
+        if (! $business || ! $user) {
+            abort(403);
         }
 
         if ((int) $user->business_id !== (int) $business->id) {
