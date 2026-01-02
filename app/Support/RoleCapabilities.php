@@ -27,6 +27,7 @@ class RoleCapabilities
             'payments' => [
                 'owner' => 'Manage',
                 'admin' => 'Manage',
+                'client' => 'Manage',
                 'manager' => 'View',
                 'accountant' => 'Manage',
                 'viewer' => 'View',
