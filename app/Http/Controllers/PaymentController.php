@@ -89,7 +89,7 @@ class PaymentController extends Controller
             'notes' => ['nullable', 'string'],
             'invoice_id' => [
                 'nullable',
-                Rule::exists('invoices', 'id')->where(fn ($query) => $query->where('business_id', $businessId)),
+                Rule::exists('invoices', 'id')->where(fn ($query) => $query->where('business_id', $businessId)->where('status', '!=', 'closed')),
             ],
             'redirect_to' => ['nullable', 'string', 'max:2048'],
         ]);
@@ -106,6 +106,7 @@ class PaymentController extends Controller
         if (! empty($data['invoice_id'])) {
             $invoice = $payment->invoice()->with('payments')->first();
             if ($invoice) {
+                abort_unless((string) $invoice->status !== 'closed', 422, 'Invoice is closed.');
                 abort_unless((int) $invoice->resident_id === (int) $payment->resident_id, 422, 'Payment resident does not match the invoice resident.');
                 $paid = $invoice->payments()->sum('amount');
                 $invoice->update([

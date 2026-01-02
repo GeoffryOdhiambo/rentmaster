@@ -92,6 +92,19 @@ class MpesaStkQueryService
                 ->where('business_id', $businessId)
                 ->find($invoiceId);
 
+            if (! $invoice || (string) $invoice->status === 'closed' || (float) $invoice->balance <= 0) {
+                $invoice = Invoice::query()
+                    ->withoutGlobalScopes()
+                    ->where('business_id', $businessId)
+                    ->where('resident_id', $residentId)
+                    ->where('service_charge_id', $serviceChargeId)
+                    ->whereNotIn('status', ['paid', 'closed'])
+                    ->where('balance', '>', 0)
+                    ->orderBy('due_date')
+                    ->orderBy('issue_date')
+                    ->first();
+            }
+
             if (! $invoice) {
                 return;
             }
@@ -147,4 +160,3 @@ class MpesaStkQueryService
         );
     }
 }
-

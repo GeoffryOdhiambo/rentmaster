@@ -150,18 +150,23 @@ class AutoMatchReconciliations extends Command
     {
         $invoiceNumber = $this->extractInvoiceNumber($row->reference) ?: $this->extractInvoiceNumber($row->name);
         if ($invoiceNumber) {
-            return Invoice::query()
+            $invoice = Invoice::query()
                 ->withoutGlobalScopes()
                 ->where('business_id', $businessId)
                 ->where('number', $invoiceNumber)
                 ->where('resident_id', $residentId)
                 ->first();
+
+            if ($invoice && (string) $invoice->status !== 'closed') {
+                return $invoice;
+            }
         }
 
         return Invoice::query()
             ->withoutGlobalScopes()
             ->where('business_id', $businessId)
             ->where('resident_id', $residentId)
+            ->where('status', '!=', 'closed')
             ->where('balance', '>', 0)
             ->orderBy('due_date')
             ->orderBy('issue_date')
@@ -170,6 +175,10 @@ class AutoMatchReconciliations extends Command
 
     protected function syncInvoiceBalance(Invoice $invoice): void
     {
+        if ((string) $invoice->status === 'closed') {
+            return;
+        }
+
         $paid = Payment::query()
             ->withoutGlobalScopes()
             ->where('business_id', $invoice->business_id)
@@ -227,4 +236,3 @@ class AutoMatchReconciliations extends Command
         return 'failed';
     }
 }
-

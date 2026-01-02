@@ -4,6 +4,7 @@ namespace App\Support\Billing;
 
 use App\Models\Business;
 use App\Models\Invoice;
+use App\Models\InvoiceItem;
 use App\Models\Resident;
 use App\Models\ServiceCharge;
 use Carbon\Carbon;
@@ -60,8 +61,28 @@ class ServiceChargeInvoiceGenerator
                     continue;
                 }
 
+                $previousInvoices = Invoice::query()
+                    ->where('business_id', $business->id)
+                    ->where('resident_id', $resident->id)
+                    ->where('service_charge_id', $charge->id)
+                    ->whereNotIn('status', ['paid', 'closed'])
+                    ->where(function ($query) use ($issueDate) {
+                        $query
+                            ->whereNull('issue_date')
+                            ->orWhereDate('issue_date', '<', $issueDate->toDateString());
+                    })
+                    ->orderByDesc('issue_date')
+                    ->orderByDesc('created_at')
+                    ->get();
+
+                $balanceBroughtForward = $previousInvoices
+                    ->map(fn ($invoice) => (float) $invoice->balance)
+                    ->filter(fn ($balance) => $balance > 0)
+                    ->sum();
+
                 $number = $this->generateInvoiceNumber($business->id, $issueDate->toDateString());
                 $description = sprintf('%s - %s %s', $charge->name, $issueDate->format('F'), $issueDate->year);
+                $total = $amount + $balanceBroughtForward;
 
                 $invoice = Invoice::create([
                     'business_id' => $business->id,
@@ -70,11 +91,22 @@ class ServiceChargeInvoiceGenerator
                     'number' => $number,
                     'issue_date' => $issueDate,
                     'due_date' => $dueDate,
-                    'total' => $amount,
-                    'balance' => $amount,
+                    'total' => $total,
+                    'balance' => $total,
                     'status' => 'issued',
                     'notes' => $description,
                 ]);
+
+                if ($balanceBroughtForward > 0) {
+                    $invoice->items()->create([
+                        'business_id' => $business->id,
+                        'service_charge_id' => $charge->id,
+                        'description' => 'Balance brought forward',
+                        'quantity' => 1,
+                        'unit_price' => $balanceBroughtForward,
+                        'line_total' => $balanceBroughtForward,
+                    ]);
+                }
 
                 $invoice->items()->create([
                     'business_id' => $business->id,
@@ -84,6 +116,38 @@ class ServiceChargeInvoiceGenerator
                     'unit_price' => $amount,
                     'line_total' => $amount,
                 ]);
+
+                foreach ($previousInvoices as $previousInvoice) {
+                    $balance = max(0, (float) $previousInvoice->balance);
+                    $adjustment = min($balance, max(0, (float) $previousInvoice->total));
+
+                    if ($adjustment > 0) {
+                        InvoiceItem::create([
+                            'business_id' => $business->id,
+                            'invoice_id' => $previousInvoice->id,
+                            'service_charge_id' => $charge->id,
+                            'description' => 'Balance carried forward to ' . $invoice->number,
+                            'quantity' => 1,
+                            'unit_price' => -$adjustment,
+                            'line_total' => -$adjustment,
+                        ]);
+                    }
+
+                    $note = trim((string) $previousInvoice->notes);
+                    $append = sprintf(
+                        'Closed and carried forward to %s on %s.',
+                        $invoice->number,
+                        now()->format('d M Y'),
+                    );
+                    $note = $note !== '' ? ($note . "\n" . $append) : $append;
+
+                    $previousInvoice->update([
+                        'total' => max(0, (float) $previousInvoice->total - $adjustment),
+                        'balance' => 0,
+                        'status' => $balance > 0 ? 'closed' : 'paid',
+                        'notes' => $note,
+                    ]);
+                }
 
                 $created++;
             }
@@ -115,4 +179,3 @@ class ServiceChargeInvoiceGenerator
         return $prefix . str_pad((string) $sequence, 3, '0', STR_PAD_LEFT);
     }
 }
-

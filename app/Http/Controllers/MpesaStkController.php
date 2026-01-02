@@ -27,6 +27,10 @@ class MpesaStkController extends Controller
 
         $invoice->loadMissing(['resident', 'items']);
 
+        if ((string) $invoice->status === 'closed') {
+            return back()->withErrors(['stk' => 'Invoice is closed.']);
+        }
+
         if ((float) $invoice->balance <= 0) {
             return back()->withErrors(['stk' => 'Invoice has no outstanding balance.']);
         }

@@ -19,6 +19,7 @@ class RecalculateInvoiceBalances extends Command
 
         $query = Invoice::query()
             ->when($businessId, fn ($q) => $q->where('business_id', (int) $businessId))
+            ->where('status', '!=', 'closed')
             ->when($onlyOpen, fn ($q) => $q->where('status', '!=', 'paid'))
             ->orderBy('id');
 
@@ -49,4 +50,3 @@ class RecalculateInvoiceBalances extends Command
         return Command::SUCCESS;
     }
 }
-

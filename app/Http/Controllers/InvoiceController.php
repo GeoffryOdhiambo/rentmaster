@@ -24,10 +24,12 @@ class InvoiceController extends Controller
         $business = BusinessContext::get() ?? $request->user()?->business;
 
         $statusOptions = [
+            'pending' => 'Pending',
             'draft' => 'Draft',
             'issued' => 'Issued',
             'partial' => 'Partial',
             'paid' => 'Paid',
+            'closed' => 'Closed',
         ];
 
         $data = $request->validate([
@@ -49,7 +51,19 @@ class InvoiceController extends Controller
                         ->orWhereHas('items', fn ($items) => $items->where('service_charge_id', $serviceChargeId));
                 });
             })
-            ->when($selectedStatus, fn ($query) => $query->where('status', $selectedStatus))
+            ->when($selectedStatus, function ($query) use ($selectedStatus) {
+                if ($selectedStatus === 'pending') {
+                    $query->whereNotIn('status', ['paid', 'closed']);
+                    return;
+                }
+
+                if ($selectedStatus === 'closed') {
+                    $query->whereIn('status', ['paid', 'closed']);
+                    return;
+                }
+
+                $query->where('status', $selectedStatus);
+            })
             ->orderByDesc('issue_date')
             ->orderByDesc('created_at')
             ->get();
@@ -131,10 +145,21 @@ class InvoiceController extends Controller
         });
 
         $totals = $lineItems->sum('line_total');
+        $uniqueChargeIds = $lineItems
+            ->pluck('service_charge_id')
+            ->filter(fn ($id) => $id !== null && $id !== '')
+            ->unique()
+            ->values();
+
+        $singleServiceChargeId = null;
+        if ($uniqueChargeIds->count() === 1 && $lineItems->every(fn ($item) => ! empty($item['service_charge_id']))) {
+            $singleServiceChargeId = (int) $uniqueChargeIds->first();
+        }
 
         $invoice = Invoice::create([
             'business_id' => $businessId,
             'resident_id' => $data['resident_id'],
+            'service_charge_id' => $singleServiceChargeId,
             'number' => $data['number'],
             'issue_date' => $issueDate,
             'due_date' => $data['due_date'] ?? null,

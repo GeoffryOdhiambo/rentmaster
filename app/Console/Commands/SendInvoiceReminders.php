@@ -22,7 +22,7 @@ class SendInvoiceReminders extends Command
         $overdueOnly = (bool) $this->option('overdue-only');
 
         $invoices = Invoice::with('resident', 'items')
-            ->where('status', '!=', 'paid')
+            ->whereNotIn('status', ['paid', 'closed'])
             ->where('balance', '>', 0)
             ->when($overdueOnly, fn ($q) => $q->where('due_date', '<', now()->toDateString()))
             ->when(! $overdueOnly, fn ($q) => $q->where('due_date', '<=', $targetDate))

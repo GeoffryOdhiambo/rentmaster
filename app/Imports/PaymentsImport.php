@@ -160,6 +160,10 @@ class PaymentsImport implements ToCollection, WithHeadingRow, SkipsEmptyRows
 
     protected function syncInvoiceBalance(Invoice $invoice): void
     {
+        if ((string) $invoice->status === 'closed') {
+            return;
+        }
+
         $paid = Payment::query()
             ->where('business_id', $this->businessId)
             ->where('invoice_id', $invoice->id)
