@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Business;
 use App\Models\Plan;
 use App\Models\User;
-use App\Support\TenantContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -31,12 +30,11 @@ class TrialController extends Controller
 
         [$user, $business] = DB::transaction(function () use ($data) {
             $slug = $this->generateUniqueSlug($data['business_name']);
-            $subdomain = $this->generateUniqueSubdomain($slug);
 
             $business = Business::create([
                 'name' => $data['business_name'],
                 'slug' => $slug,
-                'subdomain' => $subdomain,
+                'subdomain' => null,
                 'plan_id' => Plan::query()->where('is_active', true)->orderBy('sort_order')->orderBy('price_kes')->value('id'),
                 'contact_name' => $data['admin_name'],
                 'email' => $data['email'],
@@ -56,18 +54,10 @@ class TrialController extends Controller
             return [$user, $business];
         });
 
-        Auth::logout();
+        Auth::login($user);
+        $request->session()->regenerate();
 
-        $token = Str::random(64);
-        $user->forceFill([
-            'one_time_login_token_hash' => hash('sha256', $token),
-            'one_time_login_token_expires_at' => now()->addMinutes(30),
-        ])->save();
-
-        $loginUrl = TenantContext::tenantUrl((string) ($business->subdomain ?: $business->slug), '/onboarding/welcome');
-        $loginUrl .= '?token=' . urlencode($token);
-
-        return redirect()->away($loginUrl);
+        return redirect()->route('onboarding.start');
     }
 
     protected function generateUniqueSlug(string $name): string
@@ -88,21 +78,5 @@ class TrialController extends Controller
         return $slug;
     }
 
-    protected function generateUniqueSubdomain(string $preferred): string
-    {
-        $base = Str::slug($preferred);
-        if ($base === '') {
-            $base = 'business';
-        }
 
-        $subdomain = $base;
-        $suffix = 1;
-
-        while (Business::where('subdomain', $subdomain)->exists()) {
-            $subdomain = $base . '-' . $suffix;
-            $suffix++;
-        }
-
-        return $subdomain;
-    }
 }
