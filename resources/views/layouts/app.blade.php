@@ -577,8 +577,13 @@
             $navStats = $navStats ?? ['residents' => 0, 'charges' => 0, 'invoices' => 0, 'payments' => 0, 'categories' => 0, 'reports' => 0, 'reconciliation' => 0];
             $workspace = $currentBusiness ?? auth()->user()?->business;
             $isPlatformAdmin = auth()->user()?->role === 'admin' && empty(auth()->user()?->business_id);
+            $hideNavigation = ! $isPlatformAdmin
+                && $workspace
+                && empty($workspace->onboarding_completed_at)
+                && request()->routeIs('onboarding.*');
         @endphp
         <div class="app-shell">
+            @unless ($hideNavigation)
             <aside class="sidebar">
                 <a class="brand" href="{{ route('landing') }}" aria-label="Go to landing page">
                     @if ($systemSettings->logo_url)
@@ -679,6 +684,7 @@
                     </form>
                 </div>
             </aside>
+            @endunless
             <main class="main-area">
                 <header class="top-bar">
                     <div>
@@ -698,7 +704,7 @@
             </main>
         </div>
         <div class="mobile-sidebar-overlay" id="mobileSidebarOverlay" aria-hidden="true"></div>
-        @if (! $isPlatformAdmin)
+        @if (! $isPlatformAdmin && ! $hideNavigation)
             <nav class="bottom-nav" aria-label="Primary">
                 <div class="bottom-nav__items">
                     <a href="{{ route('dashboard') }}" class="bottom-nav__item {{ request()->routeIs('dashboard') ? 'active' : '' }}">

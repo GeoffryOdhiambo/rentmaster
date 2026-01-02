@@ -58,8 +58,14 @@ class TrialController extends Controller
 
         Auth::logout();
 
-        $loginUrl = TenantContext::tenantUrl((string) ($business->subdomain ?: $business->slug), '/login');
-        $loginUrl .= '?email=' . urlencode($user->email);
+        $token = Str::random(64);
+        $user->forceFill([
+            'one_time_login_token_hash' => hash('sha256', $token),
+            'one_time_login_token_expires_at' => now()->addMinutes(30),
+        ])->save();
+
+        $loginUrl = TenantContext::tenantUrl((string) ($business->subdomain ?: $business->slug), '/onboarding/welcome');
+        $loginUrl .= '?token=' . urlencode($token);
 
         return redirect()->away($loginUrl);
     }

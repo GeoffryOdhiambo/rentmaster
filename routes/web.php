@@ -31,6 +31,7 @@ use App\Http\Controllers\MpesaTransactionController;
 use App\Http\Controllers\MpesaWebhookController;
 use App\Http\Controllers\SettingsMpesaController;
 use App\Http\Controllers\BillingController;
+use App\Http\Controllers\OnboardingController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('mpesa-ip')->group(function () {
@@ -69,6 +70,10 @@ Route::middleware('redirect-tenant-to-app')->group(function () {
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->name('login.attempt');
+});
+
+Route::middleware('tenant')->group(function () {
+    Route::get('/onboarding/welcome', [OnboardingController::class, 'welcome'])->name('onboarding.welcome');
 });
 
 Route::middleware('auth')->group(function () {
@@ -110,7 +115,16 @@ Route::middleware(['auth', 'tenant', 'tenant-user'])->group(function () {
         ->middleware('roles:owner,admin')
         ->name('settings.mpesa.update');
 
-    Route::middleware('subscription')->group(function () {
+    Route::middleware(['subscription', 'onboarding'])->group(function () {
+        Route::get('/onboarding', [OnboardingController::class, 'start'])->name('onboarding.start');
+        Route::post('/onboarding', [OnboardingController::class, 'saveBasics'])->name('onboarding.basics.store');
+        Route::get('/onboarding/service-charge', [OnboardingController::class, 'serviceCharge'])->name('onboarding.service-charge');
+        Route::post('/onboarding/service-charge', [OnboardingController::class, 'saveServiceCharge'])->name('onboarding.service-charge.store');
+        Route::get('/onboarding/member', [OnboardingController::class, 'member'])->name('onboarding.member');
+        Route::post('/onboarding/member', [OnboardingController::class, 'saveMember'])->name('onboarding.member.store');
+        Route::get('/onboarding/payment', [OnboardingController::class, 'payment'])->name('onboarding.payment');
+        Route::post('/onboarding/payment', [OnboardingController::class, 'savePayment'])->name('onboarding.payment.store');
+
         Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
         Route::get('/residents/categories', [ResidentCategoryController::class, 'index'])->name('resident-categories.index');

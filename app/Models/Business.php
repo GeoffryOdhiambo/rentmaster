@@ -17,12 +17,17 @@ class Business extends Model
         'name',
         'slug',
         'subdomain',
+        'estate_type',
+        'location',
+        'unit_count',
+        'logo_path',
         'plan_id',
         'contact_name',
         'email',
         'phone',
         'status',
         'trial_ends_at',
+        'onboarding_completed_at',
         'mpesa_base_url',
         'mpesa_paybill_number',
         'mpesa_short_code',
@@ -35,6 +40,7 @@ class Business extends Model
 
     protected $casts = [
         'trial_ends_at' => 'datetime',
+        'onboarding_completed_at' => 'datetime',
     ];
 
     public function users()

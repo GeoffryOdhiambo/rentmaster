@@ -29,6 +29,7 @@ class InvoicesResidentFilterTest extends TestCase
             'phone' => '0700000000',
             'status' => 'trial',
             'trial_ends_at' => now()->addDays(14),
+            'onboarding_completed_at' => now(),
         ]);
 
         $password = 'secret-password';
@@ -93,4 +94,3 @@ class InvoicesResidentFilterTest extends TestCase
             ->assertDontSee($invoiceB->number);
     }
 }
-

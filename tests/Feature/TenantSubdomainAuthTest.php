@@ -25,6 +25,7 @@ class TenantSubdomainAuthTest extends TestCase
             'phone' => '0700000000',
             'status' => 'trial',
             'trial_ends_at' => now()->addDays(14),
+            'onboarding_completed_at' => now(),
         ]);
 
         $businessB = Business::create([
@@ -36,6 +37,7 @@ class TenantSubdomainAuthTest extends TestCase
             'phone' => '0711111111',
             'status' => 'trial',
             'trial_ends_at' => now()->addDays(14),
+            'onboarding_completed_at' => now(),
         ]);
 
         $password = 'secret-password';
@@ -79,6 +81,7 @@ class TenantSubdomainAuthTest extends TestCase
             'phone' => '0700000000',
             'status' => 'trial',
             'trial_ends_at' => now()->addDays(14),
+            'onboarding_completed_at' => now(),
         ]);
 
         $platformAdmin = User::factory()->create([
@@ -114,6 +117,7 @@ class TenantSubdomainAuthTest extends TestCase
             'phone' => '0700000000',
             'status' => 'trial',
             'trial_ends_at' => now()->addDays(14),
+            'onboarding_completed_at' => now(),
         ]);
 
         $platformAdmin = User::factory()->create([

@@ -20,6 +20,11 @@ class AuthController extends Controller
                 return redirect()->route('businesses.index');
             }
 
+            $business = BusinessContext::get() ?? $user?->business;
+            if ($business && empty($business->onboarding_completed_at)) {
+                return redirect()->route('onboarding.start');
+            }
+
             return redirect()->route('dashboard');
         }
 
@@ -59,8 +64,10 @@ class AuthController extends Controller
             $request->session()->regenerate();
 
             $authenticated = $request->user();
+            $businessForRedirect = $tenantBusiness ?: ($authenticated?->business);
+
             $default = ($tenantBusiness || ($authenticated && ! empty($authenticated->business_id)))
-                ? route('dashboard')
+                ? (($businessForRedirect && empty($businessForRedirect->onboarding_completed_at)) ? route('onboarding.start') : route('dashboard'))
                 : route('businesses.index');
 
             return redirect()->intended($default);

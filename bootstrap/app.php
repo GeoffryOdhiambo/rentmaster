@@ -9,6 +9,7 @@ use App\Http\Middleware\EnsureRoleCapability;
 use App\Http\Middleware\EnsureRoles;
 use App\Http\Middleware\CaptureAuditContext;
 use App\Http\Middleware\EnsureBusinessSubscriptionActive;
+use App\Http\Middleware\EnsureOnboardingCompleted;
 use App\Http\Middleware\EnsureMpesaWebhookIp;
 use App\Http\Middleware\ResolveTenantFromUser;
 use Illuminate\Console\Scheduling\Schedule;
@@ -69,6 +70,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'roles' => EnsureRoles::class,
             'capability' => EnsureRoleCapability::class,
             'subscription' => EnsureBusinessSubscriptionActive::class,
+            'onboarding' => EnsureOnboardingCompleted::class,
             'mpesa-ip' => EnsureMpesaWebhookIp::class,
         ]);
 
