@@ -623,6 +623,10 @@
                             <span>Plans</span>
                             <span class="menu-count">&gt;</span>
                         </a>
+                        <a href="{{ route('billing.index') }}" class="menu-item menu-item--plain {{ request()->routeIs('billing.*') ? 'active' : '' }}">
+                            <span>Billing</span>
+                            <span class="menu-count">&gt;</span>
+                        </a>
                     @endif
                     @if (! $isPlatformAdmin)
                         <a href="{{ route('dashboard') }}" class="menu-item {{ request()->routeIs('dashboard') ? 'active' : '' }}">
