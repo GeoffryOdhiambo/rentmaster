@@ -11,7 +11,6 @@ use App\Models\ServiceCharge;
 use App\Models\SubscriptionInvoice;
 use App\Models\User;
 use App\Support\BusinessContext;
-use App\Support\TenantContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -40,10 +39,16 @@ class BusinessController extends Controller
     {
         $this->ensureAdmin($request);
 
-        $target = $business->subdomain ?: $business->slug;
-        $targetUrl = TenantContext::tenantUrl((string) $target, '/');
+        $request->session()->put('active_business_id', $business->id);
 
-        return redirect()->away($targetUrl);
+        $redirectTo = (string) $request->input('redirect_to', '/billing');
+        $redirectTo = trim($redirectTo);
+
+        if ($redirectTo === '' || ! str_starts_with($redirectTo, '/') || str_starts_with($redirectTo, '//') || str_contains($redirectTo, '://')) {
+            $redirectTo = '/billing';
+        }
+
+        return redirect()->to($redirectTo);
     }
 
     public function show(Request $request, Business $business): View
@@ -79,7 +84,6 @@ class BusinessController extends Controller
             'counts' => $counts,
             'recentUsers' => $recentUsers,
             'latestSubscriptionInvoice' => $latestSubscriptionInvoice,
-            'tenantUrl' => TenantContext::tenantUrl((string) ($business->subdomain ?: $business->slug), '/'),
             'navStats' => $this->navigationStats(),
         ]);
     }

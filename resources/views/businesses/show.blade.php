@@ -20,7 +20,11 @@
             <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
                 <a class="btn btn-secondary" href="{{ route('businesses.index') }}">Back</a>
                 <a class="btn btn-secondary" href="{{ route('businesses.edit', $business) }}">Edit</a>
-                <a class="btn btn-secondary" href="{{ $tenantUrl }}" target="_blank" rel="noopener">Open tenant</a>
+                <form method="POST" action="{{ route('businesses.switch', $business) }}">
+                    @csrf
+                    <input type="hidden" name="redirect_to" value="/dashboard" />
+                    <button class="btn btn-secondary" type="submit" formtarget="_blank">Open workspace</button>
+                </form>
                 @if ($business->status !== 'active')
                     <form method="POST" action="{{ route('businesses.activate', $business) }}" onsubmit="return confirm('Make this business active?');">
                         @csrf

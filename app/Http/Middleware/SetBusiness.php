@@ -16,6 +16,10 @@ class SetBusiness
      */
     public function handle(Request $request, Closure $next): Response
     {
+        if (BusinessContext::get()) {
+            return $next($request);
+        }
+
         $user = Auth::user();
         $business = null;
 

@@ -12,6 +12,7 @@ use App\Http\Middleware\EnsureBusinessSubscriptionActive;
 use App\Http\Middleware\EnsureOnboardingCompleted;
 use App\Http\Middleware\EnsureMpesaWebhookIp;
 use App\Http\Middleware\ResolveTenantFromUser;
+use App\Http\Middleware\SetBusiness;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -71,6 +72,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'capability' => EnsureRoleCapability::class,
             'subscription' => EnsureBusinessSubscriptionActive::class,
             'onboarding' => EnsureOnboardingCompleted::class,
+            'set-business' => SetBusiness::class,
             'mpesa-ip' => EnsureMpesaWebhookIp::class,
         ]);
 

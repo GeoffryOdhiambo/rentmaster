@@ -17,6 +17,10 @@ class EnsureTenantUser
             abort(403);
         }
 
+        if ((string) ($user->role ?? '') === 'admin' && empty($user->business_id)) {
+            return $next($request);
+        }
+
         if ((int) $user->business_id !== (int) $business->id) {
             abort(403);
         }
@@ -24,4 +28,3 @@ class EnsureTenantUser
         return $next($request);
     }
 }
-

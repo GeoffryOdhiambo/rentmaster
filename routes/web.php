@@ -97,7 +97,7 @@ Route::middleware(['auth', 'no-tenant'])->group(function () {
     Route::delete('/system/plans/{plan}', [SystemPlanController::class, 'destroy'])->name('system.plans.destroy');
 });
 
-Route::middleware(['auth', 'tenant', 'tenant-user'])->group(function () {
+Route::middleware(['auth', 'set-business', 'tenant', 'tenant-user'])->group(function () {
     Route::get('/billing', [BillingController::class, 'index'])->name('billing.index');
     Route::post('/billing/issue', [BillingController::class, 'issue'])
         ->middleware('roles:owner,admin,client')
