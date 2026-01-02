@@ -55,7 +55,7 @@ class ServiceChargeLandingController extends Controller
                 'lede' => 'Track invoices, payments, balances, and arrears with a clean workflow and committee-ready reporting.',
                 'sections' => [
                     ['title' => 'Track billed vs paid', 'body' => 'Measure invoices issued and payments received per period to forecast cash flow and spot problems early.'],
-                    ['title' => 'Track invoice statuses', 'body' => 'Use draft/issued/partial/paid status to focus follow-up where it matters.'],
+                    ['title' => 'Track invoice statuses', 'body' => 'Use pending/closed status to focus follow-up where it matters.'],
                     ['title' => 'Track outstanding balances', 'body' => 'Outstanding balances by resident and in total is the simplest arrears indicator.'],
                 ],
             ],
@@ -120,7 +120,7 @@ class ServiceChargeLandingController extends Controller
                     ],
                     [
                         'title' => 'Collections workflow',
-                        'body' => 'Generate invoices per service charge, record payments, and let balances and statuses update automatically (draft, issued, partial, paid).',
+                        'body' => 'Generate invoices per service charge, record payments, and let balances update automatically as invoices move from pending to closed.',
                     ],
                     [
                         'title' => 'Collections visibility',
@@ -162,7 +162,7 @@ class ServiceChargeLandingController extends Controller
                     ],
                     [
                         'title' => 'Statuses that match reality',
-                        'body' => 'Track draft, issued, partial, and paid invoices automatically as payments come in.',
+                        'body' => 'Track pending and closed invoices automatically as payments come in.',
                     ],
                     [
                         'title' => 'Print and share',

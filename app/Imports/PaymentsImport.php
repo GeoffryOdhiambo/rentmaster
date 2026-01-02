@@ -170,8 +170,8 @@ class PaymentsImport implements ToCollection, WithHeadingRow, SkipsEmptyRows
             ->sum('amount');
 
         $invoice->update([
-            'balance' => max(0, $invoice->total - $paid),
-            'status' => $paid >= $invoice->total ? 'paid' : 'partial',
+            'balance' => ($newBalance = max(0, (float) $invoice->total - (float) $paid)),
+            'status' => $newBalance <= 0 ? 'closed' : 'pending',
         ]);
     }
 

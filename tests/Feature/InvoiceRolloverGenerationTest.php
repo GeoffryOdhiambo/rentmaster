@@ -57,7 +57,7 @@ class InvoiceRolloverGenerationTest extends TestCase
             'due_date' => $previousIssueDate->copy()->endOfMonth(),
             'total' => 1000,
             'balance' => 400,
-            'status' => 'partial',
+            'status' => 'pending',
             'notes' => 'Previous period invoice',
         ]);
 
@@ -104,7 +104,7 @@ class InvoiceRolloverGenerationTest extends TestCase
             ->first();
 
         $this->assertNotNull($newInvoice);
-        $this->assertSame('issued', $newInvoice->status);
+        $this->assertSame('pending', $newInvoice->status);
         $this->assertSame(1400.0, (float) $newInvoice->total);
         $this->assertSame(1400.0, (float) $newInvoice->balance);
 
@@ -116,4 +116,3 @@ class InvoiceRolloverGenerationTest extends TestCase
         $this->assertSame(400.0, (float) $bfItem->line_total);
     }
 }
-

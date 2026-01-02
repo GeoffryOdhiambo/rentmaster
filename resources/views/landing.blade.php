@@ -222,7 +222,7 @@
                         </p>
                         <ul class="mt-6 space-y-3 text-sm text-white/75">
                             <li class="flex gap-3"><span class="mt-0.5 h-5 w-5 rounded-full bg-emerald-400/20 text-emerald-200 grid place-items-center">✓</span> Bulk invoice generation per service charge</li>
-                            <li class="flex gap-3"><span class="mt-0.5 h-5 w-5 rounded-full bg-emerald-400/20 text-emerald-200 grid place-items-center">✓</span> Automatic status updates: draft, issued, partial, paid</li>
+                            <li class="flex gap-3"><span class="mt-0.5 h-5 w-5 rounded-full bg-emerald-400/20 text-emerald-200 grid place-items-center">✓</span> Automatic status updates: pending and closed</li>
                             <li class="flex gap-3"><span class="mt-0.5 h-5 w-5 rounded-full bg-emerald-400/20 text-emerald-200 grid place-items-center">✓</span> Resident statements and arrears visibility</li>
                         </ul>
                     </div>

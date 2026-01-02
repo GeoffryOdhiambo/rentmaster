@@ -56,7 +56,7 @@ class ComparisonController extends Controller
                 'lede' => 'Compare service charge systems by outcomes: faster collections, fewer disputes, and accurate reporting.',
                 'sections' => [
                     ['title' => 'Billing automation', 'body' => 'Can it generate invoices in bulk per service charge and period with consistent numbering and due dates?'],
-                    ['title' => 'Reconciliation and accuracy', 'body' => 'Can payments be applied to invoices so balances and statuses (partial/paid) update automatically?'],
+                    ['title' => 'Reconciliation and accuracy', 'body' => 'Can payments be applied to invoices so balances update automatically and invoices move from pending to closed?'],
                     ['title' => 'Arrears and statements', 'body' => 'Does it provide statement-ready history that explains billed vs paid with a running balance?'],
                 ],
                 'cta' => ['label' => 'Service charge billing software', 'href' => ['service-charge.show', 'billing-software']],

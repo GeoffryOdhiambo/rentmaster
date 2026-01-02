@@ -98,7 +98,7 @@ class MpesaStkQueryService
                     ->where('business_id', $businessId)
                     ->where('resident_id', $residentId)
                     ->where('service_charge_id', $serviceChargeId)
-                    ->whereNotIn('status', ['paid', 'closed'])
+                    ->where('status', 'pending')
                     ->where('balance', '>', 0)
                     ->orderBy('due_date')
                     ->orderBy('issue_date')
@@ -124,17 +124,19 @@ class MpesaStkQueryService
 
             $transaction->update(['payment_id' => $payment->id]);
 
-            $paid = Payment::query()
-                ->withoutGlobalScopes()
-                ->where('business_id', $businessId)
-                ->where('invoice_id', $invoice->id)
-                ->sum('amount');
+                $paid = Payment::query()
+                    ->withoutGlobalScopes()
+                    ->where('business_id', $businessId)
+                    ->where('invoice_id', $invoice->id)
+                    ->sum('amount');
 
-            $invoice->update([
-                'balance' => max(0, $invoice->total - $paid),
-                'status' => $paid >= $invoice->total ? 'paid' : 'partial',
-            ]);
-        });
+                $newBalance = max(0, (float) $invoice->total - (float) $paid);
+
+                $invoice->update([
+                    'balance' => $newBalance,
+                    'status' => $newBalance <= 0 ? 'closed' : 'pending',
+                ]);
+            });
     }
 
     protected function settleSubscriptionInvoice(MpesaTransaction $transaction, int $subscriptionInvoiceId): void

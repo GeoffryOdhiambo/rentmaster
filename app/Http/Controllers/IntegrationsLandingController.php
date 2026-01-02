@@ -60,7 +60,7 @@ class IntegrationsLandingController extends Controller
                 'lede' => 'Bill residents consistently, collect via M-Pesa, and keep balances accurate with invoice statuses and a clear ledger.',
                 'sections' => [
                     ['title' => 'Billing cycle you can repeat', 'body' => 'Set up service charges, generate invoices for each period, and keep due dates consistent across residents.'],
-                    ['title' => 'Payment tracking', 'body' => 'Record M-Pesa payments and apply them to invoices so balances and statuses (partial/paid) reflect reality.'],
+                    ['title' => 'Payment tracking', 'body' => 'Record M-Pesa payments and apply them to invoices so balances stay accurate and invoices move from pending to closed.'],
                     ['title' => 'Statements and transparency', 'body' => 'Provide resident statements showing billed vs paid with a running balance to reduce disputes.'],
                 ],
             ],

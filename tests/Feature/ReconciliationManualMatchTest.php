@@ -60,7 +60,7 @@ class ReconciliationManualMatchTest extends TestCase
             'due_date' => '2025-01-31',
             'total' => 1000,
             'balance' => 1000,
-            'status' => 'open',
+            'status' => 'pending',
         ]);
 
         $row = Reconciliation::query()
@@ -92,7 +92,7 @@ class ReconciliationManualMatchTest extends TestCase
         $this->assertSame(Reconciliation::STATUS_MATCHED, $row->status);
         $this->assertNotNull($row->payment_id);
         $this->assertSame('0.00', (string) $invoice->balance);
-        $this->assertSame('paid', (string) $invoice->status);
+        $this->assertSame('closed', (string) $invoice->status);
     }
 
     public function test_it_allows_ignoring_pending_reconciliation_rows(): void
@@ -175,7 +175,7 @@ class ReconciliationManualMatchTest extends TestCase
             'due_date' => '2025-01-31',
             'total' => 1000,
             'balance' => 0,
-            'status' => 'paid',
+            'status' => 'closed',
         ]);
 
         $row = Reconciliation::query()
@@ -220,7 +220,7 @@ class ReconciliationManualMatchTest extends TestCase
         $this->assertNull($row->payment_id);
         $this->assertFalse(Payment::query()->withoutGlobalScopes()->whereKey($payment->id)->exists());
         $this->assertSame('1000.00', (string) $invoice->balance);
-        $this->assertSame('open', (string) $invoice->status);
+        $this->assertSame('pending', (string) $invoice->status);
     }
 
     public function test_it_can_import_statement_rows_with_mapping(): void

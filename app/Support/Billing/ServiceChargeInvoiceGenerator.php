@@ -65,7 +65,7 @@ class ServiceChargeInvoiceGenerator
                     ->where('business_id', $business->id)
                     ->where('resident_id', $resident->id)
                     ->where('service_charge_id', $charge->id)
-                    ->whereNotIn('status', ['paid', 'closed'])
+                    ->where('status', 'pending')
                     ->where(function ($query) use ($issueDate) {
                         $query
                             ->whereNull('issue_date')
@@ -93,7 +93,7 @@ class ServiceChargeInvoiceGenerator
                     'due_date' => $dueDate,
                     'total' => $total,
                     'balance' => $total,
-                    'status' => 'issued',
+                    'status' => $total > 0 ? 'pending' : 'closed',
                     'notes' => $description,
                 ]);
 
@@ -144,7 +144,7 @@ class ServiceChargeInvoiceGenerator
                     $previousInvoice->update([
                         'total' => max(0, (float) $previousInvoice->total - $adjustment),
                         'balance' => 0,
-                        'status' => $balance > 0 ? 'closed' : 'paid',
+                        'status' => 'closed',
                         'notes' => $note,
                     ]);
                 }

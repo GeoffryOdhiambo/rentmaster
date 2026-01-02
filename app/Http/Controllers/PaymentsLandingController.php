@@ -43,7 +43,7 @@ class PaymentsLandingController extends Controller
                 'lede' => 'Automate the repetitive parts of collections: consistent billing, accurate balances, and clear arrears visibility.',
                 'sections' => [
                     ['title' => 'Automate the billing cycle', 'body' => 'Generate invoices by service charge and period so billing happens consistently every month.'],
-                    ['title' => 'Automatic status updates', 'body' => 'As payments are recorded, invoices move between issued, partial, and paid with balances recalculated.'],
+                    ['title' => 'Automatic status updates', 'body' => 'As payments are recorded, balances are recalculated and invoices move from pending to closed.'],
                     ['title' => 'Arrears visibility', 'body' => 'Track what is outstanding and provide statements for follow-up and dispute reduction.'],
                 ],
             ],
@@ -74,4 +74,3 @@ class PaymentsLandingController extends Controller
         ];
     }
 }
-

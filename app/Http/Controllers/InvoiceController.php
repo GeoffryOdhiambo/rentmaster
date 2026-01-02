@@ -25,10 +25,6 @@ class InvoiceController extends Controller
 
         $statusOptions = [
             'pending' => 'Pending',
-            'draft' => 'Draft',
-            'issued' => 'Issued',
-            'partial' => 'Partial',
-            'paid' => 'Paid',
             'closed' => 'Closed',
         ];
 
@@ -165,7 +161,7 @@ class InvoiceController extends Controller
             'due_date' => $data['due_date'] ?? null,
             'total' => $totals,
             'balance' => $totals,
-            'status' => 'draft',
+            'status' => $totals > 0 ? 'pending' : 'closed',
             'notes' => $data['notes'] ?? null,
         ]);
 

@@ -8,9 +8,9 @@ use Illuminate\Console\Command;
 
 class RecalculateInvoiceBalances extends Command
 {
-    protected $signature = 'invoices:recalculate-balances {--business_id=} {--only-open : Only invoices that are not paid}';
+    protected $signature = 'invoices:recalculate-balances {--business_id=} {--only-open : Only pending invoices}';
 
-    protected $description = 'Recalculate invoice balances from posted payments and auto-close paid invoices.';
+    protected $description = 'Recalculate invoice balances from posted payments and close invoices with zero balance.';
 
     public function handle(): int
     {
@@ -19,8 +19,7 @@ class RecalculateInvoiceBalances extends Command
 
         $query = Invoice::query()
             ->when($businessId, fn ($q) => $q->where('business_id', (int) $businessId))
-            ->where('status', '!=', 'closed')
-            ->when($onlyOpen, fn ($q) => $q->where('status', '!=', 'paid'))
+            ->when($onlyOpen, fn ($q) => $q->where('status', 'pending'))
             ->orderBy('id');
 
         $updated = 0;
@@ -33,7 +32,7 @@ class RecalculateInvoiceBalances extends Command
                     ->sum('amount');
 
                 $newBalance = max(0, (float) $invoice->total - (float) $paid);
-                $newStatus = $paid >= $invoice->total ? 'paid' : ($paid > 0 ? 'partial' : ($invoice->status ?: 'issued'));
+                $newStatus = $newBalance <= 0 ? 'closed' : 'pending';
 
                 if ((float) $invoice->balance !== $newBalance || (string) $invoice->status !== (string) $newStatus) {
                     $invoice->update([

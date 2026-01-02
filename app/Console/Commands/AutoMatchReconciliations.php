@@ -166,7 +166,7 @@ class AutoMatchReconciliations extends Command
             ->withoutGlobalScopes()
             ->where('business_id', $businessId)
             ->where('resident_id', $residentId)
-            ->where('status', '!=', 'closed')
+            ->where('status', 'pending')
             ->where('balance', '>', 0)
             ->orderBy('due_date')
             ->orderBy('issue_date')
@@ -185,9 +185,11 @@ class AutoMatchReconciliations extends Command
             ->where('invoice_id', $invoice->id)
             ->sum('amount');
 
+        $newBalance = max(0, (float) $invoice->total - (float) $paid);
+
         $invoice->update([
-            'balance' => max(0, $invoice->total - $paid),
-            'status' => $paid >= $invoice->total ? 'paid' : 'partial',
+            'balance' => $newBalance,
+            'status' => $newBalance <= 0 ? 'closed' : 'pending',
         ]);
     }
 

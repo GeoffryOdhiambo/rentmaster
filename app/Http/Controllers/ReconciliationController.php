@@ -221,9 +221,10 @@ class ReconciliationController extends Controller
                     $invoice = $payment->invoice()->with('payments')->first();
                     if ($invoice) {
                         $paid = $invoice->payments()->sum('amount');
+                        $newBalance = max(0, (float) $invoice->total - (float) $paid);
                         $invoice->update([
-                            'balance' => max(0, $invoice->total - $paid),
-                            'status' => $paid >= $invoice->total ? 'paid' : 'partial',
+                            'balance' => $newBalance,
+                            'status' => $newBalance <= 0 ? 'closed' : 'pending',
                         ]);
                     }
                 }
@@ -511,8 +512,8 @@ class ReconciliationController extends Controller
                         ->sum('amount');
 
                     $invoice->update([
-                        'balance' => max(0, $invoice->total - $paid),
-                        'status' => $paid >= $invoice->total ? 'paid' : ($paid > 0 ? 'partial' : 'open'),
+                        'balance' => ($newBalance = max(0, (float) $invoice->total - (float) $paid)),
+                        'status' => $newBalance <= 0 ? 'closed' : 'pending',
                     ]);
                 }
             }

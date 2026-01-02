@@ -200,9 +200,11 @@ class MpesaStkController extends Controller
                 ->where('invoice_id', $invoice->id)
                 ->sum('amount');
 
+            $newBalance = max(0, (float) $invoice->total - (float) $paid);
+
             $invoice->update([
-                'balance' => max(0, $invoice->total - $paid),
-                'status' => $paid >= $invoice->total ? 'paid' : 'partial',
+                'balance' => $newBalance,
+                'status' => $newBalance <= 0 ? 'closed' : 'pending',
             ]);
         });
 

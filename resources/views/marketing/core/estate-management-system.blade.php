@@ -43,7 +43,7 @@
                     </div>
                     <div class="rounded-3xl border border-white/10 bg-white/5 p-6">
                         <h2 class="font-display text-xl font-semibold text-white">Payments & reconciliation</h2>
-                        <p class="mt-2 text-sm leading-6 text-white/70">Apply payments to invoices so balances and statuses (partial/paid) update automatically—reducing reconciliation workload.</p>
+                        <p class="mt-2 text-sm leading-6 text-white/70">Apply payments to invoices so balances update automatically and invoices move from pending to closed—reducing reconciliation workload.</p>
                     </div>
                     <div class="rounded-3xl border border-white/10 bg-white/5 p-6">
                         <h2 class="font-display text-xl font-semibold text-white">Cloud-based operations</h2>
@@ -75,4 +75,3 @@
         </section>
     </main>
 @endsection
-

@@ -61,7 +61,7 @@ class GeoLandingController extends Controller
                 'lede' => 'Premium estate management software for Kenya: automate service charge billing, track payments, reduce arrears, and generate board-ready reports.',
                 'sections' => [
                     ['title' => 'Built for Kenyan estates', 'body' => 'Run service charge billing, collections, and reporting with clear workflows that replace spreadsheets and manual reconciliation.'],
-                    ['title' => 'Finance-grade billing', 'body' => 'Generate invoices in bulk and keep balances accurate with automatic status updates (draft, issued, partial, paid).'],
+                    ['title' => 'Finance-grade billing', 'body' => 'Generate invoices in bulk and keep balances accurate with automatic status updates (pending/closed).'],
                     ['title' => 'Reporting for committees', 'body' => 'Produce monthly invoice and payment summaries, plus resident statements, for meetings and audits.'],
                 ],
             ],
@@ -146,4 +146,3 @@ class GeoLandingController extends Controller
         ];
     }
 }
-

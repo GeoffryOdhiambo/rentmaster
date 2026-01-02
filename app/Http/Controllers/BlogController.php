@@ -44,7 +44,7 @@ class BlogController extends Controller
                 'sections' => [
                     ['title' => '1) Standardize your service charges', 'body' => 'Define charges with clear names, amounts, and due dates. Keep one “source of truth” so billing stays consistent across residents and months.'],
                     ['title' => '2) Generate invoices in bulk', 'body' => 'Bill residents on a schedule (monthly/quarterly) using consistent invoice numbering and due dates. Avoid manual spreadsheet edits that cause drift.'],
-                    ['title' => '3) Record payments against invoices', 'body' => 'Attach each payment to the right invoice so balances stay accurate and invoice status reflects reality (issued, partial, paid).'],
+                    ['title' => '3) Record payments against invoices', 'body' => 'Attach each payment to the right invoice so balances stay accurate and invoice status reflects reality (pending/closed).'],
                     ['title' => '4) Track arrears with statements', 'body' => 'Use resident statements to show billed vs paid with a running balance. This reduces disputes and improves follow-up effectiveness.'],
                     ['title' => '5) Report to committees consistently', 'body' => 'Produce monthly invoice and payment summaries so committees can make decisions based on the same numbers every time.'],
                 ],
@@ -138,7 +138,7 @@ class BlogController extends Controller
                     ['title' => 'Track invoices issued', 'body' => 'Total invoices and amount billed per period help you forecast collections and spot billing issues early.'],
                     ['title' => 'Track payments received', 'body' => 'Measure collections by date range and method. Use reconciliation to keep totals accurate.'],
                     ['title' => 'Track outstanding balances', 'body' => 'Outstanding balance by resident and in total is the simplest arrears indicator.'],
-                    ['title' => 'Track invoice statuses', 'body' => 'Draft vs issued vs partial vs paid tells you where follow-up should focus.'],
+                    ['title' => 'Track invoice statuses', 'body' => 'Pending vs closed tells you where follow-up should focus.'],
                     ['title' => 'Track statements and disputes', 'body' => 'Statements reduce disputes; track how often statements are requested and which residents dispute balances.'],
                 ],
                 'links' => [

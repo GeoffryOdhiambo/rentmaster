@@ -3,13 +3,13 @@
 @section('title', 'Invoices - EstateAdmin')
 @section('page-breadcrumb', 'Invoices / Overview')
 @section('page-title', 'Invoices')
-@section('page-subtitle', 'Future reminders and receipts will be powered by these drafts.')
+@section('page-subtitle', 'Invoices are either pending (unpaid) or closed (settled).')
 
 @section('content')
     <section class="card">
         <div class="card-header">
             <div>
-                <h2 style="margin:0;">Drafts & sent invoices</h2>
+                <h2 style="margin:0;">Pending & closed invoices</h2>
                 <p class="muted">Stay on top of balances and due dates.</p>
             </div>
             <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:flex-end;">

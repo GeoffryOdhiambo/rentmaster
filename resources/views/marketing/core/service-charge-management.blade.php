@@ -43,7 +43,7 @@
                     </div>
                     <div class="rounded-3xl border border-white/10 bg-white/5 p-6">
                         <h2 class="font-display text-xl font-semibold text-white">Estate service charge tracking software</h2>
-                        <p class="mt-2 text-sm leading-6 text-white/70">Track invoices issued, payments received, and outstanding balances with statuses (draft, issued, partial, paid).</p>
+                        <p class="mt-2 text-sm leading-6 text-white/70">Track invoices issued, payments received, and outstanding balances with clear statuses (pending/closed).</p>
                     </div>
                     <div class="rounded-3xl border border-white/10 bg-white/5 p-6">
                         <h2 class="font-display text-xl font-semibold text-white">Estate billing system with statements</h2>
@@ -79,4 +79,3 @@
         </section>
     </main>
 @endsection
-

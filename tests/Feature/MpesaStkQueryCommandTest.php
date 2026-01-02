@@ -68,7 +68,7 @@ class MpesaStkQueryCommandTest extends TestCase
             'due_date' => '2025-01-31',
             'total' => 1000,
             'balance' => 1000,
-            'status' => 'open',
+            'status' => 'pending',
         ]);
 
         $tx = MpesaTransaction::query()
@@ -109,9 +109,8 @@ class MpesaStkQueryCommandTest extends TestCase
         ]);
 
         $this->assertSame('0.00', (string) $invoice->balance);
-        $this->assertSame('paid', (string) $invoice->status);
+        $this->assertSame('closed', (string) $invoice->status);
         $this->assertDatabaseCount('payments', 1);
         $this->assertTrue(Payment::query()->whereKey($tx->payment_id)->exists());
     }
 }
-
