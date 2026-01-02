@@ -38,7 +38,7 @@ abstract class Controller
         return [
             'residents' => $residentQuery->count(),
             'charges' => $chargeQuery->count(),
-            'invoices' => $invoiceQuery->count(),
+            'invoices' => $invoiceQuery->where('balance', '>', 0)->count(),
             'payments' => $paymentQuery->count(),
             'categories' => $categoryQuery->count(),
             'reports' => $ledgerQuery->count(),
