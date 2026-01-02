@@ -13,6 +13,7 @@ class RoleCapabilities
             'users' => [
                 'owner' => 'Manage',
                 'admin' => 'Manage',
+                'client' => 'View',
                 'manager' => 'View',
                 'accountant' => 'View',
                 'viewer' => 'View',
@@ -20,6 +21,7 @@ class RoleCapabilities
             'reconciliation' => [
                 'owner' => 'Manage',
                 'admin' => 'Manage',
+                'client' => 'View',
                 'manager' => 'View',
                 'accountant' => 'Manage',
                 'viewer' => 'View',
