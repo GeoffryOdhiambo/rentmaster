@@ -26,7 +26,7 @@
         <div class="card-header">
             <div>
                 <p class="eyebrow">Help</p>
-                <h2 style="margin: 0;">MRA Secretary guide (PDF)</h2>
+                <h2 style="margin: 0;">User guide (PDF)</h2>
                 <p class="muted">Download the step-by-step user guide for the secretary and committee.</p>
             </div>
             <a class="btn btn-primary" href="{{ route('guides.mra-secretary') }}">Download PDF</a>
