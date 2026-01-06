@@ -18,6 +18,13 @@
 <body>
     @include('partials.logout')
     <button onclick="window.print()" style="margin-bottom:1rem;">Print invoice</button>
+    @php
+        $business = optional($invoice->resident)->business;
+        $businessName = $business->name ?? config('app.name', 'EstateAdmin');
+        $paymentNote = $business?->mpesa_paybill_number
+            ? ('Paybill ' . $business->mpesa_paybill_number)
+            : 'Use your preferred payment method and share the reference.';
+    @endphp
     <div class="header">
         <div>
             <h1>Invoice {{ $invoice->number }}</h1>
@@ -25,9 +32,8 @@
             <div>Due: {{ optional($invoice->due_date)->format('d M Y') ?? '—' }}</div>
         </div>
         <div style="text-align:right;">
-            <strong>Migaa Residents Association</strong><br>
-            Paybill 522522<br>
-            Account 1286471370
+            <strong>{{ $businessName }}</strong><br>
+            <span>{{ $paymentNote }}</span>
         </div>
     </div>
 

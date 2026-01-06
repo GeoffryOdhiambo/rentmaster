@@ -99,7 +99,7 @@
                         @csrf
                         <label class="grid gap-2 text-sm text-white/80">
                             <span class="font-medium">Business name</span>
-                            <input class="rounded-xl border border-white/10 bg-slate-950/40 px-4 py-3 text-white placeholder:text-white/40 focus:border-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-300/30" name="business_name" type="text" placeholder="Migaa Golf Estate" value="{{ old('business_name') }}" required>
+                            <input class="rounded-xl border border-white/10 bg-slate-950/40 px-4 py-3 text-white placeholder:text-white/40 focus:border-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-300/30" name="business_name" type="text" placeholder="Example Estate" value="{{ old('business_name') }}" required>
                         </label>
                         <label class="grid gap-2 text-sm text-white/80">
                             <span class="font-medium">Admin name</span>

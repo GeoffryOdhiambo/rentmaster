@@ -1,5 +1,5 @@
 <x-mail::message>
-# Migaa Residents Association Invoice {{ $invoice->number }}
+# {{ optional(optional($invoice->resident)->business)->name ?? config('app.name', 'EstateAdmin') }} Invoice {{ $invoice->number }}
 
 Hello {{ $resident->name }},
 
@@ -11,7 +11,7 @@ This is a friendly reminder that your invoice for **KES {{ number_format($invoic
 @endforeach
 @endcomponent
 
-You can complete payment via the Migaa paybill **522522** (Account: 1286471370) or use your preferred method. Kindly share the reference once paid so we can issue a receipt.
+You can complete payment using your usual method (Paybill/Bank/MPesa) and share the reference so we can issue a receipt.
 
 Thanks,<br>
 {{ config('app.name') }}
