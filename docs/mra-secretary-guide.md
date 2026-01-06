@@ -1,4 +1,4 @@
-# EstateAdmin – MRA Secretary User Guide
+# EstateAdmin – User Guide
 
 Audience: Estate secretary / committee lead sharing access with the MRA Secretary. This is a concise, task-first guide based on the current application flow.
 
