@@ -25,6 +25,17 @@
     <section class="panel">
         <div class="card-header">
             <div>
+                <p class="eyebrow">Help</p>
+                <h2 style="margin: 0;">MRA Secretary guide (PDF)</h2>
+                <p class="muted">Download the step-by-step user guide for the secretary and committee.</p>
+            </div>
+            <a class="btn btn-primary" href="{{ route('guides.mra-secretary') }}">Download PDF</a>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="card-header">
+            <div>
                 <p class="eyebrow">Workspace profile</p>
                 <h2 style="margin: 0;">{{ $workspace->name ?? 'Workspace not set' }}</h2>
                 <p class="muted">Review the public details that appear on invoices, notices, and invites.</p>

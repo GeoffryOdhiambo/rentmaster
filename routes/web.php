@@ -78,6 +78,15 @@ Route::middleware('tenant')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+    Route::get('/guides/mra-secretary', function () {
+        $path = base_path('docs/mra-secretary-guide.pdf');
+        abort_unless(file_exists($path), 404, 'Guide not found.');
+
+        return response()->file($path, [
+            'Content-Disposition' => 'attachment; filename="EstateAdmin-MRA-Secretary-Guide.pdf"',
+        ]);
+    })->name('guides.mra-secretary');
 });
 
 Route::middleware(['auth', 'no-tenant'])->group(function () {
