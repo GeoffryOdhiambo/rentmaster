@@ -176,7 +176,7 @@
                 <label>
                     <span>Message</span>
                     <textarea id="bulkMessageBody" name="message" rows="3" placeholder="Type the message">{{ old('message', $bulkMessageDefault) }}</textarea>
-                    <small class="muted">Available tokens: {{ '{' }}{{ 'name' }}{{ '}' }}, {{ '{' }}{{ 'invoice_number' }}{{ '}' }}, {{ '{' }}{{ 'due_date' }}{{ '}' }}, {{ '{' }}{{ 'balance' }}{{ '}' }}, {{ '{' }}{{ 'estate' }}{{ '}' }}.</small>
+                    <small class="muted">Available tokens: {{ '{' }}{{ 'name' }}{{ '}' }}, {{ '{' }}{{ 'invoice_number' }}{{ '}' }}, {{ '{' }}{{ 'due_date' }}{{ '}' }}, {{ '{' }}{{ 'balance' }}{{ '}' }}, {{ '{' }}{{ 'estate' }}{{ '}' }}, {{ '{' }}{{ 'paybill' }}{{ '}' }}, {{ '{' }}{{ 'account' }}{{ '}' }}.</small>
                 </label>
 
                 <div class="modal-actions">

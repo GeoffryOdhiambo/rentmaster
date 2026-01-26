@@ -25,6 +25,7 @@ class Resident extends Model
         'mobile_number',
         'email',
         'receipt_number',
+        'id_number',
     ];
 
     protected $casts = [

@@ -21,8 +21,17 @@
     @php
         $business = optional($invoice->resident)->business;
         $businessName = $business->name ?? config('app.name', 'EstateAdmin');
-        $paymentNote = $business?->mpesa_paybill_number
-            ? ('Paybill ' . $business->mpesa_paybill_number)
+        $paybill = trim((string) ($business?->mpesa_paybill_number ?? ''));
+        $accountReference = $business?->paymentAccountReference($invoice->resident);
+        $paymentParts = [];
+        if ($paybill !== '') {
+            $paymentParts[] = 'Paybill ' . $paybill;
+        }
+        if ($accountReference) {
+            $paymentParts[] = 'Account ' . $accountReference;
+        }
+        $paymentNote = ! empty($paymentParts)
+            ? implode(' | ', $paymentParts)
             : 'Use your preferred payment method and share the reference.';
     @endphp
     <div class="header">

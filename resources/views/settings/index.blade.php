@@ -160,6 +160,34 @@
 
             <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
                 <label>
+                    Payment account format
+                    @php $accountFormat = old('payment_account_format', $workspace->payment_account_format ?? 'bank_account_unit'); @endphp
+                    <select name="payment_account_format" id="paymentAccountFormat">
+                        <option value="bank_account_unit" @selected($accountFormat === 'bank_account_unit')>Bank account # + plot number</option>
+                        <option value="phone_number" @selected($accountFormat === 'phone_number')>Phone number</option>
+                        <option value="id_number" @selected($accountFormat === 'id_number')>ID number</option>
+                        <option value="custom" @selected($accountFormat === 'custom')>Custom account</option>
+                    </select>
+                    @error('payment_account_format') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+                </label>
+                <label id="paymentAccountNumberWrap">
+                    Account number / prefix
+                    <input
+                        type="text"
+                        id="paymentAccountNumber"
+                        name="payment_account_number"
+                        value="{{ old('payment_account_number', $workspace->payment_account_number ?? '') }}"
+                        placeholder="e.g. 012345 or custom account"
+                    >
+                    @error('payment_account_number') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+                </label>
+            </div>
+            <p class="muted" style="margin-top:0.5rem;">
+                Account format controls what residents enter as the account number when paying via Paybill.
+            </p>
+
+            <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+                <label>
                     Passkey
                     <input type="text" name="mpesa_passkey" value="{{ old('mpesa_passkey', $workspace->mpesa_passkey ?? '') }}">
                     @error('mpesa_passkey') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
@@ -364,6 +392,9 @@
         const invoiceCloseBtns = invoiceModal?.querySelectorAll('[data-close-generate]') ?? [];
         const chargeSelect = document.getElementById('invoiceChargeSelect');
         const duePreview = document.getElementById('nextDueDatePreview');
+        const paymentAccountFormatEl = document.getElementById('paymentAccountFormat');
+        const paymentAccountNumberWrap = document.getElementById('paymentAccountNumberWrap');
+        const paymentAccountNumberInput = document.getElementById('paymentAccountNumber');
 
         const openInvoiceModal = () => {
             invoiceModal?.classList.add('open');
@@ -395,6 +426,21 @@
 
         chargeSelect?.addEventListener('change', updateDuePreview);
         updateDuePreview();
+
+        const syncPaymentAccountFields = () => {
+            if (!paymentAccountFormatEl) return;
+            const value = paymentAccountFormatEl.value || 'bank_account_unit';
+            const needsAccount = ['bank_account_unit', 'custom'].includes(value);
+            if (paymentAccountNumberWrap) {
+                paymentAccountNumberWrap.style.display = needsAccount ? '' : 'none';
+            }
+            if (paymentAccountNumberInput) {
+                paymentAccountNumberInput.disabled = !needsAccount;
+            }
+        };
+
+        paymentAccountFormatEl?.addEventListener('change', syncPaymentAccountFields);
+        syncPaymentAccountFields();
 
         @if ($errors->has('generate_invoices') || $errors->has('service_charge_id'))
             openInvoiceModal();

@@ -47,11 +47,12 @@ class ResidentController extends Controller
             ->when($selectedCategoryId && $selectedCategoryId !== 'uncategorized', fn ($query) => $query->where('resident_category_id', $selectedCategoryId))
             ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($inner) use ($search) {
-                    $inner
-                        ->where('name', 'like', '%' . $search . '%')
-                        ->orWhere('mobile_number', 'like', '%' . $search . '%')
-                        ->orWhere('plot_number', 'like', '%' . $search . '%')
-                        ->orWhere('email', 'like', '%' . $search . '%');
+                        $inner
+                            ->where('name', 'like', '%' . $search . '%')
+                            ->orWhere('mobile_number', 'like', '%' . $search . '%')
+                            ->orWhere('plot_number', 'like', '%' . $search . '%')
+                            ->orWhere('email', 'like', '%' . $search . '%')
+                            ->orWhere('id_number', 'like', '%' . $search . '%');
                 });
             })
             ->orderBy('name')
@@ -109,6 +110,7 @@ class ResidentController extends Controller
             'mobile_number' => ['nullable', 'string', 'max:40'],
             'email' => ['nullable', 'email', 'max:255'],
             'receipt_number' => ['nullable', 'string', 'max:50'],
+            'id_number' => ['nullable', 'string', 'max:50'],
             'resident_category_id' => [
                 'nullable',
                 Rule::exists('resident_categories', 'id')->where(fn ($query) => $query->where('business_id', $businessId)),
@@ -172,6 +174,7 @@ class ResidentController extends Controller
             'mobile_number' => ['nullable', 'string', 'max:40'],
             'email' => ['nullable', 'email', 'max:255'],
             'receipt_number' => ['nullable', 'string', 'max:50'],
+            'id_number' => ['nullable', 'string', 'max:50'],
             'resident_category_id' => [
                 'nullable',
                 Rule::exists('resident_categories', 'id')->where(fn ($query) => $query->where('business_id', $businessId)),

@@ -200,18 +200,43 @@ class MpesaWebhookController extends Controller
         }
 
         $billRef = Str::of($billRef)->trim()->squish()->value();
+        $digits = preg_replace('/\D+/', '', $billRef);
+        $phoneCandidates = [];
+        if ($digits !== '') {
+            $phoneCandidates[] = $digits;
+            if (str_starts_with($digits, '0')) {
+                $phoneCandidates[] = '254' . substr($digits, 1);
+            } elseif (str_starts_with($digits, '254')) {
+                $phoneCandidates[] = '0' . substr($digits, 3);
+            }
+        }
+        $phoneCandidates = array_values(array_unique(array_filter($phoneCandidates, fn ($value) => $value !== '')));
 
         $resident = Resident::query()
             ->withoutGlobalScopes()
             ->where('business_id', $businessId)
             ->where(function ($q) use ($billRef) {
                 $q->where('plot_number', $billRef)
-                    ->orWhere('receipt_number', $billRef);
+                    ->orWhere('receipt_number', $billRef)
+                    ->orWhere('id_number', $billRef)
+                    ->orWhere('mobile_number', $billRef);
             })
             ->first();
 
         if ($resident) {
             return $resident;
+        }
+
+        if (! empty($phoneCandidates)) {
+            $resident = Resident::query()
+                ->withoutGlobalScopes()
+                ->where('business_id', $businessId)
+                ->whereIn('mobile_number', $phoneCandidates)
+                ->first();
+
+            if ($resident) {
+                return $resident;
+            }
         }
 
         $plot = $this->extractPlotNumber($billRef);

@@ -309,6 +309,7 @@ class InvoiceController extends Controller
                 $skipped++;
                 continue;
             }
+            $accountReference = $business->paymentAccountReference($resident);
 
             $tokenMap = [
                 'name' => $resident?->name ?? 'Resident',
@@ -320,6 +321,8 @@ class InvoiceController extends Controller
                 'total' => number_format((float) $invoice->total, 2),
                 'balance' => number_format((float) $invoice->balance, 2),
                 'plot' => $resident?->plot_number ?? 'N/A',
+                'paybill' => $business->mpesa_paybill_number ?? '',
+                'account' => $accountReference ?? '',
             ];
 
             $resolvedMessage = $message !== '' ? $this->replaceTemplateTokens($message, $tokenMap) : $message;

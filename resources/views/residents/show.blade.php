@@ -42,6 +42,10 @@
                 <div class="muted" style="text-transform:uppercase;font-size:0.75rem;">Receipt</div>
                 <strong>{{ $resident->receipt_number ?? 'N/A' }}</strong>
             </div>
+            <div class="panel">
+                <div class="muted" style="text-transform:uppercase;font-size:0.75rem;">ID number</div>
+                <strong>{{ $resident->id_number ?? 'N/A' }}</strong>
+            </div>
         </div>
     </section>
 
@@ -171,6 +175,11 @@
                         <span>Receipt number</span>
                         <input type="text" name="receipt_number" value="{{ old('receipt_number', $resident->receipt_number) }}">
                         @error('receipt_number') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+                    </label>
+                    <label>
+                        <span>ID number</span>
+                        <input type="text" name="id_number" value="{{ old('id_number', $resident->id_number) }}">
+                        @error('id_number') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
                     </label>
                 </div>
 

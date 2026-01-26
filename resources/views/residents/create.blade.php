@@ -43,6 +43,12 @@
             </label>
 
             <label>
+                <span>ID number</span>
+                <input type="text" name="id_number" value="{{ old('id_number') }}">
+                @error('id_number') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+            </label>
+
+            <label>
                 <span>Resident category</span>
                 <select name="resident_category_id">
                     <option value="">Uncategorized</option>

@@ -29,7 +29,7 @@
                 type="search"
                 name="search"
                 value="{{ $search }}"
-                placeholder="Search by name, phone, plot, email"
+                placeholder="Search by name, phone, plot, email, ID"
             >
             <label style="display:grid;gap:0.25rem;">
                 <span class="muted" style="font-size:0.85rem;">Category</span>

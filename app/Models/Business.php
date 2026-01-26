@@ -36,6 +36,8 @@ class Business extends Model
         'mpesa_consumer_secret',
         'mpesa_stk_callback_url',
         'mpesa_default_service_charge_id',
+        'payment_account_format',
+        'payment_account_number',
         'enable_sms',
         'sms_provider',
         'sms_api_key',
@@ -139,5 +141,44 @@ class Business extends Model
             ->count();
 
         return ($current + max($additional, 0)) <= $limit;
+    }
+
+    public function paymentAccountReference(?Resident $resident = null): ?string
+    {
+        $format = trim((string) ($this->payment_account_format ?? ''));
+        if ($format === '') {
+            $format = 'bank_account_unit';
+        }
+
+        $accountNumber = trim((string) ($this->payment_account_number ?? ''));
+        $plotNumber = trim((string) ($resident?->plot_number ?? ''));
+        $mobileNumber = trim((string) ($resident?->mobile_number ?? ''));
+        $idNumber = trim((string) ($resident?->id_number ?? ''));
+
+        $reference = '';
+
+        switch ($format) {
+            case 'bank_account_unit':
+                if ($accountNumber !== '' && $plotNumber !== '') {
+                    $reference = $accountNumber . '-' . $plotNumber;
+                } else {
+                    $reference = $accountNumber !== '' ? $accountNumber : $plotNumber;
+                }
+                break;
+            case 'phone_number':
+                $reference = $mobileNumber;
+                break;
+            case 'id_number':
+                $reference = $idNumber;
+                break;
+            case 'custom':
+                $reference = $accountNumber;
+                break;
+            default:
+                $reference = $plotNumber !== '' ? $plotNumber : $accountNumber;
+                break;
+        }
+
+        return $reference !== '' ? $reference : null;
     }
 }

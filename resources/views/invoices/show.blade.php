@@ -19,6 +19,18 @@
             . ' is due on ' . $dueDateLabel
             . '. Total KES ' . number_format($invoice->total, 2)
             . '. Balance KES ' . number_format($invoice->balance, 2) . '.';
+        $paybill = trim((string) ($workspace?->mpesa_paybill_number ?? ''));
+        $accountReference = $workspace?->paymentAccountReference($invoice->resident);
+        $paymentParts = [];
+        if ($paybill !== '') {
+            $paymentParts[] = 'Paybill ' . $paybill;
+        }
+        if ($accountReference) {
+            $paymentParts[] = 'Acc ' . $accountReference;
+        }
+        if (! empty($paymentParts)) {
+            $messageDefault .= ' ' . implode(', ', $paymentParts) . '.';
+        }
     @endphp
     <section class="card">
         <div class="card-header">
