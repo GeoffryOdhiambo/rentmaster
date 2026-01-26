@@ -21,6 +21,7 @@ use App\Http\Controllers\CorePagesController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\ServiceChargeController;
 use App\Http\Controllers\SettingsController;
+use App\Http\Controllers\SettingsCommunicationsController;
 use App\Http\Controllers\SystemOptionController;
 use App\Http\Controllers\SystemPlanController;
 use App\Http\Controllers\ServiceChargeLandingController;
@@ -126,6 +127,9 @@ Route::middleware(['auth', 'set-business', 'tenant', 'tenant-user'])->group(func
     Route::post('/settings/mpesa', [SettingsMpesaController::class, 'update'])
         ->middleware('roles:owner,admin')
         ->name('settings.mpesa.update');
+    Route::post('/settings/communications', [SettingsCommunicationsController::class, 'update'])
+        ->middleware('roles:owner,admin')
+        ->name('settings.communications.update');
 
     Route::middleware(['subscription', 'onboarding'])->group(function () {
         Route::get('/onboarding', [OnboardingController::class, 'start'])->name('onboarding.start');

@@ -36,11 +36,25 @@ class Business extends Model
         'mpesa_consumer_secret',
         'mpesa_stk_callback_url',
         'mpesa_default_service_charge_id',
+        'enable_sms',
+        'sms_provider',
+        'sms_api_key',
+        'sms_username',
+        'sms_sender_id',
+        'enable_whatsapp',
+        'whatsapp_provider',
+        'whatsapp_token',
+        'whatsapp_phone_number',
+        'whatsapp_default_template',
+        'whatsapp_default_language',
+        'message_channel',
     ];
 
     protected $casts = [
         'trial_ends_at' => 'datetime',
         'onboarding_completed_at' => 'datetime',
+        'enable_sms' => 'boolean',
+        'enable_whatsapp' => 'boolean',
     ];
 
     public function users()

@@ -65,9 +65,15 @@ class CommunicationsController extends Controller
         $message = trim((string) ($data['message'] ?? ''));
         $templateName = trim((string) ($data['template_name'] ?? ''));
         $templateParamsRaw = trim((string) ($data['template_params'] ?? ''));
+        $defaultTemplate = trim((string) ($business->whatsapp_default_template ?? ''));
+        $defaultLanguage = trim((string) ($business->whatsapp_default_language ?? ''));
 
         if ($channel === 'sms' && $message === '') {
             return back()->withErrors(['message' => 'Message is required for SMS.'])->withInput();
+        }
+
+        if ($channel === 'whatsapp' && $templateName === '' && $defaultTemplate !== '') {
+            $templateName = $defaultTemplate;
         }
 
         if ($channel === 'whatsapp' && $templateName === '' && $message === '') {
@@ -94,6 +100,9 @@ class CommunicationsController extends Controller
             }
 
             $templateLanguage = trim((string) ($data['template_language'] ?? ''));
+            if ($templateLanguage === '' && $defaultLanguage !== '') {
+                $templateLanguage = $defaultLanguage;
+            }
             if ($templateLanguage !== '') {
                 $meta['template_language'] = $templateLanguage;
             }

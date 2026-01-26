@@ -53,7 +53,7 @@
                         id="commTemplateName"
                         type="text"
                         name="template_name"
-                        value="{{ old('template_name') }}"
+                        value="{{ old('template_name', $business->whatsapp_default_template ?? '') }}"
                         placeholder="e.g. service_charge_due"
                     >
                 </label>
@@ -62,7 +62,7 @@
                     <input
                         type="text"
                         name="template_language"
-                        value="{{ old('template_language', 'en_US') }}"
+                        value="{{ old('template_language', $business->whatsapp_default_language ?? 'en_US') }}"
                         placeholder="en_US"
                     >
                 </label>

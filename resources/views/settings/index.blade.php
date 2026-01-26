@@ -203,6 +203,108 @@
         </form>
     </section>
 
+    <section class="panel">
+        <div class="card-header">
+            <div>
+                <p class="eyebrow">Communications</p>
+                <h3 style="margin:0;">SMS & WhatsApp channels</h3>
+                <p class="muted">Connect Africa's Talking, TextSMS, or WhatsApp Cloud API for resident alerts.</p>
+            </div>
+        </div>
+
+        <form method="POST" action="{{ route('settings.communications.update') }}" style="display:grid;gap:1rem;margin-top:1.5rem;">
+            @csrf
+            <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+                <label>
+                    Enable SMS
+                    <select name="enable_sms">
+                        @php $smsEnabled = old('enable_sms', $workspace->enable_sms ?? false); @endphp
+                        <option value="0" @selected(! $smsEnabled)>Disabled</option>
+                        <option value="1" @selected($smsEnabled)>Enabled</option>
+                    </select>
+                    @error('enable_sms') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+                </label>
+                <label>
+                    SMS provider
+                    @php $smsProvider = old('sms_provider', $workspace->sms_provider ?? ''); @endphp
+                    <select name="sms_provider">
+                        <option value="">Select provider</option>
+                        <option value="africastalking" @selected($smsProvider === 'africastalking')>Africa's Talking</option>
+                        <option value="textsms" @selected($smsProvider === 'textsms')>TextSMS</option>
+                    </select>
+                    @error('sms_provider') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+                </label>
+                <label>
+                    SMS username / Partner ID
+                    <input type="text" name="sms_username" value="{{ old('sms_username', $workspace->sms_username ?? '') }}" placeholder="Africa's Talking username or TextSMS partnerID">
+                    @error('sms_username') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+                </label>
+                <label>
+                    SMS API key
+                    <input type="text" name="sms_api_key" value="{{ old('sms_api_key', $workspace->sms_api_key ?? '') }}" placeholder="API key">
+                    @error('sms_api_key') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+                </label>
+                <label>
+                    SMS sender ID / shortcode
+                    <input type="text" name="sms_sender_id" value="{{ old('sms_sender_id', $workspace->sms_sender_id ?? '') }}" placeholder="e.g. ESTATE or 12345">
+                    @error('sms_sender_id') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+                </label>
+            </div>
+
+            <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+                <label>
+                    Enable WhatsApp
+                    @php $whatsappEnabled = old('enable_whatsapp', $workspace->enable_whatsapp ?? false); @endphp
+                    <select name="enable_whatsapp">
+                        <option value="0" @selected(! $whatsappEnabled)>Disabled</option>
+                        <option value="1" @selected($whatsappEnabled)>Enabled</option>
+                    </select>
+                    @error('enable_whatsapp') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+                </label>
+                <label>
+                    WhatsApp provider
+                    <input type="text" name="whatsapp_provider" value="{{ old('whatsapp_provider', $workspace->whatsapp_provider ?? '') }}" placeholder="meta">
+                    @error('whatsapp_provider') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+                </label>
+                <label>
+                    WhatsApp token
+                    <input type="text" name="whatsapp_token" value="{{ old('whatsapp_token', $workspace->whatsapp_token ?? '') }}" placeholder="Permanent access token">
+                    @error('whatsapp_token') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+                </label>
+                <label>
+                    WhatsApp phone number ID
+                    <input type="text" name="whatsapp_phone_number" value="{{ old('whatsapp_phone_number', $workspace->whatsapp_phone_number ?? '') }}" placeholder="Phone number ID from Meta">
+                    @error('whatsapp_phone_number') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+                </label>
+                <label>
+                    Default WhatsApp template
+                    <input type="text" name="whatsapp_default_template" value="{{ old('whatsapp_default_template', $workspace->whatsapp_default_template ?? '') }}" placeholder="e.g. service_charge_due">
+                    @error('whatsapp_default_template') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+                </label>
+                <label>
+                    WhatsApp template language
+                    <input type="text" name="whatsapp_default_language" value="{{ old('whatsapp_default_language', $workspace->whatsapp_default_language ?? 'en_US') }}" placeholder="en_US">
+                    @error('whatsapp_default_language') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+                </label>
+                <label>
+                    Default channel
+                    @php $channelDefault = old('message_channel', $workspace->message_channel ?? 'sms'); @endphp
+                    <select name="message_channel">
+                        <option value="sms" @selected($channelDefault === 'sms')>SMS</option>
+                        <option value="whatsapp" @selected($channelDefault === 'whatsapp')>WhatsApp</option>
+                        <option value="both" @selected($channelDefault === 'both')>Both</option>
+                    </select>
+                    @error('message_channel') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+                </label>
+            </div>
+
+            <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+                <button type="submit" class="btn btn-primary">Save communications settings</button>
+                <a href="{{ route('communications.index') }}" class="btn btn-secondary">Open communications</a>
+            </div>
+        </form>
+    </section>
+
     <section class="panel" style="border-color: #fee2e2; background: #fff7f7;">
         <div class="card-header">
             <div>
