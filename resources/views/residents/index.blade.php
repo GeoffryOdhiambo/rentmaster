@@ -12,28 +12,41 @@
 @endphp
 
 @section('content')
-    <section class="card">
-        <div class="card-header">
+    <section class="card resident-directory residents-page">
+        <div class="resident-directory__header card-header">
             <div>
-                <h2 style="margin:0;">Resident directory</h2>
-                <p class="muted">{{ $count }} record{{ $count === 1 ? '' : 's' }}</p>
+                <p class="resident-directory__kicker">Resident directory</p>
+                <h2 class="resident-directory__title">Resident directory</h2>
+                <div class="resident-directory__meta">
+                    <span class="resident-count">{{ $count }} record{{ $count === 1 ? '' : 's' }}</span>
+                    <span class="resident-directory__hint">Search, filter, and manage households with clarity.</span>
+                </div>
             </div>
-            <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
-                <a class="btn btn-secondary" href="{{ route('residents.create') }}">+ Add member</a>
-                <button class="btn btn-secondary" type="button" id="openImportModal">Import from Excel</button>
+            <div class="resident-directory__actions">
+                <a class="btn btn-secondary resident-action-btn" href="{{ route('residents.create') }}">+ Add member</a>
+                <button class="btn btn-secondary resident-action-btn" type="button" id="openImportModal">Import from Excel</button>
             </div>
         </div>
 
-        <form class="search" action="{{ route('residents.index') }}" method="GET" style="display:flex;gap:0.6rem;flex-wrap:wrap;align-items:flex-end;">
-            <input
-                type="search"
-                name="search"
-                value="{{ $search }}"
-                placeholder="Search by name, phone, plot, email, ID"
-            >
-            <label style="display:grid;gap:0.25rem;">
-                <span class="muted" style="font-size:0.85rem;">Category</span>
-                <select name="resident_category_id" onchange="this.form.submit()" style="min-width:12rem;">
+        <form class="resident-filters" action="{{ route('residents.index') }}" method="GET">
+            <div class="resident-search">
+                <span class="resident-search__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" role="img" focusable="false">
+                        <path d="M15.5 14h-.79l-.28-.27a6 6 0 1 0-.71.71l.27.28v.79L20 20.5 21.5 19l-6-5zM10 15a5 5 0 1 1 0-10 5 5 0 0 1 0 10z" fill="currentColor"/>
+                    </svg>
+                </span>
+                <input
+                    type="search"
+                    name="search"
+                    value="{{ $search }}"
+                    placeholder="Search by name, phone, plot, email, or ID"
+                    aria-label="Search residents"
+                >
+            </div>
+
+            <label class="resident-filter">
+                <span>Category</span>
+                <select name="resident_category_id" onchange="this.form.submit()">
                     <option value="">All categories</option>
                     <option value="uncategorized" @selected($selectedCategoryId === 'uncategorized')>Uncategorized</option>
                     @foreach ($categories as $category)
@@ -42,9 +55,10 @@
                 </select>
                 @error('resident_category_id') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
             </label>
-            <button class="btn btn-secondary" type="submit">Search</button>
+
+            <button class="btn btn-secondary resident-search__button" type="submit">Search</button>
             @if ($hasSearch || $hasCategoryFilter)
-                <a href="{{ route('residents.index') }}" class="btn btn-primary" style="background:#0f172a;color:#fff;">Clear</a>
+                <a href="{{ route('residents.index') }}" class="btn btn-primary resident-clear">Clear</a>
             @endif
         </form>
 
@@ -67,7 +81,7 @@
                 @endif
             </p>
         @else
-            <div class="table-wrapper" style="margin-top:1rem;">
+            <div class="table-wrapper resident-table">
                 <table>
                     <thead>
                         <tr>
@@ -100,8 +114,8 @@
                                 <td data-label="Mobile">{{ $resident->mobile_number ?? 'N/A' }}</td>
                                 <td data-label="Email">{{ $resident->email ?? 'N/A' }}</td>
                                 <td>
-                                    <div style="display:flex;gap:0.5rem;justify-content:flex-end;flex-wrap:wrap;">
-                                        <a class="btn btn-secondary" href="{{ route('residents.show', $resident) }}">View</a>
+                                    <div class="resident-actions">
+                                        <a class="btn btn-secondary resident-action-btn" href="{{ route('residents.show', $resident) }}">View</a>
                                     </div>
                                 </td>
                             </tr>
@@ -112,6 +126,244 @@
         @endif
     </section>
 @endsection
+
+@push('styles')
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+        .residents-page {
+            position: relative;
+            overflow: hidden;
+            font-family: 'Space Grotesk', 'Segoe UI', sans-serif;
+            padding: 0;
+        }
+
+        .resident-directory {
+            border-radius: 26px;
+            border: 1px solid #e2e8f0;
+            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+            box-shadow: 0 28px 60px rgba(15, 23, 42, 0.08);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .resident-directory::before {
+            content: '';
+            position: absolute;
+            right: -120px;
+            top: -140px;
+            width: 320px;
+            height: 320px;
+            background: radial-gradient(circle at 30% 30%, rgba(14, 165, 233, 0.2), transparent 70%);
+            pointer-events: none;
+        }
+
+        .resident-directory::after {
+            content: '';
+            position: absolute;
+            left: -160px;
+            bottom: -180px;
+            width: 360px;
+            height: 360px;
+            background: radial-gradient(circle at 70% 40%, rgba(16, 185, 129, 0.18), transparent 70%);
+            pointer-events: none;
+        }
+
+        .resident-directory__header {
+            padding: 1.8rem 1.8rem 1.2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .resident-directory__kicker {
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            font-size: 0.75rem;
+            color: #0f172a;
+            opacity: 0.5;
+        }
+
+        .resident-directory__title {
+            margin: 0.3rem 0 0.4rem;
+            font-size: clamp(1.5rem, 2.4vw, 2.1rem);
+        }
+
+        .resident-directory__meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            align-items: center;
+        }
+
+        .resident-count {
+            background: #0f172a;
+            color: #fff;
+            padding: 0.3rem 0.85rem;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .resident-directory__hint {
+            color: #475569;
+            font-size: 0.95rem;
+        }
+
+        .resident-directory__actions {
+            display: flex;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .resident-action-btn {
+            border-radius: 999px;
+            box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.08);
+        }
+
+        .resident-filters {
+            margin: 0 1.8rem 1.2rem;
+            display: grid;
+            grid-template-columns: minmax(200px, 1.6fr) minmax(160px, 0.8fr) auto auto;
+            gap: 0.8rem;
+            align-items: end;
+            position: relative;
+            z-index: 1;
+        }
+
+        .resident-search {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 14px;
+            border: 1px solid #e2e8f0;
+            background: #fff;
+            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
+        }
+
+        .resident-search__icon {
+            width: 20px;
+            height: 20px;
+            color: #64748b;
+            display: inline-flex;
+        }
+
+        .resident-search__icon svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .resident-search input {
+            border: none;
+            padding: 0.6rem 0.4rem;
+            outline: none;
+            width: 100%;
+            font-size: 0.95rem;
+            background: transparent;
+        }
+
+        .resident-filter {
+            display: grid;
+            gap: 0.35rem;
+            font-size: 0.9rem;
+            color: #475569;
+        }
+
+        .resident-filter select {
+            background: #fff;
+            border-radius: 14px;
+            border: 1px solid #e2e8f0;
+            padding: 0.6rem 0.8rem;
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        .resident-search__button,
+        .resident-clear {
+            justify-self: start;
+            align-self: end;
+        }
+
+        .resident-clear {
+            background: #0f172a;
+            color: #fff;
+        }
+
+        .resident-table {
+            margin: 0 1.2rem 1.4rem;
+            background: #fff;
+            border-radius: 18px;
+            padding: 0.6rem 0.8rem;
+            border: 1px solid #e2e8f0;
+            position: relative;
+            z-index: 1;
+        }
+
+        .resident-table table {
+            margin-top: 0.4rem;
+        }
+
+        .resident-table thead {
+            background: transparent;
+        }
+
+        .resident-table th {
+            font-size: 0.72rem;
+            letter-spacing: 0.12em;
+            color: #64748b;
+        }
+
+        .resident-table tbody tr {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .resident-table tbody tr:hover {
+            background: #f8fafc;
+            box-shadow: inset 0 0 0 1px rgba(14, 165, 233, 0.15);
+        }
+
+        .resident-table th:last-child,
+        .resident-table td:last-child {
+            text-align: right;
+        }
+
+        .resident-actions {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        @media (max-width: 1024px) {
+            .resident-filters {
+                grid-template-columns: 1fr;
+                align-items: stretch;
+            }
+
+            .resident-search__button,
+            .resident-clear {
+                width: 100%;
+            }
+
+            .resident-directory__header,
+            .resident-filters,
+            .resident-table {
+                margin-left: 1.2rem;
+                margin-right: 1.2rem;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .resident-directory__header {
+                padding: 1.4rem;
+            }
+
+            .resident-count {
+                width: fit-content;
+            }
+        }
+    </style>
+@endpush
 
 @push('modals')
     <div class="modal" id="importModal" aria-hidden="true">
