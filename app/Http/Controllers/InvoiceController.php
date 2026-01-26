@@ -7,6 +7,7 @@ use App\Models\InvoiceItem;
 use App\Models\Resident;
 use App\Models\ServiceCharge;
 use App\Support\BusinessContext;
+use App\Support\CommunicationService;
 use App\Support\Billing\ServiceChargeInvoiceGenerator;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
@@ -85,6 +86,18 @@ class InvoiceController extends Controller
             ->orderBy('name')
             ->get();
 
+        $pendingCount = Invoice::query()
+            ->when($business, fn ($query) => $query->where('business_id', $business->id))
+            ->when($residentId, fn ($query) => $query->where('resident_id', $residentId))
+            ->when($serviceChargeId, function ($query) use ($serviceChargeId) {
+                $query->where(function ($query) use ($serviceChargeId) {
+                    $query->where('service_charge_id', $serviceChargeId)
+                        ->orWhereHas('items', fn ($items) => $items->where('service_charge_id', $serviceChargeId));
+                });
+            })
+            ->where('balance', '>', 0)
+            ->count();
+
         return view('invoices.index', [
             'invoices' => $invoices,
             'charges' => $charges,
@@ -93,6 +106,7 @@ class InvoiceController extends Controller
             'statusOptions' => $statusOptions,
             'selectedStatus' => $selectedStatus,
             'showClear' => $request->exists('resident_id') || $request->exists('service_charge_id') || $request->exists('status'),
+            'pendingCount' => $pendingCount,
             'navStats' => $this->navigationStats(),
         ]);
     }
@@ -214,6 +228,156 @@ class InvoiceController extends Controller
         ]);
     }
 
+    public function sendBulkMessage(Request $request): RedirectResponse
+    {
+        $business = BusinessContext::get() ?? $request->user()?->business;
+        abort_unless($business, 403, 'No workspace selected.');
+
+        $errorBag = trim((string) $request->input('error_bag', 'bulkInvoiceMessage'));
+
+        $data = $request->validateWithBag($errorBag, [
+            'channel' => ['required', 'in:sms,whatsapp'],
+            'message' => ['nullable', 'string', 'max:500'],
+            'template_name' => ['nullable', 'string', 'max:100'],
+            'template_language' => ['nullable', 'string', 'max:20'],
+            'template_params' => ['nullable', 'string', 'max:500'],
+            'service_charge_id' => [
+                'nullable',
+                Rule::exists('service_charges', 'id')->where(fn ($query) => $query->where('business_id', $business->id)),
+            ],
+            'resident_id' => [
+                'nullable',
+                Rule::exists('residents', 'id')->where(fn ($query) => $query->where('business_id', $business->id)),
+            ],
+        ]);
+
+        $channel = $data['channel'];
+        $message = trim((string) ($data['message'] ?? ''));
+        $templateName = trim((string) ($data['template_name'] ?? ''));
+        $templateParamsRaw = trim((string) ($data['template_params'] ?? ''));
+
+        $defaultTemplate = trim((string) ($business->whatsapp_default_template ?? ''));
+        $defaultLanguage = trim((string) ($business->whatsapp_default_language ?? ''));
+
+        if ($channel === 'whatsapp' && $templateName === '' && $defaultTemplate !== '') {
+            $templateName = $defaultTemplate;
+        }
+
+        if ($channel === 'sms' && $message === '') {
+            return back()->withErrors(['message' => 'Message is required for SMS.'], $errorBag)->withInput();
+        }
+
+        if ($channel === 'whatsapp' && $templateName === '' && $message === '') {
+            return back()->withErrors(['message' => 'Message or WhatsApp template name is required.'], $errorBag)->withInput();
+        }
+
+        if ($message === '' && $templateName !== '') {
+            $message = 'template:' . $templateName;
+        }
+
+        $invoiceQuery = Invoice::query()
+            ->with('resident')
+            ->where('business_id', $business->id)
+            ->when($data['resident_id'] ?? null, fn ($query, $id) => $query->where('resident_id', $id))
+            ->when($data['service_charge_id'] ?? null, function ($query, $serviceChargeId) {
+                $query->where(function ($query) use ($serviceChargeId) {
+                    $query->where('service_charge_id', $serviceChargeId)
+                        ->orWhereHas('items', fn ($items) => $items->where('service_charge_id', $serviceChargeId));
+                });
+            })
+            ->where('balance', '>', 0)
+            ->orderByDesc('issue_date')
+            ->orderByDesc('created_at');
+
+        $invoices = $invoiceQuery->get();
+        if ($invoices->isEmpty()) {
+            return back()->withErrors(['message' => 'No pending invoices found for those filters.'], $errorBag)->withInput();
+        }
+
+        $paramData = $this->parseTemplateParams($templateParamsRaw);
+
+        $sent = 0;
+        $failed = 0;
+        $skipped = 0;
+
+        $service = new CommunicationService();
+
+        foreach ($invoices as $invoice) {
+            $resident = $invoice->resident;
+            $recipient = trim((string) ($resident?->mobile_number ?? ''));
+            if ($recipient === '') {
+                $skipped++;
+                continue;
+            }
+
+            $tokenMap = [
+                'name' => $resident?->name ?? 'Resident',
+                'invoice_number' => $invoice->number,
+                'invoice' => $invoice->number,
+                'estate' => $business->name ?? config('app.name', 'EstateAdmin'),
+                'due_date' => optional($invoice->due_date)->format('d M Y') ?? '-',
+                'issue_date' => optional($invoice->issue_date)->format('d M Y') ?? '-',
+                'total' => number_format((float) $invoice->total, 2),
+                'balance' => number_format((float) $invoice->balance, 2),
+                'plot' => $resident?->plot_number ?? 'N/A',
+            ];
+
+            $resolvedMessage = $message !== '' ? $this->replaceTemplateTokens($message, $tokenMap) : $message;
+
+            $meta = [
+                'invoice_id' => $invoice->id,
+                'resident_id' => $invoice->resident_id,
+                'message_type' => 'bulk_invoice',
+            ];
+
+            if ($templateName !== '') {
+                $resolvedParams = $this->resolveTemplateParams($paramData, $tokenMap);
+                $meta = array_merge($meta, $resolvedParams['named']);
+                if (! empty($resolvedParams['ordered'])) {
+                    $meta['template_params'] = $resolvedParams['ordered'];
+                }
+                $meta['template_name'] = $templateName;
+                $meta['template_key'] = $templateName;
+
+                if ($resolvedMessage !== '') {
+                    $meta['message'] = $resolvedMessage;
+                }
+
+                $templateLanguage = trim((string) ($data['template_language'] ?? ''));
+                if ($templateLanguage === '' && $defaultLanguage !== '') {
+                    $templateLanguage = $defaultLanguage;
+                }
+                if ($templateLanguage !== '') {
+                    $meta['template_language'] = $templateLanguage;
+                }
+            }
+
+            $sendMessage = $resolvedMessage;
+            if ($sendMessage === '' && $templateName !== '') {
+                $sendMessage = 'template:' . $templateName;
+            }
+
+            $type = $channel === 'whatsapp' && $templateName !== '' ? 'template' : 'bulk';
+
+            $log = $service->send(
+                $business,
+                $channel,
+                $recipient,
+                $sendMessage,
+                $type,
+                array_filter($meta, fn ($value) => $value !== null && $value !== '')
+            );
+
+            if ($log->status === 'sent') {
+                $sent++;
+            } else {
+                $failed++;
+            }
+        }
+
+        return back()->with('status', "Bulk message complete: {$sent} sent, {$failed} failed, {$skipped} skipped.");
+    }
+
     public function generateForCharge(Request $request): RedirectResponse
     {
         $business = BusinessContext::get() ?? $request->user()?->business;
@@ -261,5 +425,64 @@ class InvoiceController extends Controller
         }
 
         return $prefix . str_pad((string) $sequence, 3, '0', STR_PAD_LEFT);
+    }
+
+    private function parseTemplateParams(string $raw): array
+    {
+        $raw = trim($raw);
+        if ($raw === '') {
+            return ['named' => [], 'ordered' => []];
+        }
+
+        $parts = array_values(array_filter(array_map('trim', explode(',', $raw)), fn ($v) => $v !== ''));
+        $named = [];
+        $ordered = [];
+
+        foreach ($parts as $part) {
+            if (str_contains($part, '=')) {
+                [$key, $value] = array_map('trim', explode('=', $part, 2));
+                if ($key !== '' && $value !== '') {
+                    $named[$key] = $value;
+                }
+                continue;
+            }
+
+            if (str_contains($part, ':')) {
+                [$key, $value] = array_map('trim', explode(':', $part, 2));
+                if ($key !== '' && $value !== '') {
+                    $named[$key] = $value;
+                }
+                continue;
+            }
+
+            $ordered[] = $part;
+        }
+
+        return ['named' => $named, 'ordered' => $ordered];
+    }
+
+    private function resolveTemplateParams(array $paramData, array $tokens): array
+    {
+        $named = [];
+        foreach ($paramData['named'] ?? [] as $key => $value) {
+            $named[$key] = $this->replaceTemplateTokens((string) $value, $tokens);
+        }
+
+        $ordered = [];
+        foreach ($paramData['ordered'] ?? [] as $value) {
+            $ordered[] = $this->replaceTemplateTokens((string) $value, $tokens);
+        }
+
+        return ['named' => $named, 'ordered' => $ordered];
+    }
+
+    private function replaceTemplateTokens(string $text, array $tokens): string
+    {
+        foreach ($tokens as $key => $value) {
+            $text = str_replace('{{' . $key . '}}', (string) $value, $text);
+            $text = str_replace('{{ ' . $key . ' }}', (string) $value, $text);
+        }
+
+        return $text;
     }
 }

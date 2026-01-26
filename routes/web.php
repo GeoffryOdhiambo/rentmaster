@@ -266,6 +266,9 @@ Route::middleware(['auth', 'set-business', 'tenant', 'tenant-user'])->group(func
         Route::post('/invoices', [InvoiceController::class, 'store'])->name('invoices.store');
         Route::get('/invoices/{invoice}', [InvoiceController::class, 'show'])->name('invoices.show');
         Route::get('/invoices/{invoice}/print', [InvoiceController::class, 'print'])->name('invoices.print');
+        Route::post('/invoices/bulk-message', [InvoiceController::class, 'sendBulkMessage'])
+            ->middleware('capability:communications,manage')
+            ->name('invoices.bulk-message');
         Route::post('/invoices/{invoice}/stk', [MpesaStkController::class, 'sendForInvoice'])
             ->middleware('capability:payments,manage')
             ->name('invoices.stk');
