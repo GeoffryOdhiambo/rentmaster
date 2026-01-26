@@ -102,7 +102,6 @@
                                 <td>
                                     <div style="display:flex;gap:0.5rem;justify-content:flex-end;flex-wrap:wrap;">
                                         <a class="btn btn-secondary" href="{{ route('residents.show', $resident) }}">View</a>
-                                        <a class="btn btn-secondary" href="{{ route('residents.show', $resident) }}?edit=1">Edit</a>
                                     </div>
                                 </td>
                             </tr>
