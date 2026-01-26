@@ -29,6 +29,9 @@ use App\Http\Controllers\ReconciliationController;
 use App\Http\Controllers\MpesaStkController;
 use App\Http\Controllers\MpesaTransactionController;
 use App\Http\Controllers\MpesaWebhookController;
+use App\Http\Controllers\CommunicationsController;
+use App\Http\Controllers\SmsTemplateController;
+use App\Http\Controllers\WhatsAppTemplateController;
 use App\Http\Controllers\SettingsMpesaController;
 use App\Http\Controllers\BillingController;
 use App\Http\Controllers\OnboardingController;
@@ -148,6 +151,31 @@ Route::middleware(['auth', 'set-business', 'tenant', 'tenant-user'])->group(func
 
         Route::get('/charges', [ServiceChargeController::class, 'index'])->name('charges.index');
         Route::post('/charges', [ServiceChargeController::class, 'store'])->name('charges.store');
+
+        Route::get('/communications', [CommunicationsController::class, 'index'])
+            ->middleware('capability:communications,view|manage')
+            ->name('communications.index');
+        Route::post('/communications/send', [CommunicationsController::class, 'send'])
+            ->middleware('capability:communications,manage')
+            ->name('communications.send');
+        Route::get('/communications/templates', [SmsTemplateController::class, 'index'])
+            ->middleware('capability:communications,view|manage')
+            ->name('communications.templates.index');
+        Route::post('/communications/templates', [SmsTemplateController::class, 'store'])
+            ->middleware('capability:communications,manage')
+            ->name('communications.templates.store');
+        Route::delete('/communications/templates/{smsTemplate}', [SmsTemplateController::class, 'destroy'])
+            ->middleware('capability:communications,manage')
+            ->name('communications.templates.destroy');
+        Route::get('/communications/whatsapp', [WhatsAppTemplateController::class, 'index'])
+            ->middleware('capability:communications,view|manage')
+            ->name('communications.whatsapp.index');
+        Route::post('/communications/whatsapp', [WhatsAppTemplateController::class, 'store'])
+            ->middleware('capability:communications,manage')
+            ->name('communications.whatsapp.store');
+        Route::delete('/communications/whatsapp/{whatsAppTemplate}', [WhatsAppTemplateController::class, 'destroy'])
+            ->middleware('capability:communications,manage')
+            ->name('communications.whatsapp.destroy');
 
         Route::get('/reports', [ReportController::class, 'index'])
             ->middleware('capability:reports,view|manage')

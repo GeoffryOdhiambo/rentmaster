@@ -48,6 +48,14 @@ class RoleCapabilities
                 'accountant' => 'Manage',
                 'viewer' => 'View',
             ],
+            'communications' => [
+                'owner' => 'Manage',
+                'admin' => 'Manage',
+                'client' => 'Manage',
+                'manager' => 'View',
+                'accountant' => 'View',
+                'viewer' => 'View',
+            ],
         ];
     }
 

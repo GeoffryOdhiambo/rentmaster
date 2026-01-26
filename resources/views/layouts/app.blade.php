@@ -657,6 +657,10 @@
                             <span>Payments</span>
                             <span class="menu-count">{{ $navStats['payments'] ?? 0 }}</span>
                         </a>
+                        <a href="{{ route('communications.index') }}" class="menu-item menu-item--plain {{ request()->routeIs('communications.*') ? 'active' : '' }}">
+                            <span>Communications</span>
+                            <span class="menu-count">&gt;</span>
+                        </a>
                         <a href="{{ route('mpesa.transactions.index') }}" class="menu-item menu-item--plain {{ request()->routeIs('mpesa.transactions.*') ? 'active' : '' }}">
                             <span>M-Pesa</span>
                             <span class="menu-count">&gt;</span>
