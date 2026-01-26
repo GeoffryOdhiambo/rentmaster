@@ -49,17 +49,18 @@
                             <td data-label="Status">{{ ucfirst($business->status) }}</td>
                             <td data-label="Trial ends">{{ optional($business->trial_ends_at)->format('M j, Y') ?? 'N/A' }}</td>
                             <td data-label="Actions">
-                                @if ($isActive)
-                                    <span class="status-pill status-pill--success">Active</span>
-                                @else
-                                    <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
-                                        <a class="btn btn-secondary" href="{{ route('businesses.show', $business) }}">View</a>
+                                <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
+                                    @if ($isActive)
+                                        <span class="status-pill status-pill--success">Active</span>
+                                    @endif
+                                    <a class="btn btn-secondary" href="{{ route('businesses.show', $business) }}">View</a>
+                                    @unless ($isActive)
                                         <form method="POST" action="{{ route('businesses.switch', $business) }}">
                                             @csrf
                                             <button class="btn btn-primary" type="submit">Manage</button>
                                         </form>
-                                    </div>
-                                @endif
+                                    @endunless
+                                </div>
                             </td>
                         </tr>
                     @empty
