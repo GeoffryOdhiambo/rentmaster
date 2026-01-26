@@ -6,6 +6,20 @@
 @section('page-subtitle', 'Issued ' . (optional($invoice->issue_date)->format('d M Y') ?? '-') . ' - Due ' . (optional($invoice->due_date)->format('d M Y') ?? '-'))
 
 @section('content')
+    @php
+        $workspace = $currentBusiness ?? auth()->user()?->business;
+        $defaultChannel = $workspace?->message_channel ?: 'sms';
+        if ($defaultChannel === 'both') {
+            $defaultChannel = 'sms';
+        }
+        $estateName = $workspace?->name ?? 'your estate';
+        $dueDateLabel = optional($invoice->due_date)->format('d M Y') ?? '-';
+        $messageDefault = 'Hello ' . $invoice->resident->name
+            . ', invoice ' . $invoice->number . ' for ' . $estateName
+            . ' is due on ' . $dueDateLabel
+            . '. Total KES ' . number_format($invoice->total, 2)
+            . '. Balance KES ' . number_format($invoice->balance, 2) . '.';
+    @endphp
     <section class="card">
         <div class="card-header">
             <div>
@@ -18,6 +32,7 @@
                     <button class="btn btn-primary" type="button" id="openPayNow">Pay now</button>
                     <button class="btn btn-secondary" type="button" id="openStkModal">Send STK</button>
                 @endif
+                <button class="btn btn-secondary" type="button" id="openInvoiceMessage">Send message</button>
                 <a class="btn btn-secondary" href="{{ route('invoices.print', $invoice) }}">Print</a>
             </div>
         </div>
@@ -198,6 +213,83 @@
             </form>
         </div>
     </div>
+
+    <div class="modal" id="invoiceMessageModal" aria-hidden="true">
+        <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="invoiceMessageTitle">
+            <button class="modal-close" type="button" data-close-invoice-message aria-label="Close invoice message modal">&times;</button>
+            <h2 class="modal-title" id="invoiceMessageTitle">Send invoice message</h2>
+            <p class="muted" style="margin-bottom:1rem;">
+                Invoice <strong>{{ $invoice->number }}</strong> &middot; Balance KES {{ number_format($invoice->balance, 2) }}
+            </p>
+
+            @if ($errors->hasBag('invoiceMessage'))
+                <div class="alert" style="margin-bottom:1rem;border-left-color:#f87171;background:#fef2f2;color:#b91c1c;">
+                    @foreach ($errors->getBag('invoiceMessage')->all() as $message)
+                        <div>{{ $message }}</div>
+                    @endforeach
+                </div>
+            @endif
+
+            <form method="POST" action="{{ route('communications.send') }}" style="display:grid;gap:0.8rem;">
+                @csrf
+                <input type="hidden" name="type" value="invoice">
+                <input type="hidden" name="invoice_id" value="{{ $invoice->id }}">
+                <input type="hidden" name="error_bag" value="invoiceMessage">
+                <input type="hidden" name="redirect_to" value="{{ route('invoices.show', $invoice) }}">
+
+                <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));">
+                    <label>
+                        <span>Channel</span>
+                        <select name="channel" id="invoiceMessageChannel">
+                            <option value="sms" @selected(old('channel', $defaultChannel) === 'sms')>SMS</option>
+                            <option value="whatsapp" @selected(old('channel', $defaultChannel) === 'whatsapp')>WhatsApp</option>
+                        </select>
+                    </label>
+                    <label>
+                        <span>Recipient (phone)</span>
+                        <input type="text" name="recipient" value="{{ old('recipient', $invoice->resident->mobile_number) }}" placeholder="2547XXXXXXXX" required>
+                    </label>
+                </div>
+
+                <div class="grid js-invoice-whatsapp" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));">
+                    <label>
+                        <span>WhatsApp template key (optional)</span>
+                        <input
+                            id="invoiceTemplateName"
+                            type="text"
+                            name="template_name"
+                            value="{{ old('template_name', $workspace->whatsapp_default_template ?? '') }}"
+                            placeholder="e.g. service_charge_due"
+                        >
+                    </label>
+                    <label>
+                        <span>Template language</span>
+                        <input type="text" name="template_language" value="{{ old('template_language', $workspace->whatsapp_default_language ?? 'en_US') }}" placeholder="en_US">
+                    </label>
+                </div>
+
+                <label class="js-invoice-whatsapp">
+                    <span>Template parameters (optional)</span>
+                    <input
+                        type="text"
+                        name="template_params"
+                        value="{{ old('template_params') }}"
+                        placeholder="name=John, amount=5000 or John, 5000"
+                    >
+                </label>
+
+                <label>
+                    <span>Message</span>
+                    <textarea id="invoiceMessageBody" name="message" rows="3" placeholder="Type the message">{{ old('message', $messageDefault) }}</textarea>
+                </label>
+
+                <div class="modal-actions">
+                    <button class="btn btn-secondary" type="button" data-close-invoice-message>Cancel</button>
+                    <button class="btn btn-primary" type="submit">Send message</button>
+                </div>
+            </form>
+        </div>
+    </div>
 @endpush
 
 @push('scripts')
@@ -209,6 +301,14 @@
         const stkModal = document.getElementById('stkModal');
         const openStkBtn = document.getElementById('openStkModal');
         const closeStkButtons = stkModal?.querySelectorAll('[data-close-stk]') ?? [];
+
+        const invoiceMessageModal = document.getElementById('invoiceMessageModal');
+        const openInvoiceMessageBtn = document.getElementById('openInvoiceMessage');
+        const closeInvoiceMessageButtons = invoiceMessageModal?.querySelectorAll('[data-close-invoice-message]') ?? [];
+        const invoiceChannelEl = document.getElementById('invoiceMessageChannel');
+        const invoiceTemplateEl = document.getElementById('invoiceTemplateName');
+        const invoiceMessageEl = document.getElementById('invoiceMessageBody');
+        const invoiceTemplateFields = invoiceMessageModal?.querySelectorAll('.js-invoice-whatsapp') ?? [];
 
         const open = (target) => {
             target?.classList.add('open');
@@ -224,6 +324,8 @@
         closePayButtons.forEach((btn) => btn.addEventListener('click', () => close(payModal)));
         openStkBtn?.addEventListener('click', () => open(stkModal));
         closeStkButtons.forEach((btn) => btn.addEventListener('click', () => close(stkModal)));
+        openInvoiceMessageBtn?.addEventListener('click', () => open(invoiceMessageModal));
+        closeInvoiceMessageButtons.forEach((btn) => btn.addEventListener('click', () => close(invoiceMessageModal)));
 
         payModal?.addEventListener('click', (event) => {
             if (event.target === payModal) {
@@ -237,12 +339,42 @@
             }
         });
 
+        invoiceMessageModal?.addEventListener('click', (event) => {
+            if (event.target === invoiceMessageModal) {
+                close(invoiceMessageModal);
+            }
+        });
+
+        const syncInvoiceTemplate = () => {
+            const isWhatsapp = invoiceChannelEl && invoiceChannelEl.value === 'whatsapp';
+            invoiceTemplateFields.forEach((field) => {
+                field.style.display = isWhatsapp ? '' : 'none';
+                const inputs = field.querySelectorAll('input, select, textarea');
+                inputs.forEach((input) => {
+                    input.disabled = !isWhatsapp;
+                });
+            });
+
+            const wantsTemplate = isWhatsapp && invoiceTemplateEl && invoiceTemplateEl.value.trim() !== '';
+            if (invoiceMessageEl) {
+                invoiceMessageEl.required = !isWhatsapp || !wantsTemplate;
+            }
+        };
+
+        invoiceChannelEl?.addEventListener('change', syncInvoiceTemplate);
+        invoiceTemplateEl?.addEventListener('input', syncInvoiceTemplate);
+        syncInvoiceTemplate();
+
         @if ($errors->any() && ! $errors->has('stk'))
             open(payModal);
         @endif
 
         @if ($errors->has('stk') || $errors->has('phone'))
             open(stkModal);
+        @endif
+
+        @if ($errors->hasBag('invoiceMessage'))
+            open(invoiceMessageModal);
         @endif
     </script>
 @endpush

@@ -51,7 +51,10 @@ class CommunicationsController extends Controller
         $business = BusinessContext::get() ?? $request->user()?->business;
         abort_unless($business, 403, 'No workspace selected.');
 
-        $data = $request->validate([
+        $errorBag = trim((string) $request->input('error_bag', ''));
+        $bagName = $errorBag !== '' ? $errorBag : 'default';
+
+        $rules = [
             'channel' => ['required', 'in:sms,whatsapp'],
             'recipient' => ['required', 'string', 'max:32'],
             'message' => ['nullable', 'string', 'max:500'],
@@ -59,17 +62,24 @@ class CommunicationsController extends Controller
             'template_name' => ['nullable', 'string', 'max:100'],
             'template_language' => ['nullable', 'string', 'max:20'],
             'template_params' => ['nullable', 'string', 'max:500'],
-        ]);
+            'invoice_id' => ['nullable', 'integer'],
+            'redirect_to' => ['nullable', 'string', 'max:2048'],
+        ];
+
+        $data = $errorBag !== ''
+            ? $request->validateWithBag($bagName, $rules)
+            : $request->validate($rules);
 
         $channel = $data['channel'];
         $message = trim((string) ($data['message'] ?? ''));
         $templateName = trim((string) ($data['template_name'] ?? ''));
         $templateParamsRaw = trim((string) ($data['template_params'] ?? ''));
+        $redirectTo = isset($data['redirect_to']) ? trim((string) $data['redirect_to']) : '';
         $defaultTemplate = trim((string) ($business->whatsapp_default_template ?? ''));
         $defaultLanguage = trim((string) ($business->whatsapp_default_language ?? ''));
 
         if ($channel === 'sms' && $message === '') {
-            return back()->withErrors(['message' => 'Message is required for SMS.'])->withInput();
+            return back()->withErrors(['message' => 'Message is required for SMS.'], $bagName)->withInput();
         }
 
         if ($channel === 'whatsapp' && $templateName === '' && $defaultTemplate !== '') {
@@ -77,7 +87,7 @@ class CommunicationsController extends Controller
         }
 
         if ($channel === 'whatsapp' && $templateName === '' && $message === '') {
-            return back()->withErrors(['message' => 'Message or WhatsApp template name is required.'])->withInput();
+            return back()->withErrors(['message' => 'Message or WhatsApp template name is required.'], $bagName)->withInput();
         }
 
         if ($message === '' && $templateName !== '') {
@@ -108,6 +118,10 @@ class CommunicationsController extends Controller
             }
         }
 
+        if (!empty($data['invoice_id'])) {
+            $meta['invoice_id'] = (int) $data['invoice_id'];
+        }
+
         $type = $data['type'] ?? 'single';
         if ($channel === 'whatsapp' && $templateName !== '') {
             $type = 'template';
@@ -117,7 +131,20 @@ class CommunicationsController extends Controller
         $log = $service->send($business, $channel, $data['recipient'], $message, $type, $meta);
 
         if ($log->status !== 'sent') {
-            return back()->withErrors(['message' => $log->response ?: 'Message could not be sent.'])->withInput();
+            return back()->withErrors(['message' => $log->response ?: 'Message could not be sent.'], $bagName)->withInput();
+        }
+
+        if ($redirectTo !== '') {
+            $requestHost = $request->getHost();
+            $redirectHost = parse_url($redirectTo, PHP_URL_HOST);
+
+            if ($redirectHost === null && str_starts_with($redirectTo, '/')) {
+                return redirect($redirectTo)->with('status', 'Message sent and logged.');
+            }
+
+            if ($redirectHost !== null && $requestHost !== '' && strcasecmp($redirectHost, $requestHost) === 0) {
+                return redirect()->to($redirectTo)->with('status', 'Message sent and logged.');
+            }
         }
 
         return redirect()
