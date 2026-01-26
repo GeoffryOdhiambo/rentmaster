@@ -128,7 +128,7 @@ Route::middleware(['auth', 'set-business', 'tenant', 'tenant-user'])->group(func
         ->middleware('roles:owner,admin')
         ->name('settings.mpesa.update');
     Route::post('/settings/communications', [SettingsCommunicationsController::class, 'update'])
-        ->middleware('roles:owner,admin')
+        ->middleware('capability:communications,manage')
         ->name('settings.communications.update');
 
     Route::middleware(['subscription', 'onboarding'])->group(function () {
