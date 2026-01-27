@@ -176,16 +176,6 @@
 
                 <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));">
                     <label>
-                        <span>Amount (KES)</span>
-                        <input type="number" min="0" step="0.01" name="amount" value="{{ old('amount', $resident->amount) }}">
-                        @error('amount') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
-                    </label>
-                    <label>
-                        <span>Receipt number</span>
-                        <input type="text" name="receipt_number" value="{{ old('receipt_number', $resident->receipt_number) }}">
-                        @error('receipt_number') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
-                    </label>
-                    <label>
                         <span>ID number</span>
                         <input type="text" name="id_number" value="{{ old('id_number', $resident->id_number) }}">
                         @error('id_number') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
