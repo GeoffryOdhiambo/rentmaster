@@ -37,6 +37,7 @@ class RoleCapabilities
             'reports' => [
                 'owner' => 'View',
                 'admin' => 'View',
+                'client' => 'View',
                 'manager' => 'View',
                 'accountant' => 'View',
                 'viewer' => 'View',
