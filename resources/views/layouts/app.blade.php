@@ -43,12 +43,25 @@
 
             .sidebar {
                 width: 280px;
-                background: #ffffff;
+                background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
                 border-right: 1px solid #e2e8f0;
                 padding: 1.5rem;
                 display: flex;
                 flex-direction: column;
                 gap: 1.2rem;
+                position: relative;
+                overflow: hidden;
+            }
+
+            .sidebar::before {
+                content: '';
+                position: absolute;
+                top: -220px;
+                right: -200px;
+                width: 360px;
+                height: 360px;
+                background: radial-gradient(circle at 30% 30%, rgba(14, 165, 233, 0.16), transparent 70%);
+                pointer-events: none;
             }
 
             .brand {
@@ -69,6 +82,9 @@
                 border-radius: 18px;
                 padding: 1.2rem;
                 background: #fefefe;
+                box-shadow: 0 18px 32px rgba(15, 23, 42, 0.06);
+                position: relative;
+                z-index: 1;
             }
 
             .workspace-card h2 {
@@ -105,18 +121,37 @@
 
             .menu {
                 display: grid;
-                gap: 0.3rem;
+                gap: 0.4rem;
                 width: 100%;
+                position: relative;
+                z-index: 1;
             }
 
             .menu-section {
-                margin-top: 0.8rem;
-                padding: 0.2rem 0.4rem;
+                margin-top: 0.9rem;
+                padding: 0.2rem 0.4rem 0.2rem 0.9rem;
                 text-transform: uppercase;
-                letter-spacing: 0.14em;
+                letter-spacing: 0.18em;
                 font-size: 0.7rem;
                 font-weight: 700;
                 color: #94a3b8;
+                position: relative;
+            }
+
+            .menu-section::before {
+                content: '';
+                position: absolute;
+                left: 0.4rem;
+                top: 50%;
+                width: 6px;
+                height: 6px;
+                border-radius: 999px;
+                background: #cbd5f5;
+                transform: translateY(-50%);
+            }
+
+            .menu-section:first-of-type {
+                margin-top: 0.2rem;
             }
 
             .menu-item {
@@ -124,11 +159,14 @@
                 justify-content: space-between;
                 align-items: center;
                 padding: 0.65rem 0.9rem;
-                border-radius: 12px;
+                border-radius: 14px;
                 text-decoration: none;
                 color: #0f172a;
                 font-weight: 600;
                 width: 100%;
+                border: 1px solid transparent;
+                background: transparent;
+                transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
             }
 
             .menu-item.menu-item--plain {
@@ -138,16 +176,33 @@
 
             .menu-item.active,
             .menu-item:hover {
-                background: #f1f5f9;
+                background: #ffffff;
+                border-color: rgba(15, 23, 42, 0.08);
+                box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+            }
+
+            .menu-item.active {
+                background: linear-gradient(90deg, rgba(14, 165, 233, 0.16), rgba(255, 255, 255, 0.95));
+                color: #0f172a;
+                border-color: rgba(14, 165, 233, 0.25);
+                box-shadow: inset 3px 0 0 #0ea5e9, 0 12px 24px rgba(15, 23, 42, 0.08);
+            }
+
+            .menu-item:hover {
+                transform: translateX(2px);
             }
 
             .menu-count {
                 font-size: 0.85rem;
-                color: #94a3b8;
+                color: #64748b;
                 margin-left: auto;
                 white-space: nowrap;
                 min-width: 2.2ch;
                 text-align: right;
+                background: #f1f5f9;
+                padding: 0.2rem 0.6rem;
+                border-radius: 999px;
+                font-weight: 600;
             }
 
             .sidebar-footer {
