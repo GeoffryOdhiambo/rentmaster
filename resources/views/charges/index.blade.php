@@ -31,6 +31,7 @@
                     <th>Amount</th>
                     <th>Frequency</th>
                     <th>Next due</th>
+                    <th>Penalty &amp; interest</th>
                     <th>Notes</th>
                     <th style="text-align:right;">Actions</th>
                 </tr>
@@ -42,10 +43,38 @@
                         <td data-label="Amount">KES {{ number_format((float) $charge->amount, 2) }}</td>
                         <td data-label="Frequency">{{ $charge->frequency_label }}</td>
                         <td data-label="Next due">{{ optional($charge->next_due_date)->format('d M Y') ?? 'Not scheduled' }}</td>
+                        <td data-label="Penalty &amp; interest">
+                            @php
+                                $lateFeeLabel = $charge->late_fee_type
+                                    ? ($charge->late_fee_type === 'percent'
+                                        ? rtrim(rtrim(number_format((float) $charge->late_fee_value, 2), '0'), '.') . '%'
+                                        : 'KES ' . number_format((float) $charge->late_fee_value, 2))
+                                    : 'None';
+                                $interestLabel = (float) $charge->interest_rate > 0
+                                    ? rtrim(rtrim(number_format((float) $charge->interest_rate, 2), '0'), '.') . '% / month'
+                                    : 'None';
+                                $graceLabel = max((int) $charge->late_fee_grace_days, (int) $charge->interest_grace_days);
+                            @endphp
+                            <div class="muted">Late fee: {{ $lateFeeLabel }}</div>
+                            <div class="muted">Interest: {{ $interestLabel }}</div>
+                            <div class="muted">Grace: {{ $graceLabel }} day{{ $graceLabel === 1 ? '' : 's' }}</div>
+                        </td>
                         <td data-label="Notes" class="muted">{{ $charge->description ?? 'No notes yet.' }}</td>
                         <td data-label="Actions" style="text-align:right;">
                             @php
-                                $chargePayload = $charge->only(['name', 'code', 'amount', 'frequency', 'next_due_date', 'description']);
+                                $chargePayload = $charge->only([
+                                    'name',
+                                    'code',
+                                    'amount',
+                                    'frequency',
+                                    'next_due_date',
+                                    'description',
+                                    'late_fee_type',
+                                    'late_fee_value',
+                                    'late_fee_grace_days',
+                                    'interest_rate',
+                                    'interest_grace_days',
+                                ]);
                                 $chargePayload['next_due_date'] = optional($charge->next_due_date)->toDateString();
                             @endphp
                             <button
@@ -60,7 +89,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="6" class="empty-state">No charges have been set up yet.</td>
+                        <td colspan="7" class="empty-state">No charges have been set up yet.</td>
                     </tr>
                 @endforelse
             </tbody>
@@ -112,6 +141,40 @@
                     <textarea name="description" placeholder="Add public guidance or accounting notes">{{ old('description') }}</textarea>
                     @error('description') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
                 </label>
+                <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));">
+                    <label>
+                        <span>Late fee type (optional)</span>
+                        <select name="late_fee_type">
+                            <option value="">No late fee</option>
+                            @foreach (\App\Models\ServiceCharge::LATE_FEE_TYPES as $value => $label)
+                                <option value="{{ $value }}" @selected(old('late_fee_type') === $value)>{{ $label }}</option>
+                            @endforeach
+                        </select>
+                        @error('late_fee_type') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+                    </label>
+                    <label>
+                        <span>Late fee value</span>
+                        <input type="number" min="0" step="0.01" name="late_fee_value" value="{{ old('late_fee_value', 0) }}">
+                        @error('late_fee_value') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+                    </label>
+                    <label>
+                        <span>Late fee grace (days)</span>
+                        <input type="number" min="0" step="1" name="late_fee_grace_days" value="{{ old('late_fee_grace_days', 0) }}">
+                        @error('late_fee_grace_days') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+                    </label>
+                </div>
+                <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));">
+                    <label>
+                        <span>Interest rate (% per month)</span>
+                        <input type="number" min="0" step="0.01" name="interest_rate" value="{{ old('interest_rate', 0) }}">
+                        @error('interest_rate') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+                    </label>
+                    <label>
+                        <span>Interest grace (days)</span>
+                        <input type="number" min="0" step="1" name="interest_grace_days" value="{{ old('interest_grace_days', 0) }}">
+                        @error('interest_grace_days') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+                    </label>
+                </div>
                 <div style="text-align:right;">
                     <button class="btn btn-primary" type="submit">Create charge</button>
                 </div>
@@ -156,6 +219,35 @@
                     <span>Description</span>
                     <textarea name="description" placeholder="Add public guidance or accounting notes"></textarea>
                 </label>
+                <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));">
+                    <label>
+                        <span>Late fee type (optional)</span>
+                        <select name="late_fee_type">
+                            <option value="">No late fee</option>
+                            @foreach (\App\Models\ServiceCharge::LATE_FEE_TYPES as $value => $label)
+                                <option value="{{ $value }}">{{ $label }}</option>
+                            @endforeach
+                        </select>
+                    </label>
+                    <label>
+                        <span>Late fee value</span>
+                        <input type="number" min="0" step="0.01" name="late_fee_value">
+                    </label>
+                    <label>
+                        <span>Late fee grace (days)</span>
+                        <input type="number" min="0" step="1" name="late_fee_grace_days">
+                    </label>
+                </div>
+                <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));">
+                    <label>
+                        <span>Interest rate (% per month)</span>
+                        <input type="number" min="0" step="0.01" name="interest_rate">
+                    </label>
+                    <label>
+                        <span>Interest grace (days)</span>
+                        <input type="number" min="0" step="1" name="interest_grace_days">
+                    </label>
+                </div>
                 <div style="text-align:right;">
                     <button class="btn btn-primary" type="submit">Save changes</button>
                 </div>
@@ -220,6 +312,11 @@
             const nextDueDateInput = field(editChargeForm, 'next_due_date');
             const descriptionInput = field(editChargeForm, 'description');
             const frequencySelect = field(editChargeForm, 'frequency');
+            const lateFeeTypeSelect = field(editChargeForm, 'late_fee_type');
+            const lateFeeValueInput = field(editChargeForm, 'late_fee_value');
+            const lateFeeGraceInput = field(editChargeForm, 'late_fee_grace_days');
+            const interestRateInput = field(editChargeForm, 'interest_rate');
+            const interestGraceInput = field(editChargeForm, 'interest_grace_days');
 
             if (nameInput) nameInput.value = payload.name || '';
             if (codeInput) codeInput.value = payload.code || '';
@@ -227,6 +324,11 @@
             if (nextDueDateInput) nextDueDateInput.value = payload.next_due_date ? payload.next_due_date.substring(0, 10) : '';
             if (descriptionInput) descriptionInput.value = payload.description || '';
             populateSelect(frequencySelect, payload.frequency || '');
+            populateSelect(lateFeeTypeSelect, payload.late_fee_type || '');
+            if (lateFeeValueInput) lateFeeValueInput.value = payload.late_fee_value ?? 0;
+            if (lateFeeGraceInput) lateFeeGraceInput.value = payload.late_fee_grace_days ?? 0;
+            if (interestRateInput) interestRateInput.value = payload.interest_rate ?? 0;
+            if (interestGraceInput) interestGraceInput.value = payload.interest_grace_days ?? 0;
             open(editChargeModal);
         };
 

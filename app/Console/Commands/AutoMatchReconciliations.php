@@ -175,22 +175,7 @@ class AutoMatchReconciliations extends Command
 
     protected function syncInvoiceBalance(Invoice $invoice): void
     {
-        if ((string) $invoice->status === 'closed') {
-            return;
-        }
-
-        $paid = Payment::query()
-            ->withoutGlobalScopes()
-            ->where('business_id', $invoice->business_id)
-            ->where('invoice_id', $invoice->id)
-            ->sum('amount');
-
-        $newBalance = max(0, (float) $invoice->total - (float) $paid);
-
-        $invoice->update([
-            'balance' => $newBalance,
-            'status' => $newBalance <= 0 ? 'closed' : 'pending',
-        ]);
+        $invoice->syncTotals();
     }
 
     protected function extractPlotNumber(?string $value): ?string

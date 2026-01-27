@@ -22,6 +22,10 @@ class ServiceCharge extends Model
         'annually' => 'Annually',
         'custom_schedule' => 'Custom schedule',
     ];
+    public const LATE_FEE_TYPES = [
+        'fixed' => 'Fixed amount',
+        'percent' => 'Percent of balance',
+    ];
 
     protected $fillable = [
         'business_id',
@@ -31,11 +35,20 @@ class ServiceCharge extends Model
         'next_due_date',
         'frequency',
         'description',
+        'late_fee_type',
+        'late_fee_value',
+        'late_fee_grace_days',
+        'interest_rate',
+        'interest_grace_days',
     ];
 
     protected $casts = [
         'amount' => 'decimal:2',
         'next_due_date' => 'date',
+        'late_fee_value' => 'decimal:2',
+        'late_fee_grace_days' => 'integer',
+        'interest_rate' => 'decimal:2',
+        'interest_grace_days' => 'integer',
     ];
 
     public function payments(): HasMany

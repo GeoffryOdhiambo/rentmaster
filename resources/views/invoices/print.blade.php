@@ -69,6 +69,27 @@
         </tbody>
     </table>
 
+    @if ($invoice->adjustments->isNotEmpty())
+        <table>
+            <thead>
+                <tr>
+                    <th>Adjustment</th>
+                    <th>Applied on</th>
+                    <th>Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach ($invoice->adjustments as $adjustment)
+                    <tr>
+                        <td>{{ \App\Models\InvoiceAdjustment::TYPES[$adjustment->type]['label'] ?? ucfirst($adjustment->type) }}{{ $adjustment->description ? ' - ' . $adjustment->description : '' }}</td>
+                        <td>{{ optional($adjustment->applied_on)->format('d M Y') ?? 'â€”' }}</td>
+                        <td>KES {{ number_format((float) $adjustment->amount, 2) }}</td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+    @endif
+
     <div class="totals">
         <div><strong>Total:</strong> KES {{ number_format($invoice->total, 2) }}</div>
         <div><strong>Balance:</strong> KES {{ number_format($invoice->balance, 2) }}</div>

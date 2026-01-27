@@ -124,19 +124,8 @@ class MpesaStkQueryService
 
             $transaction->update(['payment_id' => $payment->id]);
 
-                $paid = Payment::query()
-                    ->withoutGlobalScopes()
-                    ->where('business_id', $businessId)
-                    ->where('invoice_id', $invoice->id)
-                    ->sum('amount');
-
-                $newBalance = max(0, (float) $invoice->total - (float) $paid);
-
-                $invoice->update([
-                    'balance' => $newBalance,
-                    'status' => $newBalance <= 0 ? 'closed' : 'pending',
-                ]);
-            });
+            $invoice->syncTotals();
+        });
     }
 
     protected function settleSubscriptionInvoice(MpesaTransaction $transaction, int $subscriptionInvoiceId): void

@@ -220,12 +220,7 @@ class ReconciliationController extends Controller
                 if ($invoiceId) {
                     $invoice = $payment->invoice()->with('payments')->first();
                     if ($invoice) {
-                        $paid = $invoice->payments()->sum('amount');
-                        $newBalance = max(0, (float) $invoice->total - (float) $paid);
-                        $invoice->update([
-                            'balance' => $newBalance,
-                            'status' => $newBalance <= 0 ? 'closed' : 'pending',
-                        ]);
+                        $invoice->syncTotals();
                     }
                 }
             });
@@ -505,16 +500,7 @@ class ReconciliationController extends Controller
                     ->find($invoiceId);
 
                 if ($invoice) {
-                    $paid = Payment::query()
-                        ->withoutGlobalScopes()
-                        ->where('business_id', $businessId)
-                        ->where('invoice_id', $invoiceId)
-                        ->sum('amount');
-
-                    $invoice->update([
-                        'balance' => ($newBalance = max(0, (float) $invoice->total - (float) $paid)),
-                        'status' => $newBalance <= 0 ? 'closed' : 'pending',
-                    ]);
+                    $invoice->syncTotals();
                 }
             }
         });

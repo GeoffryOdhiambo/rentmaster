@@ -30,7 +30,7 @@ class DashboardController extends Controller
         $chargeQuery->where('business_id', $business->id);
 
         $collections = $paymentQuery->sum('amount');
-        $arrears = $invoiceQuery->sum('balance');
+        $arrears = (clone $invoiceQuery)->where('balance', '>', 0)->sum('balance');
         $paymentsCount = $paymentQuery->count();
         $invoiceCount = $invoiceQuery->count();
         $residentCount = $residentQuery->count();

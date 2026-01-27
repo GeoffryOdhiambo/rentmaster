@@ -198,6 +198,7 @@ class InvoiceController extends Controller
         ]);
 
         $invoice->items()->createMany($lineItems->map(fn ($item) => ['business_id' => $businessId] + $item)->all());
+        $invoice->syncTotals();
 
         return redirect()
             ->route('invoices.show', $invoice)
@@ -206,7 +207,7 @@ class InvoiceController extends Controller
 
     public function show(Invoice $invoice): View
     {
-        $invoice->load(['resident', 'items.serviceCharge', 'payments']);
+        $invoice->load(['resident', 'items.serviceCharge', 'payments', 'adjustments']);
 
         return view('invoices.show', [
             'invoice' => $invoice,
@@ -220,7 +221,7 @@ class InvoiceController extends Controller
 
     public function print(Invoice $invoice): View
     {
-        $invoice->load(['resident', 'items.serviceCharge']);
+        $invoice->load(['resident', 'items.serviceCharge', 'adjustments']);
 
         return view('invoices.print', [
             'invoice' => $invoice,

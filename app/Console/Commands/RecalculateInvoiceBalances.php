@@ -3,7 +3,6 @@
 namespace App\Console\Commands;
 
 use App\Models\Invoice;
-use App\Models\Payment;
 use Illuminate\Console\Command;
 
 class RecalculateInvoiceBalances extends Command
@@ -26,18 +25,15 @@ class RecalculateInvoiceBalances extends Command
 
         $query->chunkById(200, function ($invoices) use (&$updated): void {
             foreach ($invoices as $invoice) {
-                $paid = Payment::query()
-                    ->where('business_id', $invoice->business_id)
-                    ->where('invoice_id', $invoice->id)
-                    ->sum('amount');
+                $totals = $invoice->calculateTotals();
 
-                $newBalance = max(0, (float) $invoice->total - (float) $paid);
-                $newStatus = $newBalance <= 0 ? 'closed' : 'pending';
-
-                if ((float) $invoice->balance !== $newBalance || (string) $invoice->status !== (string) $newStatus) {
+                if ((float) $invoice->total !== (float) $totals['total']
+                    || (float) $invoice->balance !== (float) $totals['balance']
+                    || (string) $invoice->status !== (string) $totals['status']) {
                     $invoice->update([
-                        'balance' => $newBalance,
-                        'status' => $newStatus,
+                        'total' => $totals['total'],
+                        'balance' => $totals['balance'],
+                        'status' => $totals['status'],
                     ]);
                     $updated++;
                 }

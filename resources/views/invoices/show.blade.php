@@ -65,6 +65,12 @@
         </div>
     </section>
 
+    @php
+        $itemsTotal = $invoice->items->sum('line_total');
+        $adjustmentsTotal = $invoice->adjustments->sum('amount');
+        $canManagePayments = \App\Support\RoleCapabilities::allows(auth()->user()?->role, 'payments', ['manage']);
+    @endphp
+
     <section class="card">
         <div class="card-header">
             <h2 style="margin:0;">Line items</h2>
@@ -98,9 +104,107 @@
             </table>
         </div>
         <div class="totals" style="text-align:right;margin-top:1rem;">
+            <div><strong>Items total:</strong> KES {{ number_format($itemsTotal, 2) }}</div>
+            @if ((float) $adjustmentsTotal !== 0.0)
+                <div><strong>Adjustments:</strong> KES {{ number_format($adjustmentsTotal, 2) }}</div>
+            @endif
             <div><strong>Total:</strong> KES {{ number_format($invoice->total, 2) }}</div>
             <div class="muted">Balance: KES {{ number_format($invoice->balance, 2) }}</div>
         </div>
+    </section>
+
+    <section class="card">
+        <div class="card-header">
+            <div>
+                <h2 style="margin:0;">Adjustments</h2>
+                <p class="muted">Penalties, interest, waivers, discounts, credits, or refunds applied to this invoice.</p>
+            </div>
+        </div>
+        @if ($invoice->adjustments->isEmpty())
+            <p class="muted">No adjustments have been applied yet.</p>
+        @else
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Type</th>
+                            <th>Description</th>
+                            <th>Amount</th>
+                            @if ($canManagePayments)
+                                <th></th>
+                            @endif
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($invoice->adjustments as $adjustment)
+                            <tr>
+                                <td data-label="Date">{{ optional($adjustment->applied_on)->format('d M Y') ?? '-' }}</td>
+                                <td data-label="Type">{{ \App\Models\InvoiceAdjustment::TYPES[$adjustment->type]['label'] ?? ucfirst($adjustment->type) }}</td>
+                                <td data-label="Description">{{ $adjustment->description ?? '—' }}</td>
+                                <td data-label="Amount">KES {{ number_format((float) $adjustment->amount, 2) }}</td>
+                                @if ($canManagePayments)
+                                    <td data-label="Actions" style="text-align:right;">
+                                        @if ($adjustment->source === 'manual')
+                                            <form method="POST" action="{{ route('invoices.adjustments.destroy', [$invoice, $adjustment]) }}">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button class="btn btn-secondary btn-sm" type="submit">Remove</button>
+                                            </form>
+                                        @else
+                                            <span class="muted">Auto</span>
+                                        @endif
+                                    </td>
+                                @endif
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @endif
+
+        @if ($canManagePayments)
+            <div style="margin-top:1rem;">
+                @if ($errors->has('adjustment'))
+                    <div class="alert" style="margin-bottom:1rem;border-left-color:#f87171;background:#fef2f2;color:#b91c1c;">
+                        {{ $errors->first('adjustment') }}
+                    </div>
+                @endif
+                <form method="POST" action="{{ route('invoices.adjustments.store', $invoice) }}" style="display:grid;gap:0.8rem;">
+                    @csrf
+                    <input type="hidden" name="redirect_to" value="{{ route('invoices.show', $invoice) }}">
+                    <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));">
+                        <label>
+                            <span>Type</span>
+                            <select name="type" required>
+                                @foreach (\App\Models\InvoiceAdjustment::TYPES as $value => $meta)
+                                    <option value="{{ $value }}" @selected(old('type') === $value)>{{ $meta['label'] }}</option>
+                                @endforeach
+                            </select>
+                            @error('type') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+                        </label>
+                        <label>
+                            <span>Amount (KES)</span>
+                            <input type="number" min="0.01" step="0.01" name="amount" value="{{ old('amount') }}" required>
+                            @error('amount') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+                        </label>
+                        <label>
+                            <span>Applied on</span>
+                            <input type="date" name="applied_on" value="{{ old('applied_on', now()->toDateString()) }}">
+                            @error('applied_on') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+                        </label>
+                    </div>
+                    <label>
+                        <span>Description (optional)</span>
+                        <input type="text" name="description" value="{{ old('description') }}" placeholder="Optional note">
+                        @error('description') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+                    </label>
+                    <div style="text-align:right;">
+                        <button class="btn btn-primary" type="submit">Add adjustment</button>
+                    </div>
+                </form>
+            </div>
+        @endif
     </section>
 
     <section class="card">

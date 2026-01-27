@@ -47,8 +47,46 @@ class Invoice extends Model
         return $this->hasMany(InvoiceItem::class);
     }
 
+    public function adjustments(): HasMany
+    {
+        return $this->hasMany(InvoiceAdjustment::class);
+    }
+
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class);
+    }
+
+    /**
+     * @return array{items_total:float,adjustments_total:float,paid_total:float,total:float,balance:float,status:string}
+     */
+    public function calculateTotals(): array
+    {
+        $itemsTotal = (float) $this->items()->sum('line_total');
+        $adjustmentsTotal = (float) $this->adjustments()->sum('amount');
+        $total = $itemsTotal + $adjustmentsTotal;
+        $paid = (float) $this->payments()->sum('amount');
+        $balance = $total - $paid;
+        $status = $balance > 0 ? 'pending' : 'closed';
+
+        return [
+            'items_total' => $itemsTotal,
+            'adjustments_total' => $adjustmentsTotal,
+            'paid_total' => $paid,
+            'total' => $total,
+            'balance' => $balance,
+            'status' => $status,
+        ];
+    }
+
+    public function syncTotals(): void
+    {
+        $totals = $this->calculateTotals();
+
+        $this->update([
+            'total' => $totals['total'],
+            'balance' => $totals['balance'],
+            'status' => $totals['status'],
+        ]);
     }
 }

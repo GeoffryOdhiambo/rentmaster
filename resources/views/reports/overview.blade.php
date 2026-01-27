@@ -38,6 +38,12 @@
                 <p class="muted">Compare what each household has been billed versus paid, with balances highlighted.</p>
                 <span class="tag" style="margin-top:1rem;">View statements</span>
             </a>
+            <a class="panel" href="{{ route('reports.arrears.aging') }}" style="text-decoration:none;color:inherit;border:1px solid #e2e8f0;box-shadow:0 10px 20px rgba(15,23,42,0.05);">
+                <p class="eyebrow" style="margin:0;color:#94a3b8;">Arrears</p>
+                <h3 style="margin:0.4rem 0;">Arrears aging</h3>
+                <p class="muted">Break down overdue balances into 0–30, 31–60, 61–90, and 90+ buckets.</p>
+                <span class="tag" style="margin-top:1rem;">View aging</span>
+            </a>
         </div>
     </section>
 @endsection

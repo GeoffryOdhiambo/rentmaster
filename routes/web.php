@@ -5,6 +5,7 @@ use App\Http\Controllers\BusinessController;
 use App\Http\Controllers\BusinessUserController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InvoiceController;
+use App\Http\Controllers\InvoiceAdjustmentController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ReportController;
@@ -190,12 +191,27 @@ Route::middleware(['auth', 'set-business', 'tenant', 'tenant-user'])->group(func
         Route::get('/reports/invoices/monthly', [ReportController::class, 'monthlyInvoices'])
             ->middleware('capability:reports,view|manage')
             ->name('reports.invoices.monthly');
+        Route::get('/reports/invoices/monthly/export', [ReportController::class, 'exportMonthlyInvoices'])
+            ->middleware('capability:reports,view|manage')
+            ->name('reports.invoices.monthly.export');
         Route::get('/reports/payments/monthly', [ReportController::class, 'monthlyPayments'])
             ->middleware('capability:reports,view|manage')
             ->name('reports.payments.monthly');
+        Route::get('/reports/payments/monthly/export', [ReportController::class, 'exportMonthlyPayments'])
+            ->middleware('capability:reports,view|manage')
+            ->name('reports.payments.monthly.export');
         Route::get('/reports/residents/statements', [ReportController::class, 'residentStatements'])
             ->middleware('capability:reports,view|manage')
             ->name('reports.residents.statements');
+        Route::get('/reports/residents/statements/export', [ReportController::class, 'exportResidentStatements'])
+            ->middleware('capability:reports,view|manage')
+            ->name('reports.residents.statements.export');
+        Route::get('/reports/arrears/aging', [ReportController::class, 'arrearsAging'])
+            ->middleware('capability:reports,view|manage')
+            ->name('reports.arrears.aging');
+        Route::get('/reports/arrears/aging/export', [ReportController::class, 'exportArrearsAging'])
+            ->middleware('capability:reports,view|manage')
+            ->name('reports.arrears.aging.export');
         Route::post('/reports/entries', [ReportController::class, 'store'])
             ->middleware('capability:ledger,manage')
             ->name('reports.entries.store');
@@ -272,6 +288,12 @@ Route::middleware(['auth', 'set-business', 'tenant', 'tenant-user'])->group(func
         Route::post('/invoices/{invoice}/stk', [MpesaStkController::class, 'sendForInvoice'])
             ->middleware('capability:payments,manage')
             ->name('invoices.stk');
+        Route::post('/invoices/{invoice}/adjustments', [InvoiceAdjustmentController::class, 'store'])
+            ->middleware('capability:payments,manage')
+            ->name('invoices.adjustments.store');
+        Route::delete('/invoices/{invoice}/adjustments/{adjustment}', [InvoiceAdjustmentController::class, 'destroy'])
+            ->middleware('capability:payments,manage')
+            ->name('invoices.adjustments.destroy');
         Route::post('/invoices/generate', [InvoiceController::class, 'generateForCharge'])->name('invoices.generate');
 
         Route::get('/users', [BusinessUserController::class, 'index'])

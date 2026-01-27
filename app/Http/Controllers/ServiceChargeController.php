@@ -40,6 +40,11 @@ class ServiceChargeController extends Controller
             'next_due_date' => ['required', 'date'],
             'frequency' => ['nullable', Rule::in(array_keys(ServiceCharge::FREQUENCY_OPTIONS))],
             'description' => ['nullable', 'string'],
+            'late_fee_type' => ['nullable', Rule::in(array_keys(ServiceCharge::LATE_FEE_TYPES))],
+            'late_fee_value' => ['nullable', 'numeric', 'min:0'],
+            'late_fee_grace_days' => ['nullable', 'integer', 'min:0'],
+            'interest_rate' => ['nullable', 'numeric', 'min:0'],
+            'interest_grace_days' => ['nullable', 'integer', 'min:0'],
         ]);
 
         $data['code'] = $data['code'] ?: uniqid('charge_');
@@ -52,6 +57,11 @@ class ServiceChargeController extends Controller
             'next_due_date' => $data['next_due_date'],
             'frequency' => $data['frequency'],
             'description' => $data['description'] ?? null,
+            'late_fee_type' => $data['late_fee_type'] ?? null,
+            'late_fee_value' => $data['late_fee_value'] ?? 0,
+            'late_fee_grace_days' => $data['late_fee_grace_days'] ?? 0,
+            'interest_rate' => $data['interest_rate'] ?? 0,
+            'interest_grace_days' => $data['interest_grace_days'] ?? 0,
         ]);
 
         return redirect()
@@ -77,6 +87,11 @@ class ServiceChargeController extends Controller
             'next_due_date' => ['required', 'date'],
             'frequency' => ['nullable', Rule::in(array_keys(ServiceCharge::FREQUENCY_OPTIONS))],
             'description' => ['nullable', 'string'],
+            'late_fee_type' => ['nullable', Rule::in(array_keys(ServiceCharge::LATE_FEE_TYPES))],
+            'late_fee_value' => ['nullable', 'numeric', 'min:0'],
+            'late_fee_grace_days' => ['nullable', 'integer', 'min:0'],
+            'interest_rate' => ['nullable', 'numeric', 'min:0'],
+            'interest_grace_days' => ['nullable', 'integer', 'min:0'],
         ]);
 
         $serviceCharge->update([
@@ -86,6 +101,11 @@ class ServiceChargeController extends Controller
             'next_due_date' => $data['next_due_date'],
             'frequency' => $data['frequency'],
             'description' => $data['description'] ?? null,
+            'late_fee_type' => $data['late_fee_type'] ?? null,
+            'late_fee_value' => $data['late_fee_value'] ?? 0,
+            'late_fee_grace_days' => $data['late_fee_grace_days'] ?? 0,
+            'interest_rate' => $data['interest_rate'] ?? 0,
+            'interest_grace_days' => $data['interest_grace_days'] ?? 0,
         ]);
 
         return redirect()

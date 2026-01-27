@@ -108,12 +108,7 @@ class PaymentController extends Controller
             if ($invoice) {
                 abort_unless((string) $invoice->status !== 'closed', 422, 'Invoice is closed.');
                 abort_unless((int) $invoice->resident_id === (int) $payment->resident_id, 422, 'Payment resident does not match the invoice resident.');
-                $paid = $invoice->payments()->sum('amount');
-                $newBalance = max(0, (float) $invoice->total - (float) $paid);
-                $invoice->update([
-                    'balance' => $newBalance,
-                    'status' => $newBalance <= 0 ? 'closed' : 'pending',
-                ]);
+                $invoice->syncTotals();
             }
         }
 

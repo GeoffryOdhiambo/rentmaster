@@ -154,18 +154,7 @@ class MpesaWebhookController extends Controller
             ]);
 
             if ($invoice) {
-                $paid = Payment::query()
-                    ->withoutGlobalScopes()
-                    ->where('business_id', $business->id)
-                    ->where('invoice_id', $invoice->id)
-                    ->sum('amount');
-
-                $newBalance = max(0, (float) $invoice->total - (float) $paid);
-
-                $invoice->update([
-                    'balance' => $newBalance,
-                    'status' => $newBalance <= 0 ? 'closed' : 'pending',
-                ]);
+                $invoice->syncTotals();
             }
         });
 
