@@ -50,6 +50,7 @@ class ResidentController extends Controller
                         $inner
                             ->where('name', 'like', '%' . $search . '%')
                             ->orWhere('mobile_number', 'like', '%' . $search . '%')
+                            ->orWhere('alternative_phone', 'like', '%' . $search . '%')
                             ->orWhere('plot_number', 'like', '%' . $search . '%')
                             ->orWhere('email', 'like', '%' . $search . '%')
                             ->orWhere('id_number', 'like', '%' . $search . '%');
@@ -108,6 +109,7 @@ class ResidentController extends Controller
             'amount' => ['nullable', 'numeric', 'min:0'],
             'plot_number' => ['nullable', 'string', 'max:100'],
             'mobile_number' => ['nullable', 'string', 'max:40'],
+            'alternative_phone' => ['nullable', 'string', 'max:40'],
             'email' => ['nullable', 'email', 'max:255'],
             'receipt_number' => ['nullable', 'string', 'max:50'],
             'id_number' => ['nullable', 'string', 'max:50'],
@@ -172,6 +174,7 @@ class ResidentController extends Controller
             'amount' => ['nullable', 'numeric', 'min:0'],
             'plot_number' => ['nullable', 'string', 'max:100'],
             'mobile_number' => ['nullable', 'string', 'max:40'],
+            'alternative_phone' => ['nullable', 'string', 'max:40'],
             'email' => ['nullable', 'email', 'max:255'],
             'receipt_number' => ['nullable', 'string', 'max:50'],
             'id_number' => ['nullable', 'string', 'max:50'],

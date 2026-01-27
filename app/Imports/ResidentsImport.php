@@ -39,6 +39,7 @@ class ResidentsImport implements ToCollection, WithHeadingRow, SkipsEmptyRows, W
             $receiptNumber = $this->stringValue($row['receipt_no'] ?? $row['receipt_number'] ?? null);
             $idNumber = $this->stringValue($row['id_number'] ?? $row['id_no'] ?? $row['national_id'] ?? null);
             $plotNumber = $this->stringValue($row['plot_number'] ?? null);
+            $alternativePhone = $this->stringValue($row['alternative_phone'] ?? $row['alt_phone'] ?? $row['alternate_phone'] ?? $row['alternative_mobile'] ?? $row['alternate_mobile'] ?? $row['mobile_2'] ?? null);
 
             if ($receiptNumber) {
                 $match = ['receipt_number' => $receiptNumber];
@@ -64,6 +65,7 @@ class ResidentsImport implements ToCollection, WithHeadingRow, SkipsEmptyRows, W
                 'amount' => $this->numericValue($row['amount'] ?? null),
                 'plot_number' => $plotNumber,
                 'mobile_number' => $this->stringValue($row['mobile_no'] ?? $row['mobile'] ?? $row['mobile_number'] ?? null),
+                'alternative_phone' => $alternativePhone,
                 'email' => $this->stringValue($row['email'] ?? null),
                 'receipt_number' => $receiptNumber,
                 'id_number' => $idNumber,

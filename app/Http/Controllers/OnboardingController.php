@@ -170,6 +170,7 @@ class OnboardingController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'plot_number' => ['nullable', 'string', 'max:100'],
             'mobile_number' => ['nullable', 'string', 'max:40'],
+            'alternative_phone' => ['nullable', 'string', 'max:40'],
             'email' => ['nullable', 'email', 'max:255'],
         ]);
 
@@ -178,6 +179,7 @@ class OnboardingController extends Controller
             'name' => $data['name'],
             'plot_number' => $data['plot_number'] ?? null,
             'mobile_number' => $data['mobile_number'] ?? null,
+            'alternative_phone' => $data['alternative_phone'] ?? null,
             'email' => $data['email'] ?? null,
             'amount' => 0,
         ]);
@@ -250,4 +252,3 @@ class OnboardingController extends Controller
             ->with('status', 'Nice! You recorded your first contribution.');
     }
 }
-

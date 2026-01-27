@@ -37,6 +37,11 @@
                     @error('mobile_number') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
                 </label>
                 <label>
+                    <span>Alternative phone (optional)</span>
+                    <input type="text" name="alternative_phone" value="{{ old('alternative_phone') }}" placeholder="e.g. 0700 123 456">
+                    @error('alternative_phone') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+                </label>
+                <label>
                     <span>Email (optional)</span>
                     <input type="email" name="email" value="{{ old('email') }}" placeholder="e.g. member@example.com">
                     @error('email') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
@@ -50,4 +55,3 @@
         </form>
     </section>
 @endsection
-

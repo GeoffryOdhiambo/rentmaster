@@ -13,7 +13,38 @@
             $bulkDefaultChannel = 'sms';
         }
         $bulkMessageDefault = 'Hello {{name}}, invoice {{invoice_number}} for {{estate}} is due on {{due_date}}. Balance KES {{balance}}.';
+        $invoiceCount = $invoices->count();
+        $pendingCountLocal = $invoices->filter(fn ($invoice) => (float) $invoice->balance > 0)->count();
+        $closedCount = $invoiceCount - $pendingCountLocal;
+        $totalBilled = (float) $invoices->sum('total');
+        $totalBalance = (float) $invoices->sum('balance');
+        $today = \Carbon\Carbon::today();
+        $overdueCount = $invoices->filter(fn ($invoice) => (float) $invoice->balance > 0 && $invoice->due_date && $invoice->due_date->lt($today))->count();
     @endphp
+    <section class="card" style="margin-bottom:1.5rem;">
+        <div class="card-header">
+            <div>
+                <h2 style="margin:0;">Invoice pulse</h2>
+                <p class="muted">Quick snapshot of what is billed and outstanding in this view.</p>
+            </div>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                <span class="tag" style="background:#eef2ff;color:#3730a3;">{{ $invoiceCount }} total</span>
+                <span class="tag" style="background:#ecfdf5;color:#065f46;">{{ $closedCount }} closed</span>
+                <span class="tag" style="background:#fef3c7;color:#92400e;">{{ $pendingCountLocal }} pending</span>
+                <span class="tag" style="background:#fee2e2;color:#b91c1c;">{{ $overdueCount }} overdue</span>
+            </div>
+        </div>
+        <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;">
+            <div class="panel" style="padding:1rem;border:1px solid #e2e8f0;background:#f8fafc;">
+                <div class="muted" style="font-size:0.8rem;text-transform:uppercase;letter-spacing:0.08em;">Total billed</div>
+                <div style="font-size:1.4rem;font-weight:700;">KES {{ number_format($totalBilled, 2) }}</div>
+            </div>
+            <div class="panel" style="padding:1rem;border:1px solid #e2e8f0;background:#fff7ed;">
+                <div class="muted" style="font-size:0.8rem;text-transform:uppercase;letter-spacing:0.08em;">Outstanding balance</div>
+                <div style="font-size:1.4rem;font-weight:700;color:#b45309;">KES {{ number_format($totalBalance, 2) }}</div>
+            </div>
+        </div>
+    </section>
     <section class="card">
         <div class="card-header">
             <div>
@@ -26,7 +57,7 @@
                         Resident: {{ $selectedResident->name }}
                     </div>
                 @endif
-                <form method="GET" action="{{ route('invoices.index') }}" style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:flex-end;">
+                <form method="GET" action="{{ route('invoices.index') }}" style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:flex-end;background:#f8fafc;padding:0.75rem;border-radius:12px;border:1px solid #e2e8f0;">
                     @if (! empty($selectedResident))
                         <input type="hidden" name="resident_id" value="{{ $selectedResident->id }}">
                     @endif
@@ -90,6 +121,9 @@
                     </thead>
                     <tbody>
                         @foreach ($invoices as $invoice)
+                            @php
+                                $isOverdue = (float) $invoice->balance > 0 && $invoice->due_date && $invoice->due_date->lt($today);
+                            @endphp
                             <tr>
                                  <td data-label="Number"><a href="{{ route('invoices.show', $invoice) }}" style="text-decoration:none;color:#1d4ed8;">{{ $invoice->number }}</a></td>
                                  <td data-label="Resident">
@@ -102,10 +136,21 @@
                                      @endif
                                  </td>
                                  <td data-label="Issue date">{{ optional($invoice->issue_date)->format('d M Y') ?? '-' }}</td>
-                                 <td data-label="Due date">{{ optional($invoice->due_date)->format('d M Y') ?? '-' }}</td>
-                                 <td data-label="Status">{{ ucfirst($invoice->status) }}</td>
+                                 <td data-label="Due date">
+                                     {{ optional($invoice->due_date)->format('d M Y') ?? '-' }}
+                                     @if ($isOverdue)
+                                         <span class="tag" style="margin-left:0.4rem;background:#fee2e2;color:#b91c1c;">Overdue</span>
+                                     @endif
+                                 </td>
+                                 <td data-label="Status">
+                                     <span class="tag" style="background:{{ (float) $invoice->balance > 0 ? '#fef3c7' : '#ecfdf5' }};color:{{ (float) $invoice->balance > 0 ? '#92400e' : '#065f46' }};">
+                                         {{ (float) $invoice->balance > 0 ? 'Pending' : 'Closed' }}
+                                     </span>
+                                 </td>
                                  <td data-label="Total">KES {{ number_format($invoice->total, 2) }}</td>
-                                <td data-label="Balance">KES {{ number_format($invoice->balance, 2) }}</td>
+                                 <td data-label="Balance" style="font-weight:600;color:{{ (float) $invoice->balance > 0 ? '#b91c1c' : '#047857' }};">
+                                     KES {{ number_format($invoice->balance, 2) }}
+                                 </td>
                             </tr>
                         @endforeach
                     </tbody>

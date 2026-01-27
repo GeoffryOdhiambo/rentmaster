@@ -23,6 +23,7 @@ class Resident extends Model
         'amount',
         'plot_number',
         'mobile_number',
+        'alternative_phone',
         'email',
         'receipt_number',
         'id_number',

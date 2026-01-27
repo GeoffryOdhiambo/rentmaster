@@ -34,6 +34,11 @@
                     <input type="text" name="mobile_number" value="{{ old('mobile_number') }}" placeholder="07...">
                     @error('mobile_number') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
                 </label>
+                <label>
+                    <span>Alternative phone</span>
+                    <input type="text" name="alternative_phone" value="{{ old('alternative_phone') }}" placeholder="07...">
+                    @error('alternative_phone') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+                </label>
             </div>
 
             <label>

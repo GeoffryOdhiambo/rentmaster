@@ -237,6 +237,17 @@
                 color: #94a3b8;
             }
 
+            .sidebar-footer a {
+                text-decoration: none;
+                color: inherit;
+                font-weight: 600;
+            }
+
+            .sidebar-footer a:hover,
+            .sidebar-footer a.active {
+                color: #0ea5e9;
+            }
+
             .sidebar form button {
                 width: 100%;
                 margin-top: 0.8rem;
@@ -907,7 +918,9 @@
                     @endif
                 </nav>
                 <div class="sidebar-footer">
-                    <span>Docs</span>
+                    @if (! $isPlatformAdmin)
+                        <a href="{{ route('docs.index') }}" class="{{ request()->routeIs('docs.*') ? 'active' : '' }}">Docs</a>
+                    @endif
                     <span>Profile settings</span>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf

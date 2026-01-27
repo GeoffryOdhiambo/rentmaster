@@ -4,6 +4,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BusinessController;
 use App\Http\Controllers\BusinessUserController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DocsController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\InvoiceAdjustmentController;
 use App\Http\Controllers\LandingController;
@@ -112,6 +113,8 @@ Route::middleware(['auth', 'no-tenant'])->group(function () {
 });
 
 Route::middleware(['auth', 'set-business', 'tenant', 'tenant-user'])->group(function () {
+    Route::get('/docs', [DocsController::class, 'index'])->name('docs.index');
+
     Route::get('/billing', [BillingController::class, 'index'])->name('billing.index');
     Route::post('/billing/issue', [BillingController::class, 'issue'])
         ->middleware('roles:owner,admin,client')

@@ -3,14 +3,14 @@
 @section('title', $resident->name . ' - Resident profile')
 @section('page-breadcrumb', 'Residents / Profile')
 @section('page-title', $resident->name)
-@section('page-subtitle', 'Plot ' . ($resident->plot_number ?? 'N/A') . ' - Mobile ' . ($resident->mobile_number ?? 'N/A'))
+@section('page-subtitle', 'Plot ' . ($resident->plot_number ?? 'N/A') . ' - Mobile ' . ($resident->mobile_number ?? 'N/A') . ' - Alt ' . ($resident->alternative_phone ?? 'N/A'))
 
 @section('content')
     <section class="card">
         <div class="card-header">
             <div>
                 <h2 style="margin:0;">Snapshot</h2>
-                <p class="muted">Email {{ $resident->email ?? 'N/A' }} - Mobile {{ $resident->mobile_number ?? 'N/A' }}</p>
+                <p class="muted">Email {{ $resident->email ?? 'N/A' }} - Mobile {{ $resident->mobile_number ?? 'N/A' }} - Alt {{ $resident->alternative_phone ?? 'N/A' }}</p>
             </div>
             <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
                 <button class="btn btn-primary" type="button" id="openEditResident">Edit resident</button>
@@ -33,6 +33,10 @@
             <div class="panel">
                 <div class="muted" style="text-transform:uppercase;font-size:0.75rem;">Mobile</div>
                 <strong>{{ $resident->mobile_number ?? 'N/A' }}</strong>
+            </div>
+            <div class="panel">
+                <div class="muted" style="text-transform:uppercase;font-size:0.75rem;">Alternative phone</div>
+                <strong>{{ $resident->alternative_phone ?? 'N/A' }}</strong>
             </div>
             <div class="panel">
                 <div class="muted" style="text-transform:uppercase;font-size:0.75rem;">Category</div>
@@ -157,6 +161,11 @@
                         <span>Mobile</span>
                         <input type="text" name="mobile_number" value="{{ old('mobile_number', $resident->mobile_number) }}">
                         @error('mobile_number') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+                    </label>
+                    <label>
+                        <span>Alternative phone</span>
+                        <input type="text" name="alternative_phone" value="{{ old('alternative_phone', $resident->alternative_phone) }}">
+                        @error('alternative_phone') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
                     </label>
                     <label>
                         <span>Email</span>
