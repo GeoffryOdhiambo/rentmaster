@@ -320,6 +320,7 @@
                     <select name="message_channel">
                         <option value="sms" @selected($channelDefault === 'sms')>SMS</option>
                         <option value="whatsapp" @selected($channelDefault === 'whatsapp')>WhatsApp</option>
+                        <option value="email" @selected($channelDefault === 'email')>Email</option>
                         <option value="both" @selected($channelDefault === 'both')>Both</option>
                     </select>
                     @error('message_channel') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror

@@ -9,7 +9,7 @@
     @php
         $workspace = $currentBusiness ?? auth()->user()?->business;
         $defaultChannel = $workspace?->message_channel ?: 'sms';
-        if ($defaultChannel === 'both') {
+        if (! in_array($defaultChannel, ['sms', 'whatsapp', 'email'], true)) {
             $defaultChannel = 'sms';
         }
         $estateName = $workspace?->name ?? 'your estate';
@@ -19,6 +19,7 @@
             . ' is due on ' . $dueDateLabel
             . '. Total KES ' . number_format($invoice->total, 2)
             . '. Balance KES ' . number_format($invoice->balance, 2) . '.';
+        $emailSubjectDefault = 'Invoice ' . $invoice->number . ' from ' . ($workspace?->name ?? config('app.name', 'EstateAdmin'));
         $paybill = trim((string) ($workspace?->mpesa_paybill_number ?? ''));
         $accountReference = $workspace?->paymentAccountReference($invoice->resident);
         $paymentParts = [];
@@ -359,11 +360,25 @@
                         <select name="channel" id="invoiceMessageChannel">
                             <option value="sms" @selected(old('channel', $defaultChannel) === 'sms')>SMS</option>
                             <option value="whatsapp" @selected(old('channel', $defaultChannel) === 'whatsapp')>WhatsApp</option>
+                            <option value="email" @selected(old('channel', $defaultChannel) === 'email')>Email</option>
                         </select>
                     </label>
                     <label>
-                        <span>Recipient (phone)</span>
-                        <input type="text" name="recipient" value="{{ old('recipient', $invoice->resident->mobile_number) }}" placeholder="2547XXXXXXXX" required>
+                        <span id="invoiceRecipientLabel">Recipient (phone)</span>
+                        <input
+                            id="invoiceRecipient"
+                            type="text"
+                            name="recipient"
+                            value="{{ old('recipient', $invoice->resident->mobile_number) }}"
+                            data-phone="{{ $invoice->resident->mobile_number }}"
+                            data-email="{{ $invoice->resident->email }}"
+                            placeholder="2547XXXXXXXX"
+                            required
+                        >
+                    </label>
+                    <label class="js-invoice-email">
+                        <span>Email subject</span>
+                        <input id="invoiceSubject" type="text" name="subject" value="{{ old('subject', $emailSubjectDefault) }}" placeholder="Subject line">
                     </label>
                 </div>
 
@@ -425,6 +440,9 @@
         const invoiceTemplateEl = document.getElementById('invoiceTemplateName');
         const invoiceMessageEl = document.getElementById('invoiceMessageBody');
         const invoiceTemplateFields = invoiceMessageModal?.querySelectorAll('.js-invoice-whatsapp') ?? [];
+        const invoiceEmailFields = invoiceMessageModal?.querySelectorAll('.js-invoice-email') ?? [];
+        const invoiceRecipientLabel = document.getElementById('invoiceRecipientLabel');
+        const invoiceRecipientInput = document.getElementById('invoiceRecipient');
 
         const open = (target) => {
             target?.classList.add('open');
@@ -462,7 +480,9 @@
         });
 
         const syncInvoiceTemplate = () => {
-            const isWhatsapp = invoiceChannelEl && invoiceChannelEl.value === 'whatsapp';
+            const channel = invoiceChannelEl?.value ?? 'sms';
+            const isWhatsapp = channel === 'whatsapp';
+            const isEmail = channel === 'email';
             invoiceTemplateFields.forEach((field) => {
                 field.style.display = isWhatsapp ? '' : 'none';
                 const inputs = field.querySelectorAll('input, select, textarea');
@@ -470,6 +490,35 @@
                     input.disabled = !isWhatsapp;
                 });
             });
+
+            invoiceEmailFields.forEach((field) => {
+                field.style.display = isEmail ? '' : 'none';
+                const inputs = field.querySelectorAll('input, select, textarea');
+                inputs.forEach((input) => {
+                    input.disabled = !isEmail;
+                });
+            });
+
+            if (invoiceRecipientLabel) {
+                invoiceRecipientLabel.textContent = isEmail ? 'Recipient (email)' : 'Recipient (phone)';
+            }
+            if (invoiceRecipientInput) {
+                const phoneValue = invoiceRecipientInput.dataset.phone ?? '';
+                const emailValue = invoiceRecipientInput.dataset.email ?? '';
+                if (isEmail) {
+                    if (invoiceRecipientInput.value.trim() === '' || invoiceRecipientInput.value === phoneValue) {
+                        invoiceRecipientInput.value = emailValue;
+                    }
+                    invoiceRecipientInput.placeholder = 'name@example.com';
+                    invoiceRecipientInput.type = 'email';
+                } else {
+                    if (invoiceRecipientInput.value.trim() === '' || invoiceRecipientInput.value === emailValue) {
+                        invoiceRecipientInput.value = phoneValue;
+                    }
+                    invoiceRecipientInput.placeholder = '2547XXXXXXXX';
+                    invoiceRecipientInput.type = 'text';
+                }
+            }
 
             const wantsTemplate = isWhatsapp && invoiceTemplateEl && invoiceTemplateEl.value.trim() !== '';
             if (invoiceMessageEl) {

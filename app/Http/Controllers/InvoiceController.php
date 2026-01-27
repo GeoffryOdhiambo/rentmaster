@@ -237,7 +237,8 @@ class InvoiceController extends Controller
         $errorBag = trim((string) $request->input('error_bag', 'bulkInvoiceMessage'));
 
         $data = $request->validateWithBag($errorBag, [
-            'channel' => ['required', 'in:sms,whatsapp'],
+            'channel' => ['required', 'in:sms,whatsapp,email'],
+            'subject' => ['nullable', 'string', 'max:150'],
             'message' => ['nullable', 'string', 'max:500'],
             'template_name' => ['nullable', 'string', 'max:100'],
             'template_language' => ['nullable', 'string', 'max:20'],
@@ -254,6 +255,7 @@ class InvoiceController extends Controller
 
         $channel = $data['channel'];
         $message = trim((string) ($data['message'] ?? ''));
+        $subject = trim((string) ($data['subject'] ?? ''));
         $templateName = trim((string) ($data['template_name'] ?? ''));
         $templateParamsRaw = trim((string) ($data['template_params'] ?? ''));
 
@@ -266,6 +268,10 @@ class InvoiceController extends Controller
 
         if ($channel === 'sms' && $message === '') {
             return back()->withErrors(['message' => 'Message is required for SMS.'], $errorBag)->withInput();
+        }
+
+        if ($channel === 'email' && $message === '') {
+            return back()->withErrors(['message' => 'Message is required for email.'], $errorBag)->withInput();
         }
 
         if ($channel === 'whatsapp' && $templateName === '' && $message === '') {
@@ -305,7 +311,9 @@ class InvoiceController extends Controller
 
         foreach ($invoices as $invoice) {
             $resident = $invoice->resident;
-            $recipient = trim((string) ($resident?->mobile_number ?? ''));
+            $recipient = $channel === 'email'
+                ? trim((string) ($resident?->email ?? ''))
+                : trim((string) ($resident?->mobile_number ?? ''));
             if ($recipient === '') {
                 $skipped++;
                 continue;
@@ -327,12 +335,16 @@ class InvoiceController extends Controller
             ];
 
             $resolvedMessage = $message !== '' ? $this->replaceTemplateTokens($message, $tokenMap) : $message;
+            $resolvedSubject = $subject !== '' ? $this->replaceTemplateTokens($subject, $tokenMap) : $subject;
 
             $meta = [
                 'invoice_id' => $invoice->id,
                 'resident_id' => $invoice->resident_id,
                 'message_type' => 'bulk_invoice',
             ];
+            if ($resolvedSubject !== '') {
+                $meta['subject'] = $resolvedSubject;
+            }
 
             if ($templateName !== '') {
                 $resolvedParams = $this->resolveTemplateParams($paramData, $tokenMap);

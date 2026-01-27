@@ -8,6 +8,7 @@ use App\Models\WhatsAppTemplate;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 
 class CommunicationService
 {
@@ -58,6 +59,14 @@ class CommunicationService
                 return $sent
                     ? $this->markSent($log, $response)
                     : $this->markFailed($log, $response ?: 'WhatsApp send failed.');
+            }
+
+            if ($channel === 'email') {
+                [$sent, $response] = $this->sendEmail($business, $recipient, $message, $meta);
+
+                return $sent
+                    ? $this->markSent($log, $response)
+                    : $this->markFailed($log, $response ?: 'Email send failed.');
             }
 
             return $this->markFailed($log, 'Unsupported channel.');
@@ -179,6 +188,39 @@ class CommunicationService
         }
 
         return [false, "WhatsApp provider '{$provider}' not supported.", null];
+    }
+
+    private function sendEmail(Business $business, ?string $email, string $message, array $meta = []): array
+    {
+        $email = trim((string) $email);
+        if ($email === '' || ! filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return [false, 'Invalid email address.'];
+        }
+
+        $subject = trim((string) ($meta['subject'] ?? ''));
+        if ($subject === '') {
+            $subject = trim((string) ($business->name ?? config('app.name', 'EstateAdmin'))) . ' notice';
+        }
+
+        try {
+            Mail::raw($message, function ($mail) use ($business, $email, $subject) {
+                $mail->to($email)->subject($subject);
+
+                $replyTo = trim((string) ($business->email ?? ''));
+                if ($replyTo !== '' && filter_var($replyTo, FILTER_VALIDATE_EMAIL)) {
+                    $mail->replyTo($replyTo);
+                }
+            });
+
+            return [true, 'sent'];
+        } catch (\Throwable $e) {
+            Log::warning('Email send failed', [
+                'business_id' => $business->id,
+                'error' => $e->getMessage(),
+            ]);
+
+            return [false, 'Email send failed.'];
+        }
     }
 
     private function sendWhatsAppMeta(Business $business, string $phone, string $message, string $type, array $meta): array

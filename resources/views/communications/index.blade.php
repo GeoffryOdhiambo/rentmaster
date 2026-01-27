@@ -3,7 +3,7 @@
 @section('title', 'Communications - EstateAdmin')
 @section('page-breadcrumb', 'Communications')
 @section('page-title', 'Communications')
-@section('page-subtitle', 'Send SMS/WhatsApp notices and track delivery logs.')
+@section('page-subtitle', 'Send SMS/WhatsApp/Email notices and track delivery logs.')
 
 @section('content')
     <section class="card">
@@ -38,11 +38,23 @@
                     <select id="commChannel" name="channel">
                         <option value="sms" @selected(old('channel') === 'sms')>SMS</option>
                         <option value="whatsapp" @selected(old('channel') === 'whatsapp')>WhatsApp</option>
+                        <option value="email" @selected(old('channel') === 'email')>Email</option>
                     </select>
                 </label>
                 <label>
-                    <span>Recipient (phone)</span>
-                    <input type="text" name="recipient" value="{{ old('recipient') }}" placeholder="2547XXXXXXXX" required>
+                    <span id="commRecipientLabel">Recipient (phone)</span>
+                    <input
+                        id="commRecipient"
+                        type="text"
+                        name="recipient"
+                        value="{{ old('recipient') }}"
+                        placeholder="2547XXXXXXXX"
+                        required
+                    >
+                </label>
+                <label class="js-email-field">
+                    <span>Email subject</span>
+                    <input id="commSubject" type="text" name="subject" value="{{ old('subject') }}" placeholder="Subject line">
                 </label>
             </div>
 
@@ -148,10 +160,15 @@
             const channelEl = document.getElementById('commChannel');
             const templateNameEl = document.getElementById('commTemplateName');
             const messageEl = document.getElementById('commMessage');
+            const recipientLabelEl = document.getElementById('commRecipientLabel');
+            const recipientInputEl = document.getElementById('commRecipient');
             const templateFields = document.querySelectorAll('.js-whatsapp-template');
+            const emailFields = document.querySelectorAll('.js-email-field');
 
             const sync = () => {
-                const isWhatsapp = channelEl && channelEl.value === 'whatsapp';
+                const channel = channelEl?.value ?? 'sms';
+                const isWhatsapp = channel === 'whatsapp';
+                const isEmail = channel === 'email';
                 templateFields.forEach((field) => {
                     field.style.display = isWhatsapp ? '' : 'none';
                     const inputs = field.querySelectorAll('input, select, textarea');
@@ -159,6 +176,22 @@
                         input.disabled = !isWhatsapp;
                     });
                 });
+
+                emailFields.forEach((field) => {
+                    field.style.display = isEmail ? '' : 'none';
+                    const inputs = field.querySelectorAll('input, select, textarea');
+                    inputs.forEach((input) => {
+                        input.disabled = !isEmail;
+                    });
+                });
+
+                if (recipientLabelEl) {
+                    recipientLabelEl.textContent = isEmail ? 'Recipient (email)' : 'Recipient (phone)';
+                }
+                if (recipientInputEl) {
+                    recipientInputEl.placeholder = isEmail ? 'name@example.com' : '2547XXXXXXXX';
+                    recipientInputEl.type = isEmail ? 'email' : 'text';
+                }
 
                 const wantsTemplate = isWhatsapp && templateNameEl && templateNameEl.value.trim() !== '';
                 if (messageEl) {

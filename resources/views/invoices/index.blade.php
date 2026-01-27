@@ -9,10 +9,11 @@
     @php
         $workspace = $currentBusiness ?? auth()->user()?->business;
         $bulkDefaultChannel = $workspace?->message_channel ?: 'sms';
-        if ($bulkDefaultChannel === 'both') {
+        if (! in_array($bulkDefaultChannel, ['sms', 'whatsapp', 'email'], true)) {
             $bulkDefaultChannel = 'sms';
         }
         $bulkMessageDefault = 'Hello {{name}}, invoice {{invoice_number}} for {{estate}} is due on {{due_date}}. Balance KES {{balance}}.';
+        $bulkSubjectDefault = 'Invoice reminder from ' . ($workspace?->name ?? config('app.name', 'EstateAdmin'));
         $invoiceCount = $invoices->count();
         $pendingCountLocal = $invoices->filter(fn ($invoice) => (float) $invoice->balance > 0)->count();
         $closedCount = $invoiceCount - $pendingCountLocal;
@@ -193,6 +194,7 @@
                         <select name="channel" id="bulkMessageChannel">
                             <option value="sms" @selected(old('channel', $bulkDefaultChannel) === 'sms')>SMS</option>
                             <option value="whatsapp" @selected(old('channel', $bulkDefaultChannel) === 'whatsapp')>WhatsApp</option>
+                            <option value="email" @selected(old('channel', $bulkDefaultChannel) === 'email')>Email</option>
                         </select>
                     </label>
                     <label class="js-bulk-whatsapp">
@@ -218,6 +220,11 @@
                     </label>
                 </div>
 
+                <label class="js-bulk-email">
+                    <span>Email subject</span>
+                    <input type="text" name="subject" value="{{ old('subject', $bulkSubjectDefault) }}" placeholder="Subject line">
+                </label>
+
                 <label>
                     <span>Message</span>
                     <textarea id="bulkMessageBody" name="message" rows="3" placeholder="Type the message">{{ old('message', $bulkMessageDefault) }}</textarea>
@@ -242,6 +249,7 @@
         const bulkTemplateEl = document.getElementById('bulkTemplateName');
         const bulkMessageEl = document.getElementById('bulkMessageBody');
         const bulkTemplateFields = bulkModal?.querySelectorAll('.js-bulk-whatsapp') ?? [];
+        const bulkEmailFields = bulkModal?.querySelectorAll('.js-bulk-email') ?? [];
 
         const openBulkModal = () => {
             bulkModal?.classList.add('open');
@@ -262,12 +270,22 @@
         });
 
         const syncBulkTemplate = () => {
-            const isWhatsapp = bulkChannelEl && bulkChannelEl.value === 'whatsapp';
+            const channel = bulkChannelEl?.value ?? 'sms';
+            const isWhatsapp = channel === 'whatsapp';
+            const isEmail = channel === 'email';
             bulkTemplateFields.forEach((field) => {
                 field.style.display = isWhatsapp ? '' : 'none';
                 const inputs = field.querySelectorAll('input, select, textarea');
                 inputs.forEach((input) => {
                     input.disabled = !isWhatsapp;
+                });
+            });
+
+            bulkEmailFields.forEach((field) => {
+                field.style.display = isEmail ? '' : 'none';
+                const inputs = field.querySelectorAll('input, select, textarea');
+                inputs.forEach((input) => {
+                    input.disabled = !isEmail;
                 });
             });
 

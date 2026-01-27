@@ -55,8 +55,9 @@ class CommunicationsController extends Controller
         $bagName = $errorBag !== '' ? $errorBag : 'default';
 
         $rules = [
-            'channel' => ['required', 'in:sms,whatsapp'],
-            'recipient' => ['required', 'string', 'max:32'],
+            'channel' => ['required', 'in:sms,whatsapp,email'],
+            'recipient' => ['required', 'string', 'max:255'],
+            'subject' => ['nullable', 'string', 'max:150'],
             'message' => ['nullable', 'string', 'max:500'],
             'type' => ['nullable', 'string', 'max:50'],
             'template_name' => ['nullable', 'string', 'max:100'],
@@ -72,11 +73,21 @@ class CommunicationsController extends Controller
 
         $channel = $data['channel'];
         $message = trim((string) ($data['message'] ?? ''));
+        $subject = trim((string) ($data['subject'] ?? ''));
         $templateName = trim((string) ($data['template_name'] ?? ''));
         $templateParamsRaw = trim((string) ($data['template_params'] ?? ''));
         $redirectTo = isset($data['redirect_to']) ? trim((string) $data['redirect_to']) : '';
         $defaultTemplate = trim((string) ($business->whatsapp_default_template ?? ''));
         $defaultLanguage = trim((string) ($business->whatsapp_default_language ?? ''));
+
+        if ($channel === 'email') {
+            if (! filter_var($data['recipient'], FILTER_VALIDATE_EMAIL)) {
+                return back()->withErrors(['recipient' => 'A valid email address is required.'], $bagName)->withInput();
+            }
+            if ($message === '') {
+                return back()->withErrors(['message' => 'Message is required for email.'], $bagName)->withInput();
+            }
+        }
 
         if ($channel === 'sms' && $message === '') {
             return back()->withErrors(['message' => 'Message is required for SMS.'], $bagName)->withInput();
@@ -116,6 +127,9 @@ class CommunicationsController extends Controller
             if ($templateLanguage !== '') {
                 $meta['template_language'] = $templateLanguage;
             }
+        }
+        if ($subject !== '') {
+            $meta['subject'] = $subject;
         }
 
         if (!empty($data['invoice_id'])) {

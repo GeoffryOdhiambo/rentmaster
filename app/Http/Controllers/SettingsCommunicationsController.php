@@ -26,7 +26,7 @@ class SettingsCommunicationsController extends Controller
             'whatsapp_phone_number' => ['nullable', 'string', 'max:255'],
             'whatsapp_default_template' => ['nullable', 'string', 'max:100'],
             'whatsapp_default_language' => ['nullable', 'string', 'max:20'],
-            'message_channel' => ['nullable', Rule::in(['sms', 'whatsapp', 'both'])],
+            'message_channel' => ['nullable', Rule::in(['sms', 'whatsapp', 'email', 'both'])],
         ]);
 
         $business->update([
