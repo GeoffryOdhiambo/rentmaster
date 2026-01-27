@@ -174,6 +174,22 @@
                 gap: 0.5rem;
             }
 
+            .menu-icon {
+                width: 20px;
+                height: 20px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                color: #64748b;
+                flex-shrink: 0;
+            }
+
+            .menu-icon svg {
+                width: 20px;
+                height: 20px;
+                stroke: currentColor;
+            }
+
             .menu-item.active,
             .menu-item:hover {
                 background: #ffffff;
@@ -190,6 +206,14 @@
 
             .menu-item:hover {
                 transform: translateX(2px);
+            }
+
+            .menu-item:hover .menu-icon {
+                color: #0ea5e9;
+            }
+
+            .menu-item.active .menu-icon {
+                color: #0ea5e9;
             }
 
             .menu-count {
@@ -678,19 +702,56 @@
                     @if ($isPlatformAdmin)
                         <div class="menu-section">Platform</div>
                         <a href="{{ route('businesses.index') }}" class="menu-item menu-item--plain {{ request()->routeIs('businesses.*') ? 'active' : '' }}">
+                            <span class="menu-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M3 22h18"></path>
+                                    <path d="M6 22V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v18"></path>
+                                    <path d="M10 8h4"></path>
+                                    <path d="M10 12h4"></path>
+                                    <path d="M10 16h4"></path>
+                                </svg>
+                            </span>
                             <span>Businesses</span>
                             <span class="menu-count">&gt;</span>
                         </a>
                         <a href="{{ route('system.options.index') }}" class="menu-item menu-item--plain {{ request()->routeIs('system.options.*') ? 'active' : '' }}">
+                            <span class="menu-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M4 21v-7"></path>
+                                    <path d="M4 10V3"></path>
+                                    <path d="M12 21v-9"></path>
+                                    <path d="M12 8V3"></path>
+                                    <path d="M20 21v-5"></path>
+                                    <path d="M20 12V3"></path>
+                                    <circle cx="4" cy="12" r="2"></circle>
+                                    <circle cx="12" cy="9" r="2"></circle>
+                                    <circle cx="20" cy="13" r="2"></circle>
+                                </svg>
+                            </span>
                             <span>System options</span>
                             <span class="menu-count">&gt;</span>
                         </a>
                         <a href="{{ route('system.plans.index') }}" class="menu-item menu-item--plain {{ request()->routeIs('system.plans.*') ? 'active' : '' }}">
+                            <span class="menu-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 2 2 7l10 5 10-5-10-5z"></path>
+                                    <path d="M2 17l10 5 10-5"></path>
+                                    <path d="M2 12l10 5 10-5"></path>
+                                </svg>
+                            </span>
                             <span>Plans</span>
                             <span class="menu-count">&gt;</span>
                         </a>
                         <div class="menu-section">Commercial</div>
                         <a href="{{ route('billing.index') }}" class="menu-item menu-item--plain {{ request()->routeIs('billing.*') ? 'active' : '' }}">
+                            <span class="menu-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"></path>
+                                    <path d="M8 7h8"></path>
+                                    <path d="M8 11h8"></path>
+                                    <path d="M8 15h5"></path>
+                                </svg>
+                            </span>
                             <span>Billing</span>
                             <span class="menu-count">&gt;</span>
                         </a>
@@ -698,59 +759,148 @@
                     @if (! $isPlatformAdmin)
                         <div class="menu-section">Overview</div>
                         <a href="{{ route('dashboard') }}" class="menu-item {{ request()->routeIs('dashboard') ? 'active' : '' }}">
+                            <span class="menu-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"></path>
+                                </svg>
+                            </span>
                             <span>Dashboard</span>
                             <span class="menu-count">&gt;</span>
                         </a>
                         <div class="menu-section">Residents</div>
                         <a href="{{ route('residents.index') }}" class="menu-item {{ request()->routeIs('residents.*') ? 'active' : '' }}">
+                            <span class="menu-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="9" cy="7" r="4"></circle>
+                                    <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                                </svg>
+                            </span>
                             <span>Residents</span>
                             <span class="menu-count">{{ $navStats['residents'] ?? 0 }}</span>
                         </a>
                         <a href="{{ route('resident-categories.index') }}" class="menu-item {{ request()->routeIs('resident-categories.*') ? 'active' : '' }}">
+                            <span class="menu-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M20 12v7a2 2 0 0 1-2 2h-7l-7-7V5a2 2 0 0 1 2-2h7z"></path>
+                                    <circle cx="7.5" cy="7.5" r="1.5"></circle>
+                                </svg>
+                            </span>
                             <span>Categories</span>
                             <span class="menu-count">{{ $navStats['categories'] ?? 0 }}</span>
                         </a>
                         <div class="menu-section">Billing</div>
                         <a href="{{ route('charges.index') }}" class="menu-item {{ request()->routeIs('charges.*') ? 'active' : '' }}">
+                            <span class="menu-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 1v22"></path>
+                                    <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7H14.5a3.5 3.5 0 0 1 0 7H6"></path>
+                                </svg>
+                            </span>
                             <span>Service charges</span>
                             <span class="menu-count">{{ $navStats['charges'] ?? 0 }}</span>
                         </a>
                         <a href="{{ route('invoices.index') }}" class="menu-item {{ request()->routeIs('invoices.*') ? 'active' : '' }}">
+                            <span class="menu-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                    <path d="M14 2v6h6"></path>
+                                    <path d="M16 13H8"></path>
+                                    <path d="M16 17H8"></path>
+                                    <path d="M10 9H8"></path>
+                                </svg>
+                            </span>
                             <span>Invoices</span>
                             <span class="menu-count">{{ $navStats['invoices'] ?? 0 }}</span>
                         </a>
                         <div class="menu-section">Collections</div>
                         <a href="{{ route('payments.index') }}" class="menu-item {{ request()->routeIs('payments.*') ? 'active' : '' }}">
+                            <span class="menu-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+                                    <path d="M2 10h20"></path>
+                                    <path d="M6 15h4"></path>
+                                </svg>
+                            </span>
                             <span>Payments</span>
                             <span class="menu-count">{{ $navStats['payments'] ?? 0 }}</span>
                         </a>
                         <a href="{{ route('communications.index') }}" class="menu-item menu-item--plain {{ request()->routeIs('communications.*') ? 'active' : '' }}">
+                            <span class="menu-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 15a4 4 0 0 1-4 4H7l-4 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"></path>
+                                </svg>
+                            </span>
                             <span>Communications</span>
                             <span class="menu-count">&gt;</span>
                         </a>
                         <a href="{{ route('mpesa.transactions.index') }}" class="menu-item menu-item--plain {{ request()->routeIs('mpesa.transactions.*') ? 'active' : '' }}">
+                            <span class="menu-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M22 16.92V21a1 1 0 0 1-1.09 1 19.8 19.8 0 0 1-8.63-3.07A19.5 19.5 0 0 1 3.15 10.72 19.8 19.8 0 0 1 .08 2.09 1 1 0 0 1 1 1h4.09a1 1 0 0 1 1 .75c.12.45.27.9.45 1.33a1 1 0 0 1-.23 1.06L5.1 5.91a16 16 0 0 0 6.99 6.99l1.77-1.21a1 1 0 0 1 1.06-.23c.43.18.88.33 1.33.45a1 1 0 0 1 .75 1z"></path>
+                                </svg>
+                            </span>
                             <span>M-Pesa</span>
                             <span class="menu-count">&gt;</span>
                         </a>
                         <a href="{{ route('reconciliation.index') }}" class="menu-item {{ request()->routeIs('reconciliation.*') ? 'active' : '' }}">
+                            <span class="menu-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 2v6h-6"></path>
+                                    <path d="M3 12a9 9 0 0 1 15-6.7L21 8"></path>
+                                    <path d="M3 22v-6h6"></path>
+                                    <path d="M21 12a9 9 0 0 1-15 6.7L3 16"></path>
+                                </svg>
+                            </span>
                             <span>Reconciliation</span>
                             <span class="menu-count">{{ $navStats['reconciliation'] ?? 0 }}</span>
                         </a>
                         <div class="menu-section">Insights</div>
                         <a href="{{ route('reports.index') }}" class="menu-item {{ request()->routeIs('reports.*') ? 'active' : '' }}">
+                            <span class="menu-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M3 3v18h18"></path>
+                                    <path d="M7 13v4"></path>
+                                    <path d="M12 9v8"></path>
+                                    <path d="M17 6v11"></path>
+                                </svg>
+                            </span>
                             <span>Reports</span>
                             <span class="menu-count">{{ $navStats['reports'] ?? 0 }}</span>
                         </a>
                         <div class="menu-section">Workspace</div>
                         <a href="{{ route('users.index') }}" class="menu-item menu-item--plain {{ request()->routeIs('users.*') ? 'active' : '' }}">
+                            <span class="menu-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="9" cy="7" r="4"></circle>
+                                    <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                                </svg>
+                            </span>
                             <span>Users</span>
                             <span class="menu-count">&gt;</span>
                         </a>
                         <a href="{{ route('settings.index') }}" class="menu-item menu-item--plain {{ request()->routeIs('settings.*') ? 'active' : '' }}">
+                            <span class="menu-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c0 .67.26 1.31.73 1.78.47.47 1.11.73 1.78.73H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                                </svg>
+                            </span>
                             <span>Settings</span>
                             <span class="menu-count">&gt;</span>
                         </a>
                         <a href="{{ route('billing.index') }}" class="menu-item menu-item--plain {{ request()->routeIs('billing.*') ? 'active' : '' }}">
+                            <span class="menu-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"></path>
+                                    <path d="M8 7h8"></path>
+                                    <path d="M8 11h8"></path>
+                                    <path d="M8 15h5"></path>
+                                </svg>
+                            </span>
                             <span>Billing</span>
                             <span class="menu-count">&gt;</span>
                         </a>
