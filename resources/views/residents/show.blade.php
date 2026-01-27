@@ -43,10 +43,6 @@
                 <strong>{{ $resident->category->name ?? 'Uncategorized' }}</strong>
             </div>
             <div class="panel">
-                <div class="muted" style="text-transform:uppercase;font-size:0.75rem;">Receipt</div>
-                <strong>{{ $resident->receipt_number ?? 'N/A' }}</strong>
-            </div>
-            <div class="panel">
                 <div class="muted" style="text-transform:uppercase;font-size:0.75rem;">ID number</div>
                 <strong>{{ $resident->id_number ?? 'N/A' }}</strong>
             </div>
