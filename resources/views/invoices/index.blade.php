@@ -169,7 +169,7 @@
                     </label>
                     <label>
                         <span>Template parameters (optional)</span>
-                        <input type="text" name="template_params" value="{{ old('template_params') }}" placeholder="name={{name}}, balance={{balance}}">
+                        <input type="text" name="template_params" value="{{ old('template_params') }}" placeholder="name=@{{name}}, balance=@{{balance}}">
                     </label>
                 </div>
 
