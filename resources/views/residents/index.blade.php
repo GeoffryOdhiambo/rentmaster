@@ -9,6 +9,8 @@
     $count = $residents->count();
     $hasSearch = $search !== '';
     $hasCategoryFilter = !empty($selectedCategoryId);
+    $hasPropertyFilter = !empty($selectedPropertyId);
+    $hasUnitFilter = !empty($selectedUnitId);
 @endphp
 
 @section('content')
@@ -23,8 +25,14 @@
                 </div>
             </div>
             <div class="resident-directory__actions">
-                <a class="btn btn-secondary resident-action-btn" href="{{ route('residents.create') }}">+ Add member</a>
-                <button class="btn btn-secondary resident-action-btn" type="button" id="openImportModal">Import from Excel</button>
+                <a class="btn btn-secondary resident-action-btn" href="{{ route('residents.create') }}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>
+                    Add member
+                </a>
+                <button class="btn btn-secondary resident-action-btn" type="button" id="openImportModal">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="M17 8l-5-5-5 5"></path><path d="M12 3v12"></path></svg>
+                    Import
+                </button>
             </div>
         </div>
 
@@ -57,7 +65,35 @@
             </label>
 
             <button class="btn btn-secondary resident-search__button" type="submit">Search</button>
-            @if ($hasSearch || $hasCategoryFilter)
+            <label class="resident-filter">
+                <span>Property</span>
+                <select name="property_id" data-resident-property-filter>
+                    <option value="">All properties</option>
+                    @foreach (($properties ?? collect()) as $property)
+                        <option value="{{ $property->id }}" @selected((string) $selectedPropertyId === (string) $property->id)>{{ $property->name }}</option>
+                    @endforeach
+                </select>
+                @error('property_id') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+            </label>
+
+            <label class="resident-filter">
+                <span>Unit</span>
+                <select name="property_unit_id" data-resident-unit-filter onchange="this.form.submit()">
+                    <option value="">All units</option>
+                    @foreach (($units ?? collect()) as $unit)
+                        <option
+                            value="{{ $unit->id }}"
+                            data-property-id="{{ $unit->property_id }}"
+                            @selected((string) $selectedUnitId === (string) $unit->id)
+                        >
+                            {{ $unit->property?->name }} - {{ $unit->unit_number }}
+                        </option>
+                    @endforeach
+                </select>
+                @error('property_unit_id') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+            </label>
+
+            @if ($hasSearch || $hasCategoryFilter || $hasPropertyFilter || $hasUnitFilter)
                 <a href="{{ route('residents.index') }}" class="btn btn-primary resident-clear">Clear</a>
             @endif
         </form>
@@ -74,8 +110,8 @@
 
         @if ($residents->isEmpty())
             <p class="empty-state" style="margin-top:1rem;">
-                @if ($hasSearch || $hasCategoryFilter)
-                    No residents match your filters. Try adjusting the search or category.
+                @if ($hasSearch || $hasCategoryFilter || $hasPropertyFilter || $hasUnitFilter)
+                    No residents match your filters. Try adjusting the search, category, property, or unit.
                 @else
                     No residents have been added yet.
                 @endif
@@ -88,6 +124,8 @@
                             <th>No.</th>
                             <th>Name</th>
                             <th>Category</th>
+                            <th>Property</th>
+                            <th>Unit</th>
                             <th>Plot Number</th>
                             <th>Mobile</th>
                             <th>Email</th>
@@ -110,12 +148,16 @@
                                         <span class="muted">Uncategorized</span>
                                     @endif
                                 </td>
+                                <td data-label="Property">{{ $resident->unit?->property?->name ?? 'N/A' }}</td>
+                                <td data-label="Unit">{{ $resident->unit?->unit_number ?? 'N/A' }}</td>
                                 <td data-label="Plot Number">{{ $resident->plot_number ?? 'N/A' }}</td>
                                 <td data-label="Mobile">{{ $resident->mobile_number ?? 'N/A' }}</td>
                                 <td data-label="Email">{{ $resident->email ?? 'N/A' }}</td>
-                                <td>
-                                    <div class="resident-actions">
-                                        <a class="btn btn-secondary resident-action-btn" href="{{ route('residents.show', $resident) }}">View</a>
+                                <td data-label="Actions">
+                                    <div class="row-actions resident-actions">
+                                        <a class="icon-button" href="{{ route('residents.show', $resident) }}" title="View resident" aria-label="View {{ $resident->name }}">
+                                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                                        </a>
                                     </div>
                                 </td>
                             </tr>
@@ -129,12 +171,9 @@
 
 @push('styles')
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap');
-
         .residents-page {
             position: relative;
             overflow: hidden;
-            font-family: 'Space Grotesk', 'Segoe UI', sans-serif;
             padding: 0;
         }
 
@@ -417,5 +456,38 @@
         @if ($errors->has('import_file'))
             openModal();
         @endif
+
+        (() => {
+            const propertyFilter = document.querySelector('[data-resident-property-filter]');
+            const unitFilter = document.querySelector('[data-resident-unit-filter]');
+
+            if (!propertyFilter || !unitFilter) return;
+
+            const syncUnitFilter = () => {
+                const propertyId = propertyFilter.value;
+                let selectedOptionIsVisible = true;
+
+                Array.from(unitFilter.options).forEach((option) => {
+                    if (!option.value) {
+                        option.hidden = false;
+                        return;
+                    }
+
+                    const isVisible = propertyId === '' || option.dataset.propertyId === propertyId;
+                    option.hidden = !isVisible;
+                    if (option.selected && !isVisible) selectedOptionIsVisible = false;
+                });
+
+                if (!selectedOptionIsVisible) {
+                    unitFilter.value = '';
+                }
+            };
+
+            syncUnitFilter();
+            propertyFilter.addEventListener('change', () => {
+                syncUnitFilter();
+                propertyFilter.form?.submit();
+            });
+        })();
     </script>
 @endpush

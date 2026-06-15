@@ -19,6 +19,7 @@ class Resident extends Model
     protected $fillable = [
         'business_id',
         'resident_category_id',
+        'property_unit_id',
         'name',
         'amount',
         'plot_number',
@@ -36,6 +37,11 @@ class Resident extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(ResidentCategory::class, 'resident_category_id');
+    }
+
+    public function unit(): BelongsTo
+    {
+        return $this->belongsTo(PropertyUnit::class, 'property_unit_id');
     }
 
     public function payments(): HasMany

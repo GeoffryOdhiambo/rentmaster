@@ -94,10 +94,14 @@
                                 </td>
                                 <td data-label="Actions" style="text-align:right;white-space:nowrap;">
                                     @if ($tx->status === \App\Models\MpesaTransaction::STATUS_PENDING && $tx->checkout_request_id)
-                                        <form method="POST" action="{{ route('mpesa.transactions.query', $tx) }}">
-                                            @csrf
-                                            <button class="btn btn-secondary" type="submit">Query STK</button>
-                                        </form>
+                                        <div class="row-actions">
+                                            <form method="POST" action="{{ route('mpesa.transactions.query', $tx) }}">
+                                                @csrf
+                                                <button class="icon-button" type="submit" title="Query STK" aria-label="Query STK transaction">
+                                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 2v6h-6"></path><path d="M3 12a9 9 0 0 1 15-6.7L21 8"></path><path d="M3 22v-6h6"></path><path d="M21 12a9 9 0 0 1-15 6.7L3 16"></path></svg>
+                                                </button>
+                                            </form>
+                                        </div>
                                     @else
                                         <span class="muted">—</span>
                                     @endif
@@ -110,4 +114,3 @@
         @endif
     </section>
 @endsection
-

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
+use App\Models\EstateProperty;
 use App\Models\Resident;
 use App\Models\ServiceCharge;
 use App\Support\BusinessContext;
@@ -111,23 +112,43 @@ class InvoiceController extends Controller
         ]);
     }
 
-    public function create(): View
+    public function create(Request $request): View
     {
         $business = BusinessContext::get() ?? auth()->user()?->business;
         abort_unless($business, 403, 'No workspace selected.');
 
+        $properties = EstateProperty::query()
+            ->where('business_id', $business->id)
+            ->orderBy('name')
+            ->get();
+
         $residents = Resident::query()
+            ->with('unit.property')
             ->where('business_id', $business->id)
             ->orderBy('name')
             ->get();
         $charges = ServiceCharge::query()
+            ->with('property')
             ->where('business_id', $business->id)
+            ->whereNotNull('property_id')
             ->orderBy('name')
             ->get();
 
         return view('invoices.create', [
             'residents' => $residents,
             'charges' => $charges,
+            'chargeOptions' => $charges
+                ->map(fn ($charge) => [
+                    'id' => $charge->id,
+                    'property_id' => $charge->property_id,
+                    'name' => $charge->name,
+                    'amount' => (float) $charge->amount,
+                    'charge_behavior' => $charge->charge_behavior ?? 'fixed',
+                ])
+                ->values(),
+            'properties' => $properties,
+            'selectedPropertyId' => $request->query('property_id'),
+            'selectedResidentId' => $request->query('resident_id'),
             'navStats' => $this->navigationStats(),
         ]);
     }
@@ -155,6 +176,43 @@ class InvoiceController extends Controller
                 Rule::exists('service_charges', 'id')->where(fn ($query) => $query->where('business_id', $businessId)),
             ],
         ]);
+
+        $resident = Resident::query()
+            ->with('unit.property')
+            ->where('business_id', $businessId)
+            ->findOrFail($data['resident_id']);
+        $propertyId = $resident->unit?->property_id;
+
+        $chargeIds = collect($data['items'])
+            ->pluck('service_charge_id')
+            ->filter(fn ($id) => $id !== null && $id !== '')
+            ->map(fn ($id) => (int) $id)
+            ->unique()
+            ->values();
+
+        if ($chargeIds->isNotEmpty()) {
+            if (! $propertyId) {
+                return back()
+                    ->withErrors(['items' => 'Assign this resident to a property unit before adding service charges.'])
+                    ->withInput();
+            }
+
+            $invalidChargeExists = ServiceCharge::query()
+                ->whereIn('id', $chargeIds)
+                ->where(function ($query) use ($businessId, $propertyId) {
+                    $query->where('business_id', '!=', $businessId);
+
+                    $query->orWhereNull('property_id')
+                        ->orWhere('property_id', '!=', $propertyId);
+                })
+                ->exists();
+
+            if ($invalidChargeExists) {
+                return back()
+                    ->withErrors(['items' => 'One or more service charges do not apply to this resident property.'])
+                    ->withInput();
+            }
+        }
 
         $issueDate = $data['issue_date'];
         $data['number'] = $this->generateInvoiceNumber($issueDate, $businessId);

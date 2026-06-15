@@ -9,6 +9,8 @@ use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\InvoiceAdjustmentController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\PropertyController;
+use App\Http\Controllers\PropertyUnitController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ResidentCategoryController;
 use App\Http\Controllers\ResidentController;
@@ -147,6 +149,18 @@ Route::middleware(['auth', 'set-business', 'tenant', 'tenant-user'])->group(func
 
         Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
+        Route::get('/properties', [PropertyController::class, 'index'])->name('properties.index');
+        Route::get('/properties/create', [PropertyController::class, 'create'])->name('properties.create');
+        Route::post('/properties', [PropertyController::class, 'store'])->name('properties.store');
+        Route::get('/properties/{property}/edit', [PropertyController::class, 'edit'])->name('properties.edit');
+        Route::put('/properties/{property}', [PropertyController::class, 'update'])->name('properties.update');
+
+        Route::get('/units', [PropertyUnitController::class, 'index'])->name('units.index');
+        Route::get('/units/create', [PropertyUnitController::class, 'create'])->name('units.create');
+        Route::post('/units', [PropertyUnitController::class, 'store'])->name('units.store');
+        Route::get('/units/{unit}/edit', [PropertyUnitController::class, 'edit'])->name('units.edit');
+        Route::put('/units/{unit}', [PropertyUnitController::class, 'update'])->name('units.update');
+
         Route::get('/residents/categories', [ResidentCategoryController::class, 'index'])->name('resident-categories.index');
         Route::post('/residents/categories', [ResidentCategoryController::class, 'store'])->name('resident-categories.store');
         Route::put('/residents/categories/{category}', [ResidentCategoryController::class, 'update'])->name('resident-categories.update');
@@ -219,6 +233,7 @@ Route::middleware(['auth', 'set-business', 'tenant', 'tenant-user'])->group(func
             ->middleware('capability:ledger,manage')
             ->name('reports.entries.store');
         Route::put('/charges/{serviceCharge}', [ServiceChargeController::class, 'update'])->name('charges.update');
+        Route::delete('/charges/{serviceCharge}', [ServiceChargeController::class, 'destroy'])->name('charges.destroy');
 
         Route::get('/payments', [PaymentController::class, 'index'])
             ->middleware('capability:payments,view|manage')

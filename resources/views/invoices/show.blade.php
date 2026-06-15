@@ -47,6 +47,7 @@
                 @endif
                 <button class="btn btn-secondary" type="button" id="openInvoiceMessage">Send message</button>
                 <a class="btn btn-secondary" href="{{ route('invoices.print', $invoice) }}">Print</a>
+                <a class="btn btn-secondary" href="{{ route('invoices.index') }}">Back to invoices</a>
             </div>
         </div>
         @if (session('status'))
@@ -147,11 +148,15 @@
                                 @if ($canManagePayments)
                                     <td data-label="Actions" style="text-align:right;">
                                         @if ($adjustment->source === 'manual')
-                                            <form method="POST" action="{{ route('invoices.adjustments.destroy', [$invoice, $adjustment]) }}">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button class="btn btn-secondary btn-sm" type="submit">Remove</button>
-                                            </form>
+                                            <div class="row-actions">
+                                                <form method="POST" action="{{ route('invoices.adjustments.destroy', [$invoice, $adjustment]) }}">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button class="icon-button" type="submit" title="Remove adjustment" aria-label="Remove adjustment">
+                                                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M19 6l-1 14H6L5 6"></path><path d="M10 11v5"></path><path d="M14 11v5"></path></svg>
+                                                    </button>
+                                                </form>
+                                            </div>
                                         @else
                                             <span class="muted">Auto</span>
                                         @endif
@@ -165,45 +170,57 @@
         @endif
 
         @if ($canManagePayments)
-            <div style="margin-top:1rem;">
+            <div class="adjustment-panel" style="margin-top:1rem;">
                 @if ($errors->has('adjustment'))
                     <div class="alert" style="margin-bottom:1rem;border-left-color:#f87171;background:#fef2f2;color:#b91c1c;">
                         {{ $errors->first('adjustment') }}
                     </div>
                 @endif
-                <form method="POST" action="{{ route('invoices.adjustments.store', $invoice) }}" style="display:grid;gap:0.8rem;">
-                    @csrf
-                    <input type="hidden" name="redirect_to" value="{{ route('invoices.show', $invoice) }}">
-                    <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));">
+                <button
+                    class="btn btn-secondary adjustment-toggle"
+                    type="button"
+                    id="toggleAdjustmentForm"
+                    aria-expanded="false"
+                    aria-controls="adjustmentFormWrap"
+                >
+                    <span>Add adjustment</span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+                </button>
+                <div class="adjustment-form-wrap" id="adjustmentFormWrap" hidden>
+                    <form method="POST" action="{{ route('invoices.adjustments.store', $invoice) }}" class="adjustment-form">
+                        @csrf
+                        <input type="hidden" name="redirect_to" value="{{ route('invoices.show', $invoice) }}">
+                        <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));">
+                            <label>
+                                <span>Type</span>
+                                <select name="type" required>
+                                    @foreach (\App\Models\InvoiceAdjustment::TYPES as $value => $meta)
+                                        <option value="{{ $value }}" @selected(old('type') === $value)>{{ $meta['label'] }}</option>
+                                    @endforeach
+                                </select>
+                                @error('type') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+                            </label>
+                            <label>
+                                <span>Amount (KES)</span>
+                                <input type="number" min="0.01" step="0.01" name="amount" value="{{ old('amount') }}" required>
+                                @error('amount') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+                            </label>
+                            <label>
+                                <span>Applied on</span>
+                                <input type="date" name="applied_on" value="{{ old('applied_on', now()->toDateString()) }}">
+                                @error('applied_on') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+                            </label>
+                        </div>
                         <label>
-                            <span>Type</span>
-                            <select name="type" required>
-                                @foreach (\App\Models\InvoiceAdjustment::TYPES as $value => $meta)
-                                    <option value="{{ $value }}" @selected(old('type') === $value)>{{ $meta['label'] }}</option>
-                                @endforeach
-                            </select>
-                            @error('type') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+                            <span>Description (optional)</span>
+                            <input type="text" name="description" value="{{ old('description') }}" placeholder="Optional note">
+                            @error('description') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
                         </label>
-                        <label>
-                            <span>Amount (KES)</span>
-                            <input type="number" min="0.01" step="0.01" name="amount" value="{{ old('amount') }}" required>
-                            @error('amount') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
-                        </label>
-                        <label>
-                            <span>Applied on</span>
-                            <input type="date" name="applied_on" value="{{ old('applied_on', now()->toDateString()) }}">
-                            @error('applied_on') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
-                        </label>
-                    </div>
-                    <label>
-                        <span>Description (optional)</span>
-                        <input type="text" name="description" value="{{ old('description') }}" placeholder="Optional note">
-                        @error('description') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
-                    </label>
-                    <div style="text-align:right;">
-                        <button class="btn btn-primary" type="submit">Add adjustment</button>
-                    </div>
-                </form>
+                        <div style="text-align:right;">
+                            <button class="btn btn-primary" type="submit">Save adjustment</button>
+                        </div>
+                    </form>
+                </div>
             </div>
         @endif
     </section>
@@ -423,6 +440,46 @@
     </div>
 @endpush
 
+@push('styles')
+    <style>
+        .adjustment-panel {
+            display: grid;
+            gap: 0.85rem;
+        }
+
+        .adjustment-toggle {
+            justify-self: end;
+        }
+
+        .adjustment-toggle svg {
+            transition: transform 0.18s ease;
+        }
+
+        .adjustment-toggle[aria-expanded="true"] svg {
+            transform: rotate(180deg);
+        }
+
+        .adjustment-form-wrap {
+            padding: 1rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            background: #f8fafc;
+        }
+
+        .adjustment-form {
+            display: grid;
+            gap: 0.8rem;
+        }
+
+        @media (max-width: 700px) {
+            .adjustment-toggle {
+                justify-self: stretch;
+                width: 100%;
+            }
+        }
+    </style>
+@endpush
+
 @push('scripts')
     <script>
         const payModal = document.getElementById('payNowModal');
@@ -443,6 +500,8 @@
         const invoiceEmailFields = invoiceMessageModal?.querySelectorAll('.js-invoice-email') ?? [];
         const invoiceRecipientLabel = document.getElementById('invoiceRecipientLabel');
         const invoiceRecipientInput = document.getElementById('invoiceRecipient');
+        const adjustmentToggle = document.getElementById('toggleAdjustmentForm');
+        const adjustmentFormWrap = document.getElementById('adjustmentFormWrap');
 
         const open = (target) => {
             target?.classList.add('open');
@@ -530,8 +589,27 @@
         invoiceTemplateEl?.addEventListener('input', syncInvoiceTemplate);
         syncInvoiceTemplate();
 
-        @if ($errors->any() && ! $errors->has('stk'))
+        const setAdjustmentFormOpen = (isOpen) => {
+            if (!adjustmentToggle || !adjustmentFormWrap) return;
+            adjustmentToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            adjustmentFormWrap.hidden = !isOpen;
+        };
+
+        adjustmentToggle?.addEventListener('click', () => {
+            setAdjustmentFormOpen(adjustmentToggle.getAttribute('aria-expanded') !== 'true');
+        });
+
+        @if ($errors->any()
+            && ! $errors->has('stk')
+            && ! $errors->has('adjustment')
+            && ! $errors->has('type')
+            && ! $errors->has('applied_on')
+            && ! $errors->has('description'))
             open(payModal);
+        @endif
+
+        @if ($errors->has('adjustment') || $errors->has('type') || $errors->has('amount') || $errors->has('applied_on') || $errors->has('description'))
+            setAdjustmentFormOpen(true);
         @endif
 
         @if ($errors->has('stk') || $errors->has('phone'))

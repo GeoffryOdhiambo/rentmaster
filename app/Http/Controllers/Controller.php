@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\FinancialLedgerEntry;
 use App\Models\Invoice;
 use App\Models\Payment;
+use App\Models\EstateProperty;
+use App\Models\PropertyUnit;
 use App\Models\Reconciliation;
 use App\Models\Resident;
 use App\Models\ResidentCategory;
@@ -22,6 +24,8 @@ abstract class Controller
         $categoryQuery = ResidentCategory::query();
         $invoiceQuery = Invoice::query();
         $paymentQuery = Payment::query();
+        $propertyQuery = EstateProperty::query();
+        $unitQuery = PropertyUnit::query();
         $ledgerQuery = FinancialLedgerEntry::query();
         $reconciliationQuery = Reconciliation::query();
 
@@ -31,6 +35,8 @@ abstract class Controller
             $categoryQuery->where('business_id', $business->id);
             $invoiceQuery->where('business_id', $business->id);
             $paymentQuery->where('business_id', $business->id);
+            $propertyQuery->where('business_id', $business->id);
+            $unitQuery->where('business_id', $business->id);
             $ledgerQuery->where('business_id', $business->id);
             $reconciliationQuery->where('business_id', $business->id);
         }
@@ -40,6 +46,8 @@ abstract class Controller
             'charges' => $chargeQuery->count(),
             'invoices' => $invoiceQuery->where('balance', '>', 0)->count(),
             'payments' => $paymentQuery->count(),
+            'properties' => $propertyQuery->count(),
+            'units' => $unitQuery->count(),
             'categories' => $categoryQuery->count(),
             'reports' => $ledgerQuery->count(),
             'reconciliation' => $reconciliationQuery->where('status', Reconciliation::STATUS_PENDING)->count(),

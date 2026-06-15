@@ -12,20 +12,29 @@
         @else
             <link rel="icon" href="{{ asset('favicon.ico') }}">
         @endif
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
         <style>
             :root {
                 color-scheme: light;
+                --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+                --font-display: Sora, Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
             }
 
             * {
                 box-sizing: border-box;
-                font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
             }
 
             body {
                 margin: 0;
                 background: #f5f7fb;
                 color: #0f172a;
+                font-family: var(--font-sans);
+                font-size: 15px;
+                line-height: 1.5;
+                -webkit-font-smoothing: antialiased;
+                text-rendering: optimizeLegibility;
             }
 
             body.body--sidebar-open {
@@ -66,6 +75,7 @@
                 display: flex;
                 align-items: center;
                 gap: 0.85rem;
+                font-family: var(--font-display);
                 font-weight: 800;
                 font-size: 1.34rem;
                 line-height: 1.15;
@@ -194,6 +204,7 @@
                 color: #1f2937;
                 font-size: 0.95rem;
                 font-weight: 600;
+                line-height: 1.25;
                 width: 100%;
                 border: 1px solid transparent;
                 background: transparent;
@@ -305,6 +316,7 @@
 
             .main-area {
                 flex: 1;
+                min-width: 0;
                 padding: 0 1.5rem 2rem;
                 display: flex;
                 flex-direction: column;
@@ -337,19 +349,41 @@
             .eyebrow {
                 text-transform: uppercase;
                 letter-spacing: 0.08em;
-                font-size: 0.78rem;
+                font-size: 0.74rem;
                 color: #64748b;
                 margin: 0;
+                font-weight: 700;
+            }
+
+            h1,
+            h2,
+            h3 {
+                font-family: var(--font-display);
+                color: #07152f;
+                letter-spacing: 0;
+                line-height: 1.18;
             }
 
             h1 {
                 margin: 0.12rem 0;
-                font-size: clamp(1.55rem, 2vw, 1.9rem);
+                font-size: clamp(1.45rem, 1.8vw, 1.8rem);
+                font-weight: 800;
+            }
+
+            h2 {
+                font-size: clamp(1.18rem, 1.4vw, 1.42rem);
+                font-weight: 700;
+            }
+
+            h3 {
+                font-size: clamp(1rem, 1.1vw, 1.14rem);
+                font-weight: 700;
             }
 
             .muted {
                 color: #64748b;
                 margin: 0;
+                line-height: 1.55;
             }
 
             .user-pill {
@@ -411,6 +445,7 @@
 
             .hero p {
                 color: rgba(255, 255, 255, 0.92);
+                line-height: 1.55;
             }
 
             .hero h2,
@@ -431,6 +466,8 @@
                 border-radius: 999px;
                 padding: 0.3rem 0.9rem;
                 font-weight: 600;
+                font-size: 0.9rem;
+                line-height: 1.2;
                 color: #0f172a;
             }
 
@@ -445,6 +482,8 @@
                 border-radius: 999px;
                 padding: 0.75rem 1.4rem;
                 font-weight: 600;
+                font-size: 0.94rem;
+                line-height: 1.1;
                 cursor: pointer;
                 text-decoration: none;
                 display: inline-flex;
@@ -458,6 +497,74 @@
             .btn-sm {
                 padding: 0.5rem 1rem;
                 font-size: 0.92rem;
+            }
+
+            .btn svg,
+            .icon-button svg {
+                width: 18px;
+                height: 18px;
+                stroke: currentColor;
+                stroke-width: 2;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+                fill: none;
+                flex: 0 0 auto;
+            }
+
+            .icon-button {
+                width: 38px;
+                height: 38px;
+                min-width: 38px;
+                min-height: 38px;
+                border: 1px solid #e2e8f0;
+                border-radius: 10px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                background: #f8fafc;
+                color: #334155;
+                text-decoration: none;
+                cursor: pointer;
+                transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+            }
+
+            .icon-button:hover {
+                background: #e0f2fe;
+                border-color: #7dd3fc;
+                color: #0284c7;
+                transform: translateY(-1px);
+            }
+
+            .icon-button--success:hover {
+                background: #dcfce7;
+                border-color: #86efac;
+                color: #16a34a;
+            }
+
+            .row-actions {
+                display: inline-flex;
+                align-items: center;
+                justify-content: flex-end;
+                gap: 0.45rem;
+                flex-wrap: nowrap;
+                white-space: nowrap;
+            }
+
+            .row-actions form {
+                display: inline-flex;
+                margin: 0;
+            }
+
+            .sr-only {
+                position: absolute;
+                width: 1px;
+                height: 1px;
+                padding: 0;
+                margin: -1px;
+                overflow: hidden;
+                clip: rect(0, 0, 0, 0);
+                white-space: nowrap;
+                border: 0;
             }
 
             .btn-primary {
@@ -626,6 +733,43 @@
                 margin: 0;
             }
 
+            .status-badge {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                border-radius: 999px;
+                padding: 0.28rem 0.75rem;
+                font-size: 0.82rem;
+                font-weight: 700;
+                line-height: 1.1;
+                border: 1px solid transparent;
+                white-space: nowrap;
+            }
+
+            .status-badge--vacant {
+                background: #fee2e2;
+                color: #b91c1c;
+                border-color: #fecaca;
+            }
+
+            .status-badge--occupied {
+                background: #dbeafe;
+                color: #1d4ed8;
+                border-color: #bfdbfe;
+            }
+
+            .status-badge--reserved {
+                background: #fef3c7;
+                color: #92400e;
+                border-color: #fde68a;
+            }
+
+            .status-badge--maintenance {
+                background: #f1f5f9;
+                color: #475569;
+                border-color: #e2e8f0;
+            }
+
             table {
                 width: 100%;
                 border-collapse: collapse;
@@ -637,15 +781,17 @@
                 padding: 0.85rem 0.9rem;
                 border-bottom: 1px solid #edf2f7;
                 text-align: left;
-                font-size: 0.95rem;
+                font-size: 0.92rem;
+                line-height: 1.45;
             }
 
             thead {
                 background: #f8fafc;
                 text-transform: uppercase;
-                letter-spacing: 0.05em;
-                font-size: 0.8rem;
+                letter-spacing: 0.07em;
+                font-size: 0.74rem;
                 color: #64748b;
+                font-weight: 700;
             }
 
             .table-wrapper {
@@ -656,6 +802,9 @@
                 display: flex;
                 flex-direction: column;
                 gap: 0.3rem;
+                color: #334155;
+                font-size: 0.9rem;
+                font-weight: 600;
             }
 
             input,
@@ -664,7 +813,9 @@
                 border: 1px solid #e2e8f0;
                 border-radius: 12px;
                 padding: 0.65rem 0.9rem;
-                font-size: 1rem;
+                font: inherit;
+                font-size: 0.94rem;
+                color: #0f172a;
             }
 
             textarea {
@@ -898,6 +1049,11 @@
                     flex: 1 1 160px;
                 }
 
+                .action-row .icon-button,
+                .row-actions {
+                    flex: 0 0 auto;
+                }
+
                 .user-pill {
                     padding-right: 0.4rem;
                 }
@@ -917,7 +1073,7 @@
     <body>
         @include('partials.logout')
         @php
-            $navStats = $navStats ?? ['residents' => 0, 'charges' => 0, 'invoices' => 0, 'payments' => 0, 'categories' => 0, 'reports' => 0, 'reconciliation' => 0];
+            $navStats = $navStats ?? ['properties' => 0, 'units' => 0, 'residents' => 0, 'charges' => 0, 'invoices' => 0, 'payments' => 0, 'categories' => 0, 'reports' => 0, 'reconciliation' => 0];
             $workspace = $currentBusiness ?? auth()->user()?->business;
             $isPlatformAdmin = auth()->user()?->role === 'admin' && empty(auth()->user()?->business_id);
             $accountSeed = (string) (auth()->user()?->name ?? auth()->user()?->email ?? 'User');
@@ -1006,6 +1162,34 @@
                             </span>
                             <span>Dashboard</span>
                             <span class="menu-count">&gt;</span>
+                        </a>
+                        <div class="menu-section">Property Management</div>
+                        <a href="{{ route('properties.index') }}" class="menu-item {{ request()->routeIs('properties.*') ? 'active' : '' }}">
+                            <span class="menu-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M3 22h18"></path>
+                                    <path d="M6 22V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v18"></path>
+                                    <path d="M9 8h2"></path>
+                                    <path d="M13 8h2"></path>
+                                    <path d="M9 12h2"></path>
+                                    <path d="M13 12h2"></path>
+                                </svg>
+                            </span>
+                            <span>Properties</span>
+                            <span class="menu-count">{{ $navStats['properties'] ?? 0 }}</span>
+                        </a>
+                        <a href="{{ route('units.index') }}" class="menu-item {{ request()->routeIs('units.*') ? 'active' : '' }}">
+                            <span class="menu-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M4 21V5a2 2 0 0 1 2-2h8l6 6v12"></path>
+                                    <path d="M14 3v6h6"></path>
+                                    <path d="M9 21v-6h4v6"></path>
+                                    <path d="M8 11h1"></path>
+                                    <path d="M12 11h1"></path>
+                                </svg>
+                            </span>
+                            <span>Units</span>
+                            <span class="menu-count">{{ $navStats['units'] ?? 0 }}</span>
                         </a>
                         <div class="menu-section">Residents</div>
                         <a href="{{ route('residents.index') }}" class="menu-item {{ request()->routeIs('residents.*') ? 'active' : '' }}">

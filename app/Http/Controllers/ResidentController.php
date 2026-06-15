@@ -3,10 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Imports\ResidentsImport;
+use App\Models\EstateProperty;
+use App\Models\PropertyUnit;
 use App\Models\Resident;
 use App\Models\ResidentCategory;
 use App\Models\ServiceCharge;
 use App\Support\BusinessContext;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -33,11 +36,23 @@ class ResidentController extends Controller
                     ],
                 ),
             ],
+            'property_id' => [
+                'nullable',
+                Rule::exists('properties', 'id')
+                    ->when($business, fn ($rule) => $rule->where(fn ($query) => $query->where('business_id', $business->id))),
+            ],
+            'property_unit_id' => [
+                'nullable',
+                Rule::exists('property_units', 'id')
+                    ->when($business, fn ($rule) => $rule->where(fn ($query) => $query->where('business_id', $business->id))),
+            ],
         ]);
 
         $selectedCategoryId = $data['resident_category_id'] ?? null;
+        $selectedPropertyId = $data['property_id'] ?? null;
+        $selectedUnitId = $data['property_unit_id'] ?? null;
 
-        $residentQuery = Resident::query()->with('category');
+        $residentQuery = Resident::query()->with(['category', 'unit.property']);
         if ($business) {
             $residentQuery->where('business_id', $business->id);
         }
@@ -45,6 +60,8 @@ class ResidentController extends Controller
         $residents = $residentQuery
             ->when($selectedCategoryId === 'uncategorized', fn ($query) => $query->whereNull('resident_category_id'))
             ->when($selectedCategoryId && $selectedCategoryId !== 'uncategorized', fn ($query) => $query->where('resident_category_id', $selectedCategoryId))
+            ->when($selectedPropertyId, fn ($query) => $query->whereHas('unit', fn ($unitQuery) => $unitQuery->where('property_id', $selectedPropertyId)))
+            ->when($selectedUnitId, fn ($query) => $query->where('property_unit_id', $selectedUnitId))
             ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($inner) use ($search) {
                         $inner
@@ -63,29 +80,47 @@ class ResidentController extends Controller
             'residents' => $residents,
             'search' => $search,
             'selectedCategoryId' => $selectedCategoryId,
+            'selectedPropertyId' => $selectedPropertyId,
+            'selectedUnitId' => $selectedUnitId,
             'navStats' => $this->navigationStats(),
             'categories' => ResidentCategory::query()
                 ->when($business, fn ($query) => $query->where('business_id', $business->id))
                 ->orderBy('name')
+                ->get(),
+            'properties' => EstateProperty::query()
+                ->when($business, fn ($query) => $query->where('business_id', $business->id))
+                ->orderBy('name')
+                ->get(),
+            'units' => PropertyUnit::query()
+                ->with('property')
+                ->when($business, fn ($query) => $query->where('business_id', $business->id))
+                ->orderBy('property_id')
+                ->orderBy('unit_number')
                 ->get(),
         ]);
     }
 
     public function create(): View
     {
+        $business = BusinessContext::get() ?? auth()->user()?->business;
+
         $charges = ServiceCharge::query()
-            ->when(($business = BusinessContext::get() ?? auth()->user()?->business), fn ($q) => $q->where('business_id', $business->id))
+            ->when($business, fn ($q) => $q->where('business_id', $business->id))
             ->orderBy('name')
             ->get();
 
         $categories = ResidentCategory::query()
-            ->when(($business = BusinessContext::get() ?? auth()->user()?->business), fn ($q) => $q->where('business_id', $business->id))
+            ->when($business, fn ($q) => $q->where('business_id', $business->id))
             ->orderBy('name')
             ->get();
+
+        $properties = $this->propertyOptions($business?->id);
 
         return view('residents.create', [
             'charges' => $charges,
             'categories' => $categories,
+            'properties' => $properties,
+            'availableUnits' => $this->availableUnitOptions($business?->id),
             'navStats' => $this->navigationStats(),
         ]);
     }
@@ -117,15 +152,39 @@ class ResidentController extends Controller
                 'nullable',
                 Rule::exists('resident_categories', 'id')->where(fn ($query) => $query->where('business_id', $businessId)),
             ],
+            'property_unit_id' => [
+                'nullable',
+                Rule::exists('property_units', 'id')->where(fn ($query) => $query
+                    ->where('business_id', $businessId)
+                    ->where('occupancy_status', PropertyUnit::STATUS_VACANT)),
+            ],
         ]);
 
-        $data['amount'] = $data['amount'] ?? 0;
+        $data['amount'] = $data['amount'] ?? null;
         $data['business_id'] = $businessId;
 
-        $resident = Resident::create($data);
+        $resident = DB::transaction(function () use ($data) {
+            if (! empty($data['property_unit_id'])) {
+                $unit = PropertyUnit::query()->lockForUpdate()->findOrFail($data['property_unit_id']);
+                if ($unit->occupancy_status !== PropertyUnit::STATUS_VACANT) {
+                    throw ValidationException::withMessages(['property_unit_id' => 'Select a vacant unit.']);
+                }
+                if (Resident::query()->where('property_unit_id', $unit->id)->exists()) {
+                    throw ValidationException::withMessages(['property_unit_id' => 'This unit is already assigned to another resident.']);
+                }
+
+                $data['plot_number'] = $data['plot_number'] ?: $unit->unit_number;
+                $data['amount'] = $data['amount'] ?? $unit->rent_amount;
+                $unit->update(['occupancy_status' => PropertyUnit::STATUS_OCCUPIED]);
+            }
+
+            $data['amount'] = $data['amount'] ?? 0;
+
+            return Resident::create($data);
+        });
 
         return redirect()
-            ->route('residents.show', $resident)
+            ->route('residents.index')
             ->with('status', 'New member registered.');
     }
 
@@ -137,7 +196,7 @@ class ResidentController extends Controller
             abort(403);
         }
 
-        $resident->load(['payments.serviceCharge', 'category']);
+        $resident->load(['payments.serviceCharge', 'category', 'unit.property']);
 
         $charges = ServiceCharge::query()
             ->when($business, fn ($q) => $q->where('business_id', $business->id))
@@ -158,6 +217,8 @@ class ResidentController extends Controller
                 ->when($business, fn ($query) => $query->where('business_id', $business->id))
                 ->orderBy('name')
                 ->get(),
+            'properties' => $this->propertyOptions($business?->id),
+            'availableUnits' => $this->availableUnitOptions($business?->id, $resident->property_unit_id),
             'navStats' => $this->navigationStats(),
         ]);
     }
@@ -182,13 +243,54 @@ class ResidentController extends Controller
                 'nullable',
                 Rule::exists('resident_categories', 'id')->where(fn ($query) => $query->where('business_id', $businessId)),
             ],
+            'property_unit_id' => [
+                'nullable',
+                Rule::exists('property_units', 'id')->where(function ($query) use ($businessId, $resident) {
+                    $query->where('business_id', $businessId)
+                        ->where(function ($inner) use ($resident) {
+                            $inner->where('occupancy_status', PropertyUnit::STATUS_VACANT);
+
+                            if ($resident->property_unit_id) {
+                                $inner->orWhere('id', $resident->property_unit_id);
+                            }
+                        });
+                }),
+            ],
             'redirect_to' => ['nullable', 'string', 'max:2048'],
         ]);
 
         $redirectTo = $data['redirect_to'] ?? null;
         unset($data['redirect_to']);
 
-        $resident->update($data);
+        DB::transaction(function () use ($resident, $data): void {
+            $oldUnitId = $resident->property_unit_id;
+            $newUnitId = $data['property_unit_id'] ?? null;
+
+            if ($oldUnitId && (int) $oldUnitId !== (int) $newUnitId) {
+                PropertyUnit::query()
+                    ->whereKey($oldUnitId)
+                    ->lockForUpdate()
+                    ->update(['occupancy_status' => PropertyUnit::STATUS_VACANT]);
+            }
+
+            if ($newUnitId) {
+                $newUnit = PropertyUnit::query()->lockForUpdate()->findOrFail($newUnitId);
+                if ((int) $newUnit->id !== (int) $oldUnitId && $newUnit->occupancy_status !== PropertyUnit::STATUS_VACANT) {
+                    throw ValidationException::withMessages(['property_unit_id' => 'Select a vacant unit.']);
+                }
+                if ((int) $newUnit->id !== (int) $oldUnitId && Resident::query()->where('property_unit_id', $newUnit->id)->exists()) {
+                    throw ValidationException::withMessages(['property_unit_id' => 'This unit is already assigned to another resident.']);
+                }
+
+                $data['plot_number'] = $data['plot_number'] ?: $newUnit->unit_number;
+                $data['amount'] = $data['amount'] ?? $newUnit->rent_amount;
+                $newUnit->update(['occupancy_status' => PropertyUnit::STATUS_OCCUPIED]);
+            }
+
+            $data['amount'] = $data['amount'] ?? 0;
+
+            $resident->update($data);
+        });
 
         if (is_string($redirectTo) && $redirectTo !== '') {
             $requestHost = $request->getHost();
@@ -236,5 +338,33 @@ class ResidentController extends Controller
         return redirect()
             ->route('residents.index')
             ->with('status', 'Residents imported successfully.');
+    }
+
+    private function propertyOptions(?int $businessId)
+    {
+        return EstateProperty::query()
+            ->when($businessId, fn ($query) => $query->where('business_id', $businessId))
+            ->orderBy('name')
+            ->get();
+    }
+
+    private function availableUnitOptions(?int $businessId, ?int $currentUnitId = null)
+    {
+        return PropertyUnit::query()
+            ->with('property')
+            ->when($businessId, fn ($query) => $query->where('business_id', $businessId))
+            ->where(function ($query) use ($currentUnitId) {
+                $query->where(function ($inner) {
+                    $inner->where('occupancy_status', PropertyUnit::STATUS_VACANT)
+                        ->whereDoesntHave('resident');
+                });
+
+                if ($currentUnitId) {
+                    $query->orWhere('id', $currentUnitId);
+                }
+            })
+            ->orderBy('property_id')
+            ->orderBy('unit_number')
+            ->get();
     }
 }

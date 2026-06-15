@@ -73,11 +73,13 @@
                                             @endphp
                                             <button
                                                 type="button"
-                                                class="btn btn-secondary edit-category"
+                                                class="icon-button edit-category"
                                                 data-action="{{ route('resident-categories.update', $category) }}"
                                                 data-category='@json($categoryPayload, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT)'
+                                                title="Edit category"
+                                                aria-label="Edit {{ $category->name }}"
                                             >
-                                                Edit
+                                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>
                                             </button>
                                         </td>
                                     </tr>

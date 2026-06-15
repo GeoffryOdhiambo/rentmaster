@@ -62,12 +62,14 @@
                             <td data-label="Actions">
                                 <button
                                     type="button"
-                                    class="btn btn-secondary edit-plan"
+                                    class="icon-button edit-plan"
                                     data-action="{{ route('system.plans.update', $plan) }}"
                                     data-destroy="{{ route('system.plans.destroy', $plan) }}"
                                     data-plan="{{ e(json_encode($planPayload)) }}"
+                                    title="Edit plan"
+                                    aria-label="Edit {{ $plan->name }}"
                                 >
-                                    Edit
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>
                                 </button>
                             </td>
                         </tr>
@@ -261,6 +263,5 @@
         @endif
     </script>
 @endpush
-
 
 

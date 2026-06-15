@@ -49,15 +49,19 @@
                             <td data-label="Status">{{ ucfirst($business->status) }}</td>
                             <td data-label="Trial ends">{{ optional($business->trial_ends_at)->format('M j, Y') ?? 'N/A' }}</td>
                             <td data-label="Actions">
-                                <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
+                                <div class="row-actions">
                                     @if ($isActive)
                                         <span class="status-pill status-pill--success">Active</span>
                                     @endif
-                                    <a class="btn btn-secondary" href="{{ route('businesses.show', $business) }}">View</a>
+                                    <a class="icon-button" href="{{ route('businesses.show', $business) }}" title="View workspace" aria-label="View {{ $business->name }}">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                                    </a>
                                     @unless ($isActive)
                                         <form method="POST" action="{{ route('businesses.switch', $business) }}">
                                             @csrf
-                                            <button class="btn btn-primary" type="submit">Manage</button>
+                                            <button class="icon-button icon-button--success" type="submit" title="Manage workspace" aria-label="Manage {{ $business->name }}">
+                                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>
+                                            </button>
                                         </form>
                                     @endunless
                                 </div>

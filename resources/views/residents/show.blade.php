@@ -14,6 +14,9 @@
             </div>
             <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
                 <button class="btn btn-primary" type="button" id="openEditResident">Edit resident</button>
+                @if ($resident->unit)
+                    <a class="btn btn-secondary" href="{{ route('invoices.create', ['property_id' => $resident->unit->property_id, 'resident_id' => $resident->id]) }}">Create invoice</a>
+                @endif
                 <a class="btn btn-secondary" href="{{ route('residents.index') }}">Back to register</a>
                 <a class="btn btn-secondary" href="{{ route('payments.index') }}">Log payment</a>
                 <a class="btn btn-secondary" href="{{ route('invoices.index', ['resident_id' => $resident->id]) }}">Resident invoices</a>
@@ -45,6 +48,24 @@
             <div class="panel">
                 <div class="muted" style="text-transform:uppercase;font-size:0.75rem;">ID number</div>
                 <strong>{{ $resident->id_number ?? 'N/A' }}</strong>
+            </div>
+            <div class="panel">
+                <div class="muted" style="text-transform:uppercase;font-size:0.75rem;">Property</div>
+                <strong>{{ $resident->unit?->property?->name ?? 'N/A' }}</strong>
+            </div>
+            <div class="panel">
+                <div class="muted" style="text-transform:uppercase;font-size:0.75rem;">Unit</div>
+                <strong>{{ $resident->unit?->unit_number ?? 'N/A' }}</strong>
+                @if ($resident->unit)
+                    <p class="muted" style="margin:0.25rem 0 0;">{{ ucfirst($resident->unit->occupancy_status) }}</p>
+                @endif
+            </div>
+            <div class="panel">
+                <div class="muted" style="text-transform:uppercase;font-size:0.75rem;">Tenant rent</div>
+                <strong>KES {{ number_format((float) $resident->amount, 2) }}</strong>
+                @if ($resident->unit)
+                    <p class="muted" style="margin:0.25rem 0 0;">Unit rent: KES {{ number_format((float) $resident->unit->rent_amount, 2) }}</p>
+                @endif
             </div>
         </div>
     </section>
@@ -178,6 +199,52 @@
                     </label>
                 </div>
 
+                <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));">
+                    <label>
+                        <span>Property</span>
+                        <select name="property_id" data-edit-property-select>
+                            <option value="">Select property</option>
+                            @foreach (($properties ?? collect()) as $property)
+                                <option value="{{ $property->id }}" @selected((string) old('property_id', $resident->unit?->property_id) === (string) $property->id)>{{ $property->name }}</option>
+                            @endforeach
+                        </select>
+                        <small class="muted">Changing property will show vacant units in that property.</small>
+                    </label>
+                    <label>
+                        <span>Unit</span>
+                        <select name="property_unit_id" data-edit-unit-select>
+                            <option value="">No unit selected / resident vacated</option>
+                            @foreach (($availableUnits ?? collect()) as $unit)
+                                <option
+                                    value="{{ $unit->id }}"
+                                    data-property-id="{{ $unit->property_id }}"
+                                    data-unit-number="{{ $unit->unit_number }}"
+                                    data-rent-amount="{{ $unit->rent_amount }}"
+                                    @selected((string) old('property_unit_id', $resident->property_unit_id) === (string) $unit->id)
+                                >
+                                    {{ $unit->property?->name }} - {{ $unit->unit_number }}{{ $unit->id === $resident->property_unit_id ? ' (current)' : '' }}{{ $unit->type ? ' - ' . $unit->type : '' }}
+                                </option>
+                            @endforeach
+                        </select>
+                        <small class="muted">Choose no unit to mark the current house as vacant.</small>
+                        @error('property_unit_id') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+                    </label>
+                </div>
+
+                <label>
+                    <span>Tenant rent</span>
+                    <input
+                        type="number"
+                        name="amount"
+                        value="{{ old('amount', $resident->amount) }}"
+                        step="0.01"
+                        min="0"
+                        data-edit-tenant-rent-input
+                    >
+                    <small class="muted">Use the unit rent, or edit this amount for a special tenant rate.</small>
+                    @error('amount') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+                </label>
+
                 <div class="modal-actions">
                     <button class="btn btn-secondary" type="button" data-close-edit>Cancel</button>
                     <button class="btn btn-primary" type="submit">Save changes</button>
@@ -215,5 +282,59 @@
         @if (request()->boolean('edit') || $errors->any())
             open(editModal);
         @endif
+
+        (() => {
+            const propertySelect = document.querySelector('[data-edit-property-select]');
+            const unitSelect = document.querySelector('[data-edit-unit-select]');
+            const plotInput = document.querySelector('#editResidentModal input[name="plot_number"]');
+            const rentInput = document.querySelector('[data-edit-tenant-rent-input]');
+
+            if (!propertySelect || !unitSelect) return;
+
+            const syncRentFromUnit = (force = false) => {
+                const option = unitSelect.selectedOptions[0];
+                if (!rentInput || !option?.dataset.rentAmount) return;
+
+                if (force || rentInput.value.trim() === '') {
+                    rentInput.value = Number(option.dataset.rentAmount).toFixed(2);
+                }
+            };
+
+            const syncUnits = () => {
+                const selectedPropertyId = propertySelect.value;
+                let selectedOptionIsVisible = true;
+
+                Array.from(unitSelect.options).forEach((option) => {
+                    if (!option.value) {
+                        option.hidden = false;
+                        return;
+                    }
+
+                    const isVisible = selectedPropertyId !== '' && option.dataset.propertyId === selectedPropertyId;
+                    option.hidden = !isVisible;
+                    if (option.selected && !isVisible) selectedOptionIsVisible = false;
+                });
+
+                if (!selectedOptionIsVisible) {
+                    unitSelect.value = '';
+                }
+            };
+
+            const selectedUnit = unitSelect.selectedOptions[0];
+            if (!propertySelect.value && selectedUnit?.dataset.propertyId) {
+                propertySelect.value = selectedUnit.dataset.propertyId;
+            }
+
+            propertySelect.addEventListener('change', syncUnits);
+            unitSelect.addEventListener('change', () => {
+                const option = unitSelect.selectedOptions[0];
+                if (option?.dataset.unitNumber && plotInput && plotInput.value.trim() === '') {
+                    plotInput.value = option.dataset.unitNumber;
+                }
+                syncRentFromUnit(true);
+            });
+
+            syncUnits();
+        })();
     </script>
 @endpush

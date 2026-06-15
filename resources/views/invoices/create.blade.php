@@ -3,30 +3,56 @@
 @section('title', 'Create invoice - EstateAdmin')
 @section('page-breadcrumb', 'Invoices / Create')
 @section('page-title', 'Create invoice')
-@section('page-subtitle', 'Send a request for registration, annual dues, or the war chest.')
+@section('page-subtitle', 'Select a property, choose a tenant, then add rent, fixed charges, and variable bills.')
 
 @section('content')
+    @php
+        $oldPropertyId = old('property_id', $selectedPropertyId ?? null);
+        $oldResidentId = old('resident_id', $selectedResidentId ?? null);
+    @endphp
     <section class="card">
         <div class="card-header">
             <div>
                 <h2 style="margin:0;">Invoice details</h2>
-                <p class="muted">Select a resident, set key dates, and add line items.</p>
+                <p class="muted">Fixed property charges load automatically. Variable bills can be added per tenant.</p>
             </div>
             <a class="btn btn-secondary" href="{{ route('invoices.index') }}">Back to invoices</a>
         </div>
 
         <form method="POST" action="{{ route('invoices.store') }}" id="invoiceForm" style="display:grid;gap:1rem;margin-top:1rem;">
             @csrf
-            <label>
-                <span>Resident *</span>
-                <select name="resident_id" required>
-                    <option value="">Select resident…</option>
-                    @foreach ($residents as $resident)
-                        <option value="{{ $resident->id }}" @selected(old('resident_id') == $resident->id)>{{ $resident->name }}</option>
-                    @endforeach
-                </select>
-                @error('resident_id') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
-            </label>
+            <div class="grid">
+                <label>
+                    <span>Property *</span>
+                    <select name="property_id" required id="propertySelect">
+                        <option value="">Select property...</option>
+                        @foreach ($properties as $property)
+                            <option value="{{ $property->id }}" @selected((string) $oldPropertyId === (string) $property->id)>{{ $property->name }}</option>
+                        @endforeach
+                    </select>
+                    <small class="muted">This controls which tenants and charges are available.</small>
+                </label>
+                <label>
+                    <span>Tenant *</span>
+                    <select name="resident_id" required id="residentSelect">
+                        <option value="">Select tenant...</option>
+                        @foreach ($residents as $resident)
+                            <option
+                                value="{{ $resident->id }}"
+                                data-property-id="{{ $resident->unit?->property_id }}"
+                                data-property-name="{{ $resident->unit?->property?->name }}"
+                                data-unit-number="{{ $resident->unit?->unit_number }}"
+                                data-rent-amount="{{ $resident->amount ?: $resident->unit?->rent_amount }}"
+                                @selected((string) $oldResidentId === (string) $resident->id)
+                            >
+                                {{ $resident->name }}{{ $resident->unit ? ' - ' . $resident->unit->unit_number : '' }}
+                            </option>
+                        @endforeach
+                    </select>
+                    <small class="muted">Only tenants in the selected property are shown.</small>
+                    @error('resident_id') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+                </label>
+            </div>
             <div class="grid">
                 <label>
                     <span>Issue date *</span>
@@ -48,7 +74,10 @@
             <div class="panel" id="itemsContainer" style="background:#fafafa;border:2px dashed #e2e8f0;">
                 <!-- rows injected via JS -->
             </div>
-            <button class="btn btn-secondary" type="button" id="addItemBtn">+ Add line item</button>
+            <div class="action-row">
+                <button class="btn btn-secondary" type="button" id="loadDefaultsBtn">Load rent & fixed charges</button>
+                <button class="btn btn-secondary" type="button" id="addItemBtn">+ Add variable/custom charge</button>
+            </div>
             @error('items') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
             @error('items.*.description') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
 
@@ -70,7 +99,14 @@
                     <select data-field="service_charge_id">
                         <option value="">Custom</option>
                         @foreach ($charges as $charge)
-                            <option value="{{ $charge->id }}" data-amount="{{ $charge->amount }}">{{ $charge->name }}</option>
+                            <option
+                                value="{{ $charge->id }}"
+                                data-amount="{{ $charge->amount }}"
+                                data-property-id="{{ $charge->property_id }}"
+                                data-behavior="{{ $charge->charge_behavior ?? 'fixed' }}"
+                            >
+                                {{ $charge->property?->name }} - {{ $charge->name }} ({{ $charge->charge_behavior === 'variable' ? 'variable' : 'fixed' }})
+                            </option>
                         @endforeach
                     </select>
                 </label>
@@ -98,7 +134,11 @@
     <script>
         const container = document.getElementById('itemsContainer');
         const addBtn = document.getElementById('addItemBtn');
+        const loadDefaultsBtn = document.getElementById('loadDefaultsBtn');
+        const propertySelect = document.getElementById('propertySelect');
+        const residentSelect = document.getElementById('residentSelect');
         const template = document.getElementById('itemRowTemplate');
+        const charges = @json($chargeOptions);
         let index = 0;
 
         function formatName(field) {
@@ -129,6 +169,20 @@
                 lineTotal.value = (parseFloat(quantity.value || 0) * parseFloat(unitPrice.value || 0)).toFixed(2);
             };
 
+            const syncChargeOptions = () => {
+                const propertyId = propertySelect?.value || residentSelect?.selectedOptions?.[0]?.dataset.propertyId || '';
+                Array.from(chargeSelect.options).forEach((option) => {
+                    if (!option.value) {
+                        option.hidden = false;
+                        return;
+                    }
+                    option.hidden = propertyId === '' || option.dataset.propertyId !== propertyId;
+                });
+                if (chargeSelect.selectedOptions[0]?.hidden) {
+                    chargeSelect.value = '';
+                }
+            };
+
             quantity.addEventListener('input', recalc);
             unitPrice.addEventListener('input', recalc);
             chargeSelect.addEventListener('change', () => {
@@ -147,16 +201,101 @@
             });
 
             container.appendChild(clone);
+            syncChargeOptions();
             index++;
         }
 
         addBtn.addEventListener('click', () => addRow());
 
+        function filterResidents() {
+            const propertyId = propertySelect?.value || '';
+            let selectedStillVisible = false;
+
+            Array.from(residentSelect.options).forEach((option) => {
+                if (!option.value) {
+                    option.hidden = false;
+                    return;
+                }
+
+                const matches = propertyId !== '' && option.dataset.propertyId === propertyId;
+                option.hidden = !matches;
+                if (option.selected && matches) {
+                    selectedStillVisible = true;
+                }
+            });
+
+            if (!selectedStillVisible && residentSelect.value) {
+                residentSelect.value = '';
+                container.innerHTML = '';
+                index = 0;
+                addRow();
+            }
+        }
+
+        function loadDefaultLines() {
+            const resident = residentSelect?.selectedOptions?.[0];
+            if (!resident || !resident.value) return;
+
+            if (propertySelect && !propertySelect.value && resident.dataset.propertyId) {
+                propertySelect.value = resident.dataset.propertyId;
+                filterResidents();
+            }
+
+            container.innerHTML = '';
+            index = 0;
+
+            const rentAmount = parseFloat(resident.dataset.rentAmount || 0);
+            const unitNumber = resident.dataset.unitNumber || 'unit';
+            const propertyId = resident.dataset.propertyId || '';
+
+            if (rentAmount > 0) {
+                addRow({
+                    description: `Rent - ${unitNumber}`,
+                    quantity: 1,
+                    unit_price: rentAmount,
+                });
+            }
+
+            charges
+                .filter((charge) => String(charge.property_id) === String(propertyId) && (charge.charge_behavior || 'fixed') === 'fixed')
+                .forEach((charge) => {
+                    addRow({
+                        service_charge_id: charge.id,
+                        description: charge.name,
+                        quantity: 1,
+                        unit_price: charge.amount,
+                    });
+                });
+
+            if (container.children.length === 0) {
+                addRow();
+            }
+        }
+
+        loadDefaultsBtn?.addEventListener('click', loadDefaultLines);
+        propertySelect?.addEventListener('change', () => {
+            filterResidents();
+            if (residentSelect.value) {
+                loadDefaultLines();
+            }
+        });
+        residentSelect?.addEventListener('change', loadDefaultLines);
+
         const existing = @json(old('items', []));
+        if (residentSelect?.value) {
+            const selectedResident = residentSelect.selectedOptions[0];
+            if (propertySelect && !propertySelect.value && selectedResident?.dataset.propertyId) {
+                propertySelect.value = selectedResident.dataset.propertyId;
+            }
+        }
+        filterResidents();
         if (existing.length > 0) {
             existing.forEach((item) => addRow(item));
         } else {
-            addRow();
+            loadDefaultLines();
+            if (container.children.length === 0) {
+                addRow();
+            }
         }
     </script>
 @endpush

@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Concerns\BelongsToBusiness;
 use App\Models\Concerns\Auditable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
@@ -26,12 +27,18 @@ class ServiceCharge extends Model
         'fixed' => 'Fixed amount',
         'percent' => 'Percent of balance',
     ];
+    public const CHARGE_BEHAVIORS = [
+        'fixed' => 'Fixed property charge',
+        'variable' => 'Variable tenant charge',
+    ];
 
     protected $fillable = [
         'business_id',
+        'property_id',
         'code',
         'name',
         'amount',
+        'charge_behavior',
         'next_due_date',
         'frequency',
         'description',
@@ -56,9 +63,19 @@ class ServiceCharge extends Model
         return $this->hasMany(Payment::class);
     }
 
+    public function property(): BelongsTo
+    {
+        return $this->belongsTo(EstateProperty::class, 'property_id');
+    }
+
     public function getFrequencyLabelAttribute(): string
     {
-        return self::FREQUENCY_OPTIONS[$this->frequency] ?? ($this->frequency ?: '—');
+        return self::FREQUENCY_OPTIONS[$this->frequency] ?? ($this->frequency ?: '-');
+    }
+
+    public function getBehaviorLabelAttribute(): string
+    {
+        return self::CHARGE_BEHAVIORS[$this->charge_behavior] ?? 'Fixed property charge';
     }
 
     public function advanceNextDueDate(): void

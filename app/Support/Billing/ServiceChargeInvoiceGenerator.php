@@ -18,6 +18,10 @@ class ServiceChargeInvoiceGenerator
             return 0;
         }
 
+        if (($charge->charge_behavior ?? 'fixed') !== 'fixed') {
+            return 0;
+        }
+
         if (! $charge->next_due_date) {
             return 0;
         }
@@ -33,6 +37,7 @@ class ServiceChargeInvoiceGenerator
         $dueDate = $issueDate->copy()->endOfMonth();
 
         $residents = Resident::query()
+            ->when($charge->property_id, fn ($query) => $query->whereHas('unit', fn ($unitQuery) => $unitQuery->where('property_id', $charge->property_id)))
             ->where('business_id', $business->id)
             ->orderBy('name')
             ->get();

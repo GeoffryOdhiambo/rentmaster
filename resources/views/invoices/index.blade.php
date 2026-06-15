@@ -46,7 +46,7 @@
             </div>
         </div>
     </section>
-    <section class="card">
+    <section class="card invoice-list-card">
         <div class="card-header">
             <div>
                 <h2 style="margin:0;">Pending & closed invoices</h2>
@@ -107,8 +107,8 @@
                 @endif
             </p>
         @else
-            <div class="table-wrapper">
-                <table>
+            <div class="invoice-table-wrap" aria-label="Invoice list">
+                <table class="invoice-table">
                     <thead>
                         <tr>
                             <th>Number</th>
@@ -118,6 +118,7 @@
                             <th>Status</th>
                             <th>Total</th>
                             <th>Balance</th>
+                            <th style="text-align:right;">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -152,6 +153,11 @@
                                  <td data-label="Balance" style="font-weight:600;color:{{ (float) $invoice->balance > 0 ? '#b91c1c' : '#047857' }};">
                                      KES {{ number_format($invoice->balance, 2) }}
                                  </td>
+                                 <td data-label="Actions" style="text-align:right;">
+                                     <a class="icon-button" href="{{ route('invoices.show', $invoice) }}" title="View invoice" aria-label="View invoice {{ $invoice->number }}">
+                                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                                     </a>
+                                 </td>
                             </tr>
                         @endforeach
                     </tbody>
@@ -160,6 +166,128 @@
         @endif
     </section>
 @endsection
+
+@push('styles')
+    <style>
+        .invoice-list-card {
+            min-width: 0;
+            overflow: hidden;
+        }
+
+        .invoice-table-wrap {
+            margin-top: 1.15rem;
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            overflow-x: auto;
+            overflow-y: hidden;
+            background: #ffffff;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .invoice-table-wrap::-webkit-scrollbar {
+            height: 10px;
+        }
+
+        .invoice-table-wrap::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 999px;
+        }
+
+        .invoice-table-wrap::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 999px;
+        }
+
+        .invoice-table {
+            width: max-content;
+            min-width: 880px;
+            margin: 0;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        .invoice-table th {
+            padding: 0.85rem 1rem;
+            background: #f8fafc;
+            color: #5b6f8d;
+            font-size: 0.75rem;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .invoice-table td {
+            padding: 0.95rem 1rem;
+            vertical-align: middle;
+            line-height: 1.35;
+        }
+
+        .invoice-table tbody tr:last-child td {
+            border-bottom: 0;
+        }
+
+        .invoice-table th:nth-child(1),
+        .invoice-table td:nth-child(1) {
+            min-width: 160px;
+        }
+
+        .invoice-table th:nth-child(2),
+        .invoice-table td:nth-child(2) {
+            min-width: 150px;
+        }
+
+        .invoice-table th:nth-child(3),
+        .invoice-table td:nth-child(3),
+        .invoice-table th:nth-child(4),
+        .invoice-table td:nth-child(4) {
+            min-width: 120px;
+        }
+
+        .invoice-table th:nth-child(6),
+        .invoice-table td:nth-child(6),
+        .invoice-table th:nth-child(7),
+        .invoice-table td:nth-child(7) {
+            min-width: 135px;
+            white-space: nowrap;
+        }
+
+        .invoice-table th:nth-child(8),
+        .invoice-table td:nth-child(8) {
+            min-width: 80px;
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        @media (max-width: 700px) {
+            .invoice-table {
+                min-width: 840px;
+            }
+
+            .invoice-table thead {
+                display: table-header-group;
+            }
+
+            .invoice-table tbody tr {
+                display: table-row;
+                box-shadow: none;
+                padding: 0;
+            }
+
+            .invoice-table tbody td {
+                display: table-cell;
+                padding: 0.9rem 1rem;
+                border-bottom: 1px solid #e2e8f0;
+            }
+
+            .invoice-table tbody td::before {
+                content: none;
+            }
+        }
+    </style>
+@endpush
 
 @push('modals')
     <div class="modal" id="bulkMessageModal" aria-hidden="true">

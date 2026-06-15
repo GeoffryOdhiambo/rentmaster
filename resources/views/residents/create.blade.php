@@ -41,6 +41,52 @@
                 </label>
             </div>
 
+            <div class="grid">
+                <label>
+                    <span>Property</span>
+                    <select name="property_id" data-property-select>
+                        <option value="">Select property</option>
+                        @foreach (($properties ?? collect()) as $property)
+                            <option value="{{ $property->id }}" @selected((string) old('property_id') === (string) $property->id)>{{ $property->name }}</option>
+                        @endforeach
+                    </select>
+                    <small class="muted">Only vacant units from the selected property are shown.</small>
+                </label>
+                <label>
+                    <span>Vacant unit</span>
+                    <select name="property_unit_id" data-unit-select>
+                        <option value="">No unit selected</option>
+                        @foreach (($availableUnits ?? collect()) as $unit)
+                            <option
+                                value="{{ $unit->id }}"
+                                data-property-id="{{ $unit->property_id }}"
+                                data-unit-number="{{ $unit->unit_number }}"
+                                data-rent-amount="{{ $unit->rent_amount }}"
+                                @selected((string) old('property_unit_id') === (string) $unit->id)
+                            >
+                                {{ $unit->property?->name }} - {{ $unit->unit_number }}{{ $unit->type ? ' (' . $unit->type . ')' : '' }}
+                            </option>
+                        @endforeach
+                    </select>
+                    @error('property_unit_id') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+                </label>
+            </div>
+
+            <label>
+                <span>Tenant rent</span>
+                <input
+                    type="number"
+                    name="amount"
+                    value="{{ old('amount') }}"
+                    step="0.01"
+                    min="0"
+                    data-tenant-rent-input
+                    placeholder="Select a unit to use its rent"
+                >
+                <small class="muted">This fills from the selected unit rent, but you can edit it for a special tenant rate.</small>
+                @error('amount') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+            </label>
+
             <label>
                 <span>Email address</span>
                 <input type="email" name="email" value="{{ old('email') }}">
@@ -93,3 +139,63 @@
         </form>
     </section>
 @endsection
+
+@push('scripts')
+    <script>
+        (() => {
+            const propertySelect = document.querySelector('[data-property-select]');
+            const unitSelect = document.querySelector('[data-unit-select]');
+            const plotInput = document.querySelector('input[name="plot_number"]');
+            const rentInput = document.querySelector('[data-tenant-rent-input]');
+
+            if (!propertySelect || !unitSelect) return;
+
+            const syncRentFromUnit = (force = false) => {
+                const option = unitSelect.selectedOptions[0];
+                if (!rentInput || !option?.dataset.rentAmount) return;
+
+                if (force || rentInput.value.trim() === '') {
+                    rentInput.value = Number(option.dataset.rentAmount).toFixed(2);
+                }
+            };
+
+            const syncUnits = () => {
+                const selectedPropertyId = propertySelect.value;
+                let selectedOptionIsVisible = true;
+
+                Array.from(unitSelect.options).forEach((option) => {
+                    if (!option.value) {
+                        option.hidden = false;
+                        return;
+                    }
+
+                    const isVisible = selectedPropertyId !== '' && option.dataset.propertyId === selectedPropertyId;
+                    option.hidden = !isVisible;
+                    if (option.selected && !isVisible) selectedOptionIsVisible = false;
+                });
+
+                if (!selectedOptionIsVisible) {
+                    unitSelect.value = '';
+                }
+
+                syncRentFromUnit();
+            };
+
+            const selectedUnit = unitSelect.selectedOptions[0];
+            if (!propertySelect.value && selectedUnit?.dataset.propertyId) {
+                propertySelect.value = selectedUnit.dataset.propertyId;
+            }
+
+            propertySelect.addEventListener('change', syncUnits);
+            unitSelect.addEventListener('change', () => {
+                const option = unitSelect.selectedOptions[0];
+                if (option?.dataset.unitNumber && plotInput && plotInput.value.trim() === '') {
+                    plotInput.value = option.dataset.unitNumber;
+                }
+                syncRentFromUnit(true);
+            });
+
+            syncUnits();
+        })();
+    </script>
+@endpush

@@ -2,6 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\EstateProperty;
+use App\Models\Invoice;
+use App\Models\InvoiceItem;
+use App\Models\Payment;
 use App\Models\ServiceCharge;
 use App\Support\BusinessContext;
 use Illuminate\Http\RedirectResponse;
@@ -13,14 +17,24 @@ class ServiceChargeController extends Controller
 {
     public function index(): View
     {
-        $chargeQuery = ServiceCharge::query()->orderBy('name');
         $business = BusinessContext::get() ?? auth()->user()?->business;
-        $chargeQuery->when($business, fn ($query) => $query->where('business_id', $business->id));
+
+        $chargeQuery = ServiceCharge::query()
+            ->with('property')
+            ->when($business, fn ($query) => $query->where('business_id', $business->id))
+            ->orderBy('name');
+
+        $properties = EstateProperty::query()
+            ->when($business, fn ($query) => $query->where('business_id', $business->id))
+            ->orderBy('name')
+            ->get();
 
         return view('charges.index', [
             'charges' => $chargeQuery->get(),
+            'properties' => $properties,
             'navStats' => $this->navigationStats(),
             'frequencyOptions' => ServiceCharge::FREQUENCY_OPTIONS,
+            'behaviorOptions' => ServiceCharge::CHARGE_BEHAVIORS,
         ]);
     }
 
@@ -35,8 +49,13 @@ class ServiceChargeController extends Controller
 
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
+            'property_id' => [
+                'required',
+                Rule::exists('properties', 'id')->where(fn ($query) => $query->where('business_id', $businessId)),
+            ],
             'code' => $codeRules,
             'amount' => ['required', 'numeric', 'min:0'],
+            'charge_behavior' => ['required', Rule::in(array_keys(ServiceCharge::CHARGE_BEHAVIORS))],
             'next_due_date' => ['required', 'date'],
             'frequency' => ['nullable', Rule::in(array_keys(ServiceCharge::FREQUENCY_OPTIONS))],
             'description' => ['nullable', 'string'],
@@ -51,9 +70,11 @@ class ServiceChargeController extends Controller
 
         ServiceCharge::create([
             'business_id' => $businessId,
+            'property_id' => $data['property_id'],
             'code' => $data['code'],
             'name' => $data['name'],
             'amount' => $data['amount'],
+            'charge_behavior' => $data['charge_behavior'],
             'next_due_date' => $data['next_due_date'],
             'frequency' => $data['frequency'],
             'description' => $data['description'] ?? null,
@@ -82,8 +103,13 @@ class ServiceChargeController extends Controller
 
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
+            'property_id' => [
+                'required',
+                Rule::exists('properties', 'id')->where(fn ($query) => $query->where('business_id', $businessId)),
+            ],
             'code' => $codeRules,
             'amount' => ['required', 'numeric', 'min:0'],
+            'charge_behavior' => ['required', Rule::in(array_keys(ServiceCharge::CHARGE_BEHAVIORS))],
             'next_due_date' => ['required', 'date'],
             'frequency' => ['nullable', Rule::in(array_keys(ServiceCharge::FREQUENCY_OPTIONS))],
             'description' => ['nullable', 'string'],
@@ -96,8 +122,10 @@ class ServiceChargeController extends Controller
 
         $serviceCharge->update([
             'name' => $data['name'],
+            'property_id' => $data['property_id'],
             'code' => $data['code'] ?: $serviceCharge->code,
             'amount' => $data['amount'],
+            'charge_behavior' => $data['charge_behavior'],
             'next_due_date' => $data['next_due_date'],
             'frequency' => $data['frequency'],
             'description' => $data['description'] ?? null,
@@ -111,5 +139,26 @@ class ServiceChargeController extends Controller
         return redirect()
             ->route('charges.index')
             ->with('status', 'Service charge updated.');
+    }
+
+    public function destroy(Request $request, ServiceCharge $serviceCharge): RedirectResponse
+    {
+        $businessId = BusinessContext::get()?->id ?? $request->user()?->business_id;
+        abort_unless($businessId, 403, 'No workspace selected.');
+        abort_unless((int) $serviceCharge->business_id === (int) $businessId, 403);
+
+        $isUsed = Invoice::query()->where('service_charge_id', $serviceCharge->id)->exists()
+            || InvoiceItem::query()->where('service_charge_id', $serviceCharge->id)->exists()
+            || Payment::query()->where('service_charge_id', $serviceCharge->id)->exists();
+
+        if ($isUsed) {
+            return back()->withErrors(['service_charge' => 'This service charge already has invoices or payments. Edit it instead of deleting it.']);
+        }
+
+        $serviceCharge->delete();
+
+        return redirect()
+            ->route('charges.index')
+            ->with('status', 'Service charge deleted.');
     }
 }
