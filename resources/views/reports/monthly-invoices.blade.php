@@ -42,8 +42,8 @@
                     </select>
                 </label>
             </div>
-            <div style="display:flex;gap:0.75rem;flex-wrap:wrap;align-items:center;">
-                <label style="display:flex;gap:0.5rem;align-items:center;">
+            <div class="form-actions">
+                <label class="filter-toggle">
                     <input type="checkbox" name="overdue_only" value="1" @checked(!empty($filters['overdue_only']))>
                     <span>Only overdue</span>
                 </label>

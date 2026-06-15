@@ -22,12 +22,12 @@
                 <p class="eyebrow" style="color:#d1fae5;">Portfolio pulse</p>
                 <h3 style="margin:0;font-size:1.8rem;">KES {{ number_format($stats['collections'], 2) }}</h3>
                 <p style="margin:0.3rem 0 1rem;color:#e2e8f0;">Net inflow - Healthy</p>
-                <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+                <div class="action-row">
                     <a href="{{ route('payments.index') }}" class="btn btn-secondary">Record payment</a>
                     <a href="{{ route('invoices.create') }}" class="btn btn-primary">Issue invoice</a>
                 </div>
             </div>
-            <div style="display:grid;gap:0.6rem;">
+            <div class="dashboard-quick-actions">
                 <a class="btn btn-secondary" href="{{ route('residents.create') }}">+ Add resident</a>
                 <button class="btn btn-secondary" type="button" id="openImportModal">Import from Excel</button>
                 <a class="btn btn-secondary" href="{{ route('residents.index') }}">Open directory</a>
@@ -67,16 +67,18 @@
                     <h3 style="margin:0;">Occupancy & capacity</h3>
                     <p class="muted">Monitor filled units and keep a pulse on vacancies.</p>
                 </div>
+            </div>
+            <div class="occupancy-stack">
                 <span class="tag" style="background:#f1f5f9;color:#475569;">{{ $stats['occupancyRate'] }}% occupied</span>
+                <div class="progress-bar">
+                    <span style="display:block;height:10px;width: {{ $stats['occupancyRate'] }}%;background: linear-gradient(90deg,#34d399,#10b981);"></span>
+                </div>
+                <p class="muted occupancy-meta">
+                    <span>Total units {{ $stats['residents'] }}</span>
+                    <span>Occupied {{ $stats['occupied'] }}</span>
+                    <span>Vacant {{ $stats['vacant'] }}</span>
+                </p>
             </div>
-            <div class="progress-bar">
-                <span style="display:block;height:10px;width: {{ $stats['occupancyRate'] }}%;background: linear-gradient(90deg,#34d399,#10b981);"></span>
-            </div>
-            <p class="muted" style="display:flex;gap:1rem;flex-wrap:wrap;">
-                <span>Total units {{ $stats['residents'] }}</span>
-                <span>Occupied {{ $stats['occupied'] }}</span>
-                <span>Vacant {{ $stats['vacant'] }}</span>
-            </p>
         </div>
         <div class="panel">
             <div class="card-header" style="padding:0;">

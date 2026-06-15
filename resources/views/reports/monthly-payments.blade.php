@@ -42,7 +42,7 @@
                     </select>
                 </label>
             </div>
-            <div style="display:flex;gap:0.75rem;flex-wrap:wrap;align-items:center;">
+            <div class="form-actions">
                 <button class="btn btn-secondary" type="submit">Apply filters</button>
                 <a class="btn btn-secondary" href="{{ route('reports.payments.monthly') }}">Clear</a>
                 <a class="btn btn-primary" href="{{ route('reports.payments.monthly.export', array_merge(request()->query(), ['format' => 'xlsx'])) }}">Export XLSX</a>
