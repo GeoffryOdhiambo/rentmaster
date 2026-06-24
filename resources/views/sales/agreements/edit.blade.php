@@ -16,14 +16,14 @@
             <label style="display:flex;flex-direction:column;gap:0.3rem;font-size:0.875rem;font-weight:500;color:#374151;">
                 Listing
                 <select name="listing_id" style="border:1px solid #e2e8f0;border-radius:6px;padding:0.6rem 0.75rem;font-size:0.875rem;">
-                    <option value="">— None —</option>
+                    <option value="">None</option>
                     @foreach($listings as $l)<option value="{{ $l->id }}" {{ old('listing_id',$agreement->listing_id)==$l->id?'selected':'' }}>{{ $l->title }}</option>@endforeach
                 </select>
             </label>
             <label style="display:flex;flex-direction:column;gap:0.3rem;font-size:0.875rem;font-weight:500;color:#374151;">
                 Buyer
                 <select name="buyer_id" required style="border:1px solid #e2e8f0;border-radius:6px;padding:0.6rem 0.75rem;font-size:0.875rem;">
-                    <option value="">— Select buyer —</option>
+                    <option value="">Select buyer</option>
                     @foreach($buyers as $b)<option value="{{ $b->id }}" {{ old('buyer_id',$agreement->buyer_id)==$b->id?'selected':'' }}>{{ $b->name }}</option>@endforeach
                 </select>
             </label>

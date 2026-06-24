@@ -20,7 +20,7 @@
             <label style="display:flex;flex-direction:column;gap:0.3rem;">
                 <span style="font-size:0.875rem;font-weight:500;color:#374151;">Property <span style="color:#dc2626;">*</span></span>
                 <select name="property_id" id="property_id" required style="border-radius:6px;border:1px solid #e2e8f0;padding:0.6rem 0.85rem;font-size:0.95rem;background:#fff;outline:none;color:#0f172a;">
-                    <option value="">— Select Property —</option>
+                    <option value="">Select Property</option>
                     @foreach($properties as $property)
                         <option value="{{ $property->id }}" {{ old('property_id', $complaint->property_id)==$property->id?'selected':'' }}>{{ $property->name }}</option>
                     @endforeach
@@ -31,7 +31,7 @@
             <label style="display:flex;flex-direction:column;gap:0.3rem;">
                 <span style="font-size:0.875rem;font-weight:500;color:#374151;">Unit</span>
                 <select name="unit_id" id="unit_id" style="border-radius:6px;border:1px solid #e2e8f0;padding:0.6rem 0.85rem;font-size:0.95rem;background:#fff;outline:none;color:#0f172a;">
-                    <option value="">— Select Unit —</option>
+                    <option value="">Select Unit</option>
                     @foreach($units as $unit)
                         <option value="{{ $unit->id }}" data-property="{{ $unit->property_id }}" {{ old('unit_id', $complaint->unit_id)==$unit->id?'selected':'' }}>{{ $unit->unit_number }}</option>
                     @endforeach
@@ -42,7 +42,7 @@
             <label style="display:flex;flex-direction:column;gap:0.3rem;">
                 <span style="font-size:0.875rem;font-weight:500;color:#374151;">Resident <span style="color:#dc2626;">*</span></span>
                 <select name="resident_id" required style="border-radius:6px;border:1px solid #e2e8f0;padding:0.6rem 0.85rem;font-size:0.95rem;background:#fff;outline:none;color:#0f172a;">
-                    <option value="">— Select Resident —</option>
+                    <option value="">Select Resident</option>
                     @foreach($residents as $resident)
                         <option value="{{ $resident->id }}" {{ old('resident_id', $complaint->resident_id)==$resident->id?'selected':'' }}>{{ $resident->full_name }}</option>
                     @endforeach
@@ -53,7 +53,7 @@
             <label style="display:flex;flex-direction:column;gap:0.3rem;">
                 <span style="font-size:0.875rem;font-weight:500;color:#374151;">Type <span style="color:#dc2626;">*</span></span>
                 <select name="type" required style="border-radius:6px;border:1px solid #e2e8f0;padding:0.6rem 0.85rem;font-size:0.95rem;background:#fff;outline:none;color:#0f172a;">
-                    <option value="">— Select Type —</option>
+                    <option value="">Select Type</option>
                     @foreach(\App\Models\Complaint::TYPES ?? ['noise','maintenance','neighbor','security','other'] as $type)
                         <option value="{{ $type }}" {{ old('type', $complaint->type)==$type?'selected':'' }}>{{ ucwords(str_replace('_',' ',$type)) }}</option>
                     @endforeach
@@ -85,7 +85,7 @@
             <label style="display:flex;flex-direction:column;gap:0.3rem;">
                 <span style="font-size:0.875rem;font-weight:500;color:#374151;">Assigned To</span>
                 <select name="assigned_to" style="border-radius:6px;border:1px solid #e2e8f0;padding:0.6rem 0.85rem;font-size:0.95rem;background:#fff;outline:none;color:#0f172a;">
-                    <option value="">— Unassigned —</option>
+                    <option value="">Unassigned</option>
                     @foreach($users as $user)
                         <option value="{{ $user->id }}" {{ old('assigned_to', $complaint->assigned_to)==$user->id?'selected':'' }}>{{ $user->name }}</option>
                     @endforeach

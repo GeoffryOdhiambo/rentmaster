@@ -58,7 +58,7 @@
             <label style="display:flex;flex-direction:column;gap:0.3rem;">
                 <span style="font-size:0.875rem;font-weight:500;color:#374151;">Source</span>
                 <select name="source" style="border-radius:6px;border:1px solid #e2e8f0;padding:0.6rem 0.85rem;font-size:0.95rem;background:#fff;outline:none;color:#0f172a;">
-                    <option value="">— Select Source —</option>
+                    <option value="">Select Source</option>
                     <option value="referral" {{ old('source')=='referral'?'selected':'' }}>Referral</option>
                     <option value="website" {{ old('source')=='website'?'selected':'' }}>Website</option>
                     <option value="social_media" {{ old('source')=='social_media'?'selected':'' }}>Social Media</option>

@@ -23,7 +23,7 @@
                     {{ $el->resident->name ?? '—' }}
                     ({{ $el->unit->unit_number ?? '—' }},
                     {{ $el->unit->property->name ?? '' }})
-                    — expires {{ \Carbon\Carbon::parse($el->end_date)->format('d M Y') }}
+                    · expires {{ \Carbon\Carbon::parse($el->end_date)->format('d M Y') }}
                 </span>
             @endforeach
         </div>

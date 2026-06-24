@@ -20,7 +20,7 @@
             <label style="display:flex;flex-direction:column;gap:0.3rem;">
                 <span style="font-size:0.875rem;font-weight:500;color:#374151;">Property</span>
                 <select name="property_id" style="border-radius:6px;border:1px solid #e2e8f0;padding:0.6rem 0.85rem;font-size:0.95rem;background:#fff;outline:none;color:#0f172a;">
-                    <option value="">— Select Property (optional) —</option>
+                    <option value="">Select Property (optional)</option>
                     @foreach($properties as $property)
                         <option value="{{ $property->id }}" {{ old('property_id', $listing->property_id)==$property->id?'selected':'' }}>{{ $property->name }}</option>
                     @endforeach

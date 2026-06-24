@@ -68,7 +68,7 @@
                 <label>
                     <span>Property</span>
                     <select id="lease-property-select" name="_property_id_ui">
-                        <option value="">— Select property —</option>
+                        <option value="">Select property</option>
                         @foreach($properties as $property)
                             @if($property->property_type === $currentType)
                                 <option value="{{ $property->id }}" data-type="{{ $property->property_type }}"
@@ -85,9 +85,9 @@
                     <select id="lease-unit-select" name="unit_id">
                         {{-- Pre-populated by JS on load --}}
                         @if($lease->unit)
-                            <option value="{{ $lease->unit->id }}" selected>{{ $lease->unit->unit_number }} — current</option>
+                            <option value="{{ $lease->unit->id }}" selected>{{ $lease->unit->unit_number }} (current)</option>
                         @else
-                            <option value="">— Select property first —</option>
+                            <option value="">Select property first</option>
                         @endif
                     </select>
                     @error('unit_id')<span class="muted" style="color:#b91c1c;">{{ $message }}</span>@enderror
@@ -105,7 +105,7 @@
                     <span id="person-label" style="display:block;font-size:0.875rem;font-weight:500;color:#374151;margin-bottom:0.35rem;">{{ $isEstate ? 'Resident' : 'Tenant' }} <span style="color:#dc2626;">*</span></span>
                     <div style="display:flex;gap:0.5rem;align-items:center;">
                         <select name="resident_id" id="resident-select" style="flex:1;" required>
-                            <option value="">— Select person —</option>
+                            <option value="">Select person</option>
                             @foreach($residents as $r)
                                 <option value="{{ $r->id }}" {{ old('resident_id', $lease->resident_id)==$r->id?'selected':'' }}>{{ $r->name }}</option>
                             @endforeach
@@ -320,7 +320,7 @@ function updateTypeLabels() {
 function populateProperties() {
     const type    = selectedType();
     const current = propertySelect.value;
-    propertySelect.innerHTML = '<option value="">— Select property —</option>';
+    propertySelect.innerHTML = '<option value="">Select property</option>';
     allProperties.filter(p => p.type === type).forEach(p => {
         const opt = document.createElement('option');
         opt.value = p.id;
@@ -338,13 +338,13 @@ function populateUnits() {
     unitSelect.innerHTML = '';
 
     if (!property) {
-        unitSelect.innerHTML = '<option value="">— Select property first —</option>';
+        unitSelect.innerHTML = '<option value="">Select property first</option>';
         return;
     }
 
     const ph = document.createElement('option');
     ph.value = '';
-    ph.textContent = isEstate ? '— Choose a plot —' : '— Choose a unit —';
+    ph.textContent = isEstate ? 'Choose a plot' : 'Choose a unit';
     unitSelect.appendChild(ph);
 
     const sorted = [...property.units].sort((a, b) => {

@@ -99,6 +99,11 @@
             $isReserved = $unit->occupancy_status === 'reserved';
             $isMaint    = $unit->occupancy_status === 'maintenance';
 
+            // Prefer directly-assigned resident; fall back to active lease resident
+            $activeLease   = $unit->leases->first();
+            $displayPerson = $unit->resident ?? $activeLease?->resident;
+            $moveInDate    = $unit->resident?->move_in_date ?? $activeLease?->start_date;
+
             $borderColor = match($unit->occupancy_status) {
                 'occupied'    => '#0ea5e9',
                 'vacant'      => '#10b981',
@@ -122,7 +127,7 @@
             };
         @endphp
         <div style="background:{{ $bgColor }};padding:1.25rem;position:relative;border-left:3px solid {{ $borderColor }};">
-            {{-- Status dot + Unit number --}}
+            {{-- Status badge + Unit number --}}
             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem;">
                 <span style="font-family:'Sora',sans-serif;font-size:1.05rem;font-weight:700;color:#0f172a;">
                     Unit {{ $unit->unit_number }}
@@ -137,16 +142,16 @@
             <div style="font-size:0.78rem;color:#94a3b8;margin-bottom:0.625rem;text-transform:capitalize;">{{ $unit->type }}</div>
             @endif
 
-            {{-- Resident info --}}
-            @if($unit->resident)
+            {{-- Person info (resident or lease tenant) --}}
+            @if($displayPerson)
             <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.5rem;">
                 <div style="width:28px;height:28px;border-radius:50%;background:#0f172a;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-                    <span style="font-size:0.7rem;font-weight:700;color:#fff;">{{ strtoupper(substr($unit->resident->name,0,1)) }}</span>
+                    <span style="font-size:0.7rem;font-weight:700;color:#fff;">{{ strtoupper(substr($displayPerson->name, 0, 1)) }}</span>
                 </div>
                 <div>
-                    <div style="font-size:0.85rem;font-weight:600;color:#0f172a;">{{ $unit->resident->name }}</div>
-                    @if($unit->resident->move_in_date)
-                    <div style="font-size:0.72rem;color:#94a3b8;">Since {{ \Carbon\Carbon::parse($unit->resident->move_in_date)->format('M Y') }}</div>
+                    <div style="font-size:0.85rem;font-weight:600;color:#0f172a;">{{ $displayPerson->name }}</div>
+                    @if($moveInDate)
+                    <div style="font-size:0.72rem;color:#94a3b8;">Since {{ \Carbon\Carbon::parse($moveInDate)->format('M Y') }}</div>
                     @endif
                 </div>
             </div>
@@ -157,7 +162,7 @@
             @endif
             @else
             <div style="font-size:0.82rem;color:#94a3b8;margin-bottom:0.75rem;font-style:italic;">
-                {{ $isVacant ? 'Ready for assignment' : ($isReserved ? 'Being processed' : 'Under maintenance') }}
+                {{ $isVacant ? 'Ready for assignment' : ($isReserved ? 'Being processed' : ($isOccupied ? 'Occupied' : 'Under maintenance')) }}
             </div>
             @if($unit->rent_amount)
             <div style="font-size:0.78rem;color:#64748b;margin-bottom:0.75rem;">

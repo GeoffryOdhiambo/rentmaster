@@ -2,6 +2,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\EstateProperty;
+use App\Models\Lease;
 use App\Models\PropertyUnit;
 use App\Models\Resident;
 use Illuminate\Http\RedirectResponse;
@@ -12,7 +13,10 @@ class OccupancyController extends Controller
 {
     public function index(): View
     {
-        $properties = EstateProperty::with(['units.resident'])->orderBy('name')->get();
+        $properties = EstateProperty::with([
+            'units.resident',
+            'units.leases' => fn ($q) => $q->whereIn('status', ['active', 'renewed'])->with('resident')->latest('start_date')->limit(1),
+        ])->orderBy('name')->get();
 
         $allUnits = $properties->flatMap->units;
         $stats = [
@@ -34,14 +38,31 @@ class OccupancyController extends Controller
     {
         $unit->load(['property', 'resident']);
 
+        // Only show residents who belong to this property:
+        // 1. Directly assigned to a unit in this property, OR
+        // 2. Have an active lease on a unit in this property
         $residents = Resident::orderBy('name')
-            ->where(fn($q) => $q->whereNull('property_unit_id')->orWhere('property_unit_id', $unit->id))
+            ->where(function ($q) use ($unit) {
+                // Direct assignment to this property
+                $q->whereHas('unit', fn ($uq) => $uq->where('property_id', $unit->property_id))
+                  // OR has an active lease in this property
+                  ->orWhereHas('leases', fn ($lq) => $lq->whereIn('status', ['active', 'renewed'])
+                      ->whereHas('unit', fn ($uq) => $uq->where('property_id', $unit->property_id)));
+            })
             ->get();
 
+        // Also find any lease-based occupant currently in this unit
+        $activeLease = Lease::where('unit_id', $unit->id)
+            ->whereIn('status', ['active', 'renewed'])
+            ->with('resident')
+            ->latest('start_date')
+            ->first();
+
         return view('occupancy.assign', [
-            'unit'      => $unit,
-            'residents' => $residents,
-            'navStats'  => $this->navigationStats(),
+            'unit'        => $unit,
+            'residents'   => $residents,
+            'activeLease' => $activeLease,
+            'navStats'    => $this->navigationStats(),
         ]);
     }
 
@@ -53,12 +74,27 @@ class OccupancyController extends Controller
             'notes'        => ['nullable', 'string', 'max:500'],
         ]);
 
-        // Release any existing occupant from this unit first
-        Resident::where('property_unit_id', $unit->id)
-            ->where('id', '!=', $data['resident_id'])
-            ->update(['property_unit_id' => null]);
-
         $resident = Resident::findOrFail($data['resident_id']);
+
+        // Free the resident's OLD unit if they are being transferred
+        if ($resident->property_unit_id && $resident->property_unit_id !== $unit->id) {
+            $oldUnit = PropertyUnit::find($resident->property_unit_id);
+            if ($oldUnit) {
+                // Only mark old unit vacant if no other resident/lease is on it
+                $oldUnitStillOccupied = Resident::where('property_unit_id', $oldUnit->id)
+                    ->where('id', '!=', $resident->id)
+                    ->exists();
+                if (! $oldUnitStillOccupied) {
+                    $oldUnit->update(['occupancy_status' => PropertyUnit::STATUS_VACANT]);
+                }
+            }
+        }
+
+        // Release any existing occupant already in the target unit
+        Resident::where('property_unit_id', $unit->id)
+            ->where('id', '!=', $resident->id)
+            ->update(['property_unit_id' => null, 'move_out_date' => $data['move_in_date']]);
+
         $resident->update([
             'property_unit_id' => $unit->id,
             'move_in_date'     => $data['move_in_date'],
@@ -75,11 +111,22 @@ class OccupancyController extends Controller
     {
         $unit->load(['property', 'resident']);
 
-        abort_if(!$unit->resident, 404, 'No resident assigned to this unit.');
+        // Also find active lease if no directly-assigned resident
+        $activeLease = null;
+        if (! $unit->resident) {
+            $activeLease = Lease::where('unit_id', $unit->id)
+                ->whereIn('status', ['active', 'renewed'])
+                ->with('resident')
+                ->latest('start_date')
+                ->first();
+
+            abort_if(! $activeLease, 404, 'No resident or active lease assigned to this unit.');
+        }
 
         return view('occupancy.release', [
-            'unit'     => $unit,
-            'navStats' => $this->navigationStats(),
+            'unit'        => $unit,
+            'activeLease' => $activeLease,
+            'navStats'    => $this->navigationStats(),
         ]);
     }
 
@@ -90,14 +137,27 @@ class OccupancyController extends Controller
             'notes'         => ['nullable', 'string', 'max:500'],
         ]);
 
-        $resident = $unit->resident;
-        $residentName = $resident?->name ?? 'Resident';
+        $unit->load('resident');
+        $resident     = $unit->resident;
+        $activeLease  = Lease::where('unit_id', $unit->id)
+            ->whereIn('status', ['active', 'renewed'])
+            ->with('resident')
+            ->latest('start_date')
+            ->first();
 
+        $residentName = $resident?->name ?? $activeLease?->resident?->name ?? 'Resident';
+
+        // Release directly-assigned resident
         if ($resident) {
             $resident->update([
                 'property_unit_id' => null,
                 'move_out_date'    => $data['move_out_date'],
             ]);
+        }
+
+        // Terminate active lease
+        if ($activeLease) {
+            $activeLease->update(['status' => 'terminated', 'end_date' => $data['move_out_date']]);
         }
 
         $unit->update(['occupancy_status' => PropertyUnit::STATUS_VACANT]);

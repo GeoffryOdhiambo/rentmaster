@@ -20,7 +20,7 @@
             <label style="display:flex;flex-direction:column;gap:0.3rem;">
                 <span style="font-size:0.875rem;font-weight:500;color:#374151;">Property <span style="color:#dc2626;">*</span></span>
                 <select name="property_id" required style="border-radius:6px;border:1px solid #e2e8f0;padding:0.6rem 0.85rem;font-size:0.95rem;background:#fff;outline:none;color:#0f172a;">
-                    <option value="">— Select Property —</option>
+                    <option value="">Select Property</option>
                     @foreach($properties as $property)
                         <option value="{{ $property->id }}" {{ old('property_id', $asset->property_id)==$property->id?'selected':'' }}>{{ $property->name }}</option>
                     @endforeach
@@ -37,7 +37,7 @@
             <label style="display:flex;flex-direction:column;gap:0.3rem;">
                 <span style="font-size:0.875rem;font-weight:500;color:#374151;">Category <span style="color:#dc2626;">*</span></span>
                 <select name="category" required style="border-radius:6px;border:1px solid #e2e8f0;padding:0.6rem 0.85rem;font-size:0.95rem;background:#fff;outline:none;color:#0f172a;">
-                    <option value="">— Select Category —</option>
+                    <option value="">Select Category</option>
                     @foreach(\App\Models\Asset::CATEGORIES ?? ['electrical','plumbing','hvac','security','furniture','vehicle','other'] as $cat)
                         <option value="{{ $cat }}" {{ old('category', $asset->category)==$cat?'selected':'' }}>{{ ucwords(str_replace('_',' ',$cat)) }}</option>
                     @endforeach

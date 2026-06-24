@@ -2,7 +2,7 @@
 @section('title', 'Assign Resident')
 @section('page-breadcrumb', 'Occupancy Board')
 @section('page-title', 'Assign Resident to Unit')
-@section('page-subtitle', 'Move a resident into {{ $unit->unit_number }}')
+@section('page-subtitle', 'Move a resident into unit ' . $unit->unit_number)
 
 @section('content')
 
@@ -33,27 +33,31 @@
                 {{-- Resident select --}}
                 <div style="margin-bottom:1.25rem;">
                     <label style="display:block;font-size:0.875rem;font-weight:600;color:#374151;margin-bottom:0.5rem;">
-                        Select Resident <span style="color:#dc2626;">*</span>
+                        Select Resident / Tenant <span style="color:#dc2626;">*</span>
                     </label>
                     @if($residents->isEmpty())
                     <div style="background:#fffbeb;border:1px solid #fde68a;color:#92400e;padding:0.875rem 1rem;border-radius:6px;font-size:0.875rem;">
-                        All residents are currently assigned to units.
+                        No residents found.
                         <a href="{{ route('residents.create') }}" style="color:#0ea5e9;font-weight:600;margin-left:0.5rem;">Add a new resident →</a>
                     </div>
                     @else
                     <select name="resident_id" required style="width:100%;border:1px solid #e2e8f0;border-radius:6px;padding:0.7rem 0.875rem;font-size:0.9rem;color:#0f172a;background:#fff;outline:none;appearance:none;background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E\");background-repeat:no-repeat;background-position:right 0.875rem center;">
-                        <option value="">— Select a resident —</option>
+                        <option value="">Select a resident</option>
                         @foreach($residents as $resident)
                         <option value="{{ $resident->id }}" {{ old('resident_id') == $resident->id ? 'selected' : '' }}>
                             {{ $resident->name }}
                             @if($resident->mobile_number) · {{ $resident->mobile_number }} @endif
-                            @if($resident->property_unit_id == $unit->id) (current) @endif
+                            @if($resident->property_unit_id == $unit->id)
+                                (current occupant)
+                            @elseif($resident->property_unit_id)
+                                (moving from unit {{ $resident->unit?->unit_number ?? $resident->property_unit_id }})
+                            @endif
                         </option>
                         @endforeach
                     </select>
                     <div style="margin-top:0.5rem;font-size:0.78rem;color:#94a3b8;">
-                        Only showing residents without an assigned unit.
-                        <a href="{{ route('residents.create') }}" style="color:#0ea5e9;font-weight:500;">Create new resident</a>
+                        Selecting someone already in another unit will transfer them here and free their old unit.
+                        <a href="{{ route('residents.create') }}" style="color:#0ea5e9;font-weight:500;margin-left:0.25rem;">Create new resident</a>
                     </div>
                     @endif
                 </div>
@@ -117,11 +121,16 @@
                 </table>
             </div>
         </section>
-        @if($unit->resident)
+        @php
+            $currentOccupant = $unit->resident?->name ?? $activeLease?->resident?->name;
+        @endphp
+        @if($currentOccupant)
         <section style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:1rem 1.25rem;">
             <div style="font-size:0.75rem;font-weight:700;color:#92400e;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.5rem;">Current Occupant</div>
-            <div style="font-size:0.9rem;font-weight:600;color:#0f172a;">{{ $unit->resident->name }}</div>
-            <div style="font-size:0.8rem;color:#92400e;margin-top:0.25rem;">Assigning will replace this resident.</div>
+            <div style="font-size:0.9rem;font-weight:600;color:#0f172a;">{{ $currentOccupant }}</div>
+            <div style="font-size:0.8rem;color:#92400e;margin-top:0.25rem;">
+                @if($activeLease) Active lease will be terminated. @else Assigning a new resident will move this person out. @endif
+            </div>
         </section>
         @endif
     </div>

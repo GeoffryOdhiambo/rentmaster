@@ -57,7 +57,7 @@
                 <label>
                     <span>Property <span style="color:#dc2626;">*</span></span>
                     <select id="lease-property-select" name="_property_id_ui">
-                        <option value="">— Select property —</option>
+                        <option value="">Select property</option>
                         @foreach($properties as $property)
                             <option value="{{ $property->id }}" data-type="{{ $property->property_type }}"
                                 {{ old('_property_id_ui')==$property->id?'selected':'' }}>
@@ -70,7 +70,7 @@
                 <label>
                     <span id="unit-select-label">Unit <span style="color:#dc2626;">*</span></span>
                     <select id="lease-unit-select" name="unit_id">
-                        <option value="">— Select property first —</option>
+                        <option value="">Select property first</option>
                     </select>
                     @error('unit_id')<span class="muted" style="color:#b91c1c;">{{ $message }}</span>@enderror
                 </label>
@@ -87,7 +87,7 @@
                     <span id="person-label" style="display:block;font-size:0.875rem;font-weight:500;color:#374151;margin-bottom:0.35rem;">Tenant <span style="color:#dc2626;">*</span></span>
                     <div style="display:flex;gap:0.5rem;align-items:center;">
                         <select name="resident_id" id="resident-select" style="flex:1;">
-                            <option value="">— Select person —</option>
+                            <option value="">Select person</option>
                             @foreach($residents as $r)
                                 <option value="{{ $r->id }}" {{ old('resident_id')==$r->id?'selected':'' }}>{{ $r->name }}</option>
                             @endforeach
@@ -304,7 +304,7 @@ function updateTypeLabels() {
 function populateProperties() {
     const type    = selectedType();
     const current = propertySelect.value;
-    propertySelect.innerHTML = '<option value="">— Select property —</option>';
+    propertySelect.innerHTML = '<option value="">Select property</option>';
     allProperties
         .filter(p => p.type === type)
         .forEach(p => {
@@ -327,14 +327,14 @@ function populateUnits() {
     if (!property) {
         const ph = document.createElement('option');
         ph.value = '';
-        ph.textContent = '— Select property first —';
+        ph.textContent = 'Select property first';
         unitSelect.appendChild(ph);
         return;
     }
 
     const ph = document.createElement('option');
     ph.value = '';
-    ph.textContent = isEstate ? '— Choose a plot —' : '— Choose a unit —';
+    ph.textContent = isEstate ? 'Choose a plot' : 'Choose a unit';
     unitSelect.appendChild(ph);
 
     // Vacant first, leased last, then by number

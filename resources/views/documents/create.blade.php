@@ -19,7 +19,7 @@
             <label style="display:flex;flex-direction:column;gap:0.3rem;">
                 <span style="font-size:0.875rem;font-weight:500;color:#374151;">Document Type <span style="color:#dc2626;">*</span></span>
                 <select name="document_type" required style="border-radius:6px;border:1px solid #e2e8f0;padding:0.6rem 0.85rem;font-size:0.95rem;background:#fff;outline:none;color:#0f172a;">
-                    <option value="">— Select Type —</option>
+                    <option value="">Select Type</option>
                     @foreach(['lease','invoice','receipt','contract','notice','certificate','other'] as $type)
                         <option value="{{ $type }}" {{ old('document_type')==$type?'selected':'' }}>{{ ucwords($type) }}</option>
                     @endforeach
@@ -36,7 +36,7 @@
             <label style="display:flex;flex-direction:column;gap:0.3rem;">
                 <span style="font-size:0.875rem;font-weight:500;color:#374151;">Property (optional)</span>
                 <select name="property_id" style="border-radius:6px;border:1px solid #e2e8f0;padding:0.6rem 0.85rem;font-size:0.95rem;background:#fff;outline:none;color:#0f172a;">
-                    <option value="">— None —</option>
+                    <option value="">None</option>
                     @foreach($properties as $property)
                         <option value="{{ $property->id }}" {{ old('property_id')==$property->id?'selected':'' }}>{{ $property->name }}</option>
                     @endforeach
@@ -47,7 +47,7 @@
             <label style="display:flex;flex-direction:column;gap:0.3rem;">
                 <span style="font-size:0.875rem;font-weight:500;color:#374151;">Unit (optional)</span>
                 <select name="unit_id" style="border-radius:6px;border:1px solid #e2e8f0;padding:0.6rem 0.85rem;font-size:0.95rem;background:#fff;outline:none;color:#0f172a;">
-                    <option value="">— None —</option>
+                    <option value="">None</option>
                     @foreach($units as $unit)
                         <option value="{{ $unit->id }}" {{ old('unit_id')==$unit->id?'selected':'' }}>{{ $unit->unit_number }} — {{ $unit->property->name ?? '' }}</option>
                     @endforeach
@@ -58,7 +58,7 @@
             <label style="display:flex;flex-direction:column;gap:0.3rem;">
                 <span style="font-size:0.875rem;font-weight:500;color:#374151;">Resident (optional)</span>
                 <select name="resident_id" style="border-radius:6px;border:1px solid #e2e8f0;padding:0.6rem 0.85rem;font-size:0.95rem;background:#fff;outline:none;color:#0f172a;">
-                    <option value="">— None —</option>
+                    <option value="">None</option>
                     @foreach($residents as $resident)
                         <option value="{{ $resident->id }}" {{ old('resident_id')==$resident->id?'selected':'' }}>{{ $resident->full_name }}</option>
                     @endforeach

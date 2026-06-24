@@ -23,7 +23,7 @@
             <label>
                 Property
                 <select name="property_id" id="propertySelect">
-                    <option value="">— None —</option>
+                    <option value="">None</option>
                     @foreach ($properties as $property)
                         <option value="{{ $property->id }}" {{ old('property_id', $service->property_id) == $property->id ? 'selected' : '' }}>
                             {{ $property->name }}
@@ -34,7 +34,7 @@
             <label>
                 Unit <span style="color:#64748b;font-weight:400;">(optional)</span>
                 <select name="unit_id" id="unitSelect">
-                    <option value="">— None —</option>
+                    <option value="">None</option>
                     @foreach ($units as $unit)
                         <option value="{{ $unit->id }}" data-property="{{ $unit->property_id }}" {{ old('unit_id', $service->unit_id) == $unit->id ? 'selected' : '' }}>
                             {{ $unit->unit_number }}

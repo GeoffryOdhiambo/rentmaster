@@ -19,7 +19,7 @@
             <label style="display:flex;flex-direction:column;gap:0.3rem;">
                 <span style="font-size:0.875rem;font-weight:500;color:#374151;">Listing <span style="color:#dc2626;">*</span></span>
                 <select name="listing_id" required style="border-radius:6px;border:1px solid #e2e8f0;padding:0.6rem 0.85rem;font-size:0.95rem;background:#fff;outline:none;color:#0f172a;">
-                    <option value="">— Select Listing —</option>
+                    <option value="">Select Listing</option>
                     @foreach($listings as $listing)
                         <option value="{{ $listing->id }}" {{ old('listing_id')==$listing->id?'selected':'' }}>{{ $listing->title }}</option>
                     @endforeach
@@ -30,7 +30,7 @@
             <label style="display:flex;flex-direction:column;gap:0.3rem;">
                 <span style="font-size:0.875rem;font-weight:500;color:#374151;">Buyer (optional)</span>
                 <select name="buyer_id" style="border-radius:6px;border:1px solid #e2e8f0;padding:0.6rem 0.85rem;font-size:0.95rem;background:#fff;outline:none;color:#0f172a;">
-                    <option value="">— None —</option>
+                    <option value="">None</option>
                     @foreach($buyers as $buyer)
                         <option value="{{ $buyer->id }}" {{ old('buyer_id')==$buyer->id?'selected':'' }}>{{ $buyer->name }}</option>
                     @endforeach

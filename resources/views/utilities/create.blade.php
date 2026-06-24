@@ -19,7 +19,7 @@
             <label style="display:flex;flex-direction:column;gap:0.3rem;">
                 <span style="font-size:0.875rem;font-weight:500;color:#374151;">Unit <span style="color:#dc2626;">*</span></span>
                 <select name="unit_id" required style="border-radius:6px;border:1px solid #e2e8f0;padding:0.6rem 0.85rem;font-size:0.95rem;background:#fff;outline:none;color:#0f172a;">
-                    <option value="">— Select Unit —</option>
+                    <option value="">Select Unit</option>
                     @foreach($units as $unit)
                         <option value="{{ $unit->id }}" {{ old('unit_id')==$unit->id?'selected':'' }}>{{ $unit->unit_number }} — {{ $unit->property->name ?? '' }}</option>
                     @endforeach

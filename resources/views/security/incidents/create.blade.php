@@ -19,7 +19,7 @@
             <label style="display:flex;flex-direction:column;gap:0.3rem;">
                 <span style="font-size:0.875rem;font-weight:500;color:#374151;">Property <span style="color:#dc2626;">*</span></span>
                 <select name="property_id" required style="border-radius:6px;border:1px solid #e2e8f0;padding:0.6rem 0.85rem;font-size:0.95rem;background:#fff;outline:none;color:#0f172a;">
-                    <option value="">— Select Property —</option>
+                    <option value="">Select Property</option>
                     @foreach($properties as $property)
                         <option value="{{ $property->id }}" {{ old('property_id')==$property->id?'selected':'' }}>{{ $property->name }}</option>
                     @endforeach
@@ -36,7 +36,7 @@
             <label style="display:flex;flex-direction:column;gap:0.3rem;">
                 <span style="font-size:0.875rem;font-weight:500;color:#374151;">Type <span style="color:#dc2626;">*</span></span>
                 <select name="type" required style="border-radius:6px;border:1px solid #e2e8f0;padding:0.6rem 0.85rem;font-size:0.95rem;background:#fff;outline:none;color:#0f172a;">
-                    <option value="">— Select Type —</option>
+                    <option value="">Select Type</option>
                     @foreach(\App\Models\Incident::TYPES ?? ['theft','vandalism','trespass','fire','assault','other'] as $type)
                         <option value="{{ $type }}" {{ old('type')==$type?'selected':'' }}>{{ ucwords(str_replace('_',' ',$type)) }}</option>
                     @endforeach
