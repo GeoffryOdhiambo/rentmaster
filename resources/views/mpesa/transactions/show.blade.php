@@ -63,7 +63,7 @@
 
             <div class="panel">
                 <h3 style="margin-top:0;">Meta</h3>
-                <pre style="white-space:pre-wrap;margin:0;background:#0f172a;color:#f8fafc;padding:1rem;border-radius:14px;max-height:520px;overflow:auto;">{{ json_encode($transaction->meta, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) }}</pre>
+                <pre style="white-space:pre-wrap;margin:0;background:#0f172a;color:#f8fafc;padding:1rem;border-radius:8px;max-height:520px;overflow:auto;">{{ json_encode($transaction->meta, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) }}</pre>
             </div>
         </div>
     </section>

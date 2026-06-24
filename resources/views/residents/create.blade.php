@@ -1,8 +1,8 @@
 @extends('layouts.app')
 
-@section('title', 'Add resident - EstateAdmin')
-@section('page-breadcrumb', 'Residents / Add member')
-@section('page-title', 'Add resident')
+@section('title', 'Add ' . strtolower($pageLabel ?? 'resident') . ' - EstateAdmin')
+@section('page-breadcrumb', ($pageLabel ?? 'Residents') . ' / Add member')
+@section('page-title', 'Add ' . strtolower($pageLabel ?? 'resident'))
 @section('page-subtitle', 'Capture the member details and contact info.')
 
 @section('content')
@@ -12,11 +12,14 @@
                 <h2 style="margin:0;">Become a member</h2>
                 <p class="muted">Complete the form below to register a household.</p>
             </div>
-            <a class="btn btn-secondary" href="{{ route('residents.index') }}">Back to register</a>
+            <a class="btn btn-secondary" href="{{ route('residents.index', ($personType ?? null) ? ['person_type' => $personType] : []) }}">Back to register</a>
         </div>
 
         <form action="{{ route('residents.store') }}" method="POST" style="display:grid;gap:1rem;margin-top:1.5rem;">
             @csrf
+            @if($personType ?? null)
+                <input type="hidden" name="person_type" value="{{ $personType }}">
+            @endif
             <label>
                 <span>Full name *</span>
                 <input type="text" name="name" value="{{ old('name') }}" required>
@@ -121,7 +124,7 @@
                 <p style="font-weight:600;margin-bottom:0.5rem;">Linked charges</p>
                 <div style="display:grid;gap:0.6rem;">
                     @forelse ($charges as $charge)
-                        <div class="panel" style="padding:1rem;border-radius:14px;">
+                        <div class="panel" style="padding:1rem;border-radius:8px;">
                             <strong>{{ $charge->name }}</strong>
                             <p class="muted" style="margin:0.2rem 0 0;">{{ $charge->frequency }} · KES {{ number_format((float) $charge->amount, 2) }}</p>
                             <p class="muted" style="margin:0.2rem 0 0;">{{ $charge->description }}</p>

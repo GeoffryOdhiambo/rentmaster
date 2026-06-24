@@ -40,7 +40,7 @@
                     @if ($settings->logo_url)
                         <div style="margin-top:0.8rem;">
                             <p class="muted" style="margin-bottom:0.2rem;">Current logo preview</p>
-                            <img src="{{ $settings->logo_url }}" alt="Current logo" style="max-width:200px;height:auto;border:1px solid #e2e8f0;border-radius:12px;padding:0.5rem;background:#fff;">
+                            <img src="{{ $settings->logo_url }}" alt="Current logo" style="max-width:200px;height:auto;border:1px solid #e2e8f0;border-radius:6px;padding:0.5rem;background:#fff;">
                         </div>
                     @endif
                 </div>

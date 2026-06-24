@@ -18,7 +18,7 @@
             </div>
         </div>
         <div class="hero-actions" style="display:grid;gap:1rem;">
-            <div style="background:rgba(15,23,42,0.15);padding:1rem;border-radius:18px;">
+            <div style="background:rgba(15,23,42,0.15);padding:1rem;border-radius:8px;">
                 <p class="eyebrow" style="color:#d1fae5;">Portfolio pulse</p>
                 <h3 style="margin:0;font-size:1.8rem;">KES {{ number_format($stats['collections'], 2) }}</h3>
                 <p style="margin:0.3rem 0 1rem;color:#e2e8f0;">Net inflow - Healthy</p>

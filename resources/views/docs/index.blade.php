@@ -19,7 +19,7 @@
             </div>
         </div>
         <div style="display:grid;gap:1rem;">
-            <div style="background:rgba(15,23,42,0.18);padding:1.1rem;border-radius:18px;">
+            <div style="background:rgba(15,23,42,0.18);padding:1.1rem;border-radius:8px;">
                 <p class="eyebrow" style="color:#d1fae5;">Typical monthly flow</p>
                 <ol style="margin:0.5rem 0 0 1.2rem;color:#e2e8f0;line-height:1.6;">
                     <li>Confirm residents and service charges.</li>
@@ -29,7 +29,7 @@
                     <li>Review reports and follow up on arrears.</li>
                 </ol>
             </div>
-            <div style="background:rgba(15,23,42,0.18);padding:1.1rem;border-radius:18px;">
+            <div style="background:rgba(15,23,42,0.18);padding:1.1rem;border-radius:8px;">
                 <p class="eyebrow" style="color:#d1fae5;">Jump to</p>
                 <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
                     <a class="btn btn-secondary btn-sm" href="#setup">Setup</a>

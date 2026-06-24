@@ -41,16 +41,26 @@ abstract class Controller
             $reconciliationQuery->where('business_id', $business->id);
         }
 
+        // Split resident counts for hybrid mode sidebar
+        $tenantCount = (clone $residentQuery)
+            ->whereHas('unit.property', fn ($q) => $q->where('property_type', 'block'))
+            ->count();
+        $estateResidentCount = (clone $residentQuery)
+            ->whereHas('unit.property', fn ($q) => $q->where('property_type', 'estate'))
+            ->count();
+
         return [
-            'residents' => $residentQuery->count(),
-            'charges' => $chargeQuery->count(),
-            'invoices' => $invoiceQuery->where('balance', '>', 0)->count(),
-            'payments' => $paymentQuery->count(),
-            'properties' => $propertyQuery->count(),
-            'units' => $unitQuery->count(),
-            'categories' => $categoryQuery->count(),
-            'reports' => $ledgerQuery->count(),
-            'reconciliation' => $reconciliationQuery->where('status', Reconciliation::STATUS_PENDING)->count(),
+            'residents'        => $residentQuery->count(),
+            'tenants'          => $tenantCount,
+            'estate_residents' => $estateResidentCount,
+            'charges'          => $chargeQuery->count(),
+            'invoices'         => $invoiceQuery->where('balance', '>', 0)->count(),
+            'payments'         => $paymentQuery->count(),
+            'properties'       => $propertyQuery->count(),
+            'units'            => $unitQuery->count(),
+            'categories'       => $categoryQuery->count(),
+            'reports'          => $ledgerQuery->count(),
+            'reconciliation'   => $reconciliationQuery->where('status', Reconciliation::STATUS_PENDING)->count(),
         ];
     }
 }

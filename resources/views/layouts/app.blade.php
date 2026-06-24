@@ -31,7 +31,7 @@
                 background: #f5f7fb;
                 color: #0f172a;
                 font-family: var(--font-sans);
-                font-size: 15px;
+                font-size: 14px;
                 line-height: 1.5;
                 -webkit-font-smoothing: antialiased;
                 text-rendering: optimizeLegibility;
@@ -88,7 +88,7 @@
             .brand img {
                 width: 48px;
                 height: 48px;
-                border-radius: 10px;
+                border-radius: 6px;
                 object-fit: cover;
                 display: block;
             }
@@ -96,7 +96,7 @@
             .brand-mark {
                 width: 48px;
                 height: 48px;
-                border-radius: 10px;
+                border-radius: 6px;
                 display: inline-flex;
                 align-items: center;
                 justify-content: center;
@@ -108,8 +108,22 @@
                 box-shadow: inset 0 -10px 18px rgba(15, 23, 42, 0.14);
             }
 
+            .brand-info {
+                display: flex;
+                flex-direction: column;
+                gap: 0.1rem;
+            }
+
             .brand-text {
                 display: block;
+            }
+
+            .brand-mode {
+                font-family: var(--font-sans);
+                font-size: 0.72rem;
+                font-weight: 700;
+                letter-spacing: 0.04em;
+                line-height: 1;
             }
 
             .workspace-card {
@@ -169,11 +183,11 @@
                 margin-top: 0.58rem;
                 padding: 0.08rem 0.25rem;
                 text-transform: uppercase;
-                letter-spacing: 0.08em;
-                font-size: 0.74rem;
+                letter-spacing: 0.09em;
+                font-size: 0.68rem;
                 line-height: 1;
-                font-weight: 700;
-                color: #64748b;
+                font-weight: 600;
+                color: #94a3b8;
                 position: relative;
             }
 
@@ -201,9 +215,9 @@
                 padding: 0.58rem 0.72rem;
                 border-radius: 8px;
                 text-decoration: none;
-                color: #1f2937;
-                font-size: 0.95rem;
-                font-weight: 600;
+                color: #374151;
+                font-size: 0.875rem;
+                font-weight: 500;
                 line-height: 1.25;
                 width: 100%;
                 border: 1px solid transparent;
@@ -306,7 +320,7 @@
                 width: 100%;
                 margin-top: 0.8rem;
                 border: none;
-                border-radius: 12px;
+                border-radius: 6px;
                 padding: 0.6rem 0.9rem;
                 font-weight: 600;
                 background: #0f172a;
@@ -334,8 +348,8 @@
                 border-bottom: 1px solid #e2e8f0;
                 border-radius: 0;
                 margin: 0 -1.5rem;
-                padding: 1.1rem 1.5rem;
-                box-shadow: 0 8px 14px -16px rgba(15, 23, 42, 0.5);
+                padding: 0.75rem 1.5rem;
+                box-shadow: 0 1px 0 #e2e8f0;
                 position: sticky;
                 top: 0;
                 z-index: 35;
@@ -344,15 +358,18 @@
             .page-heading {
                 min-width: min(100%, 420px);
                 flex: 1;
+                display: flex;
+                flex-direction: column;
+                gap: 0.1rem;
             }
 
             .eyebrow {
-                text-transform: uppercase;
-                letter-spacing: 0.08em;
-                font-size: 0.74rem;
-                color: #64748b;
+                letter-spacing: 0.05em;
+                font-size: 0.68rem;
+                color: #94a3b8;
                 margin: 0;
-                font-weight: 700;
+                font-weight: 500;
+                text-transform: uppercase;
             }
 
             h1,
@@ -360,30 +377,31 @@
             h3 {
                 font-family: var(--font-display);
                 color: #07152f;
-                letter-spacing: 0;
+                letter-spacing: -0.01em;
                 line-height: 1.18;
             }
 
             h1 {
-                margin: 0.12rem 0;
-                font-size: clamp(1.45rem, 1.8vw, 1.8rem);
-                font-weight: 800;
+                margin: 0.05rem 0;
+                font-size: 1.75rem;
+                font-weight: 700;
             }
 
             h2 {
-                font-size: clamp(1.18rem, 1.4vw, 1.42rem);
+                font-size: 1rem;
                 font-weight: 700;
             }
 
             h3 {
-                font-size: clamp(1rem, 1.1vw, 1.14rem);
-                font-weight: 700;
+                font-size: 0.9rem;
+                font-weight: 600;
             }
 
             .muted {
-                color: #64748b;
+                color: #94a3b8;
                 margin: 0;
-                line-height: 1.55;
+                font-size: 0.78rem;
+                line-height: 1.45;
             }
 
             .user-pill {
@@ -391,8 +409,8 @@
                 align-items: center;
                 gap: 0.55rem;
                 border: 1px solid #e2e8f0;
-                border-radius: 10px;
-                padding: 0.34rem 0.7rem 0.34rem 0.36rem;
+                border-radius: 6px;
+                padding: 0.3rem 0.7rem 0.3rem 0.36rem;
                 background: #ffffff;
                 color: #0f172a;
             }
@@ -415,8 +433,14 @@
                 align-items: center;
                 gap: 0.4rem;
                 color: #475569;
-                font-size: 0.85rem;
-                font-weight: 600;
+                font-size: 0.8rem;
+                font-weight: 500;
+            }
+
+            @keyframes status-ping {
+                0%   { transform: scale(1);   opacity: 1; box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.8); }
+                50%  { transform: scale(1.25); opacity: 1; box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+                100% { transform: scale(1);   opacity: 1; box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
             }
 
             .user-status::before {
@@ -425,12 +449,13 @@
                 height: 8px;
                 border-radius: 999px;
                 background: #10b981;
-                box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
+                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.8);
+                animation: status-ping 1.4s ease-in-out infinite;
             }
 
             .hero {
                 background: linear-gradient(135deg, #0ea5e9, #059669);
-                border-radius: 30px;
+                border-radius: 10px;
                 padding: 2rem;
                 color: #f8fafc;
                 display: grid;
@@ -464,9 +489,9 @@
                 background: #f1f5f9;
                 border: 1px solid #e2e8f0;
                 border-radius: 999px;
-                padding: 0.3rem 0.9rem;
+                padding: 0.25rem 0.75rem;
                 font-weight: 600;
-                font-size: 0.9rem;
+                font-size: 0.75rem;
                 line-height: 1.2;
                 color: #0f172a;
             }
@@ -479,10 +504,10 @@
 
             .btn {
                 border: none;
-                border-radius: 999px;
-                padding: 0.75rem 1.4rem;
+                border-radius: 6px;
+                padding: 0.65rem 1.25rem;
                 font-weight: 600;
-                font-size: 0.94rem;
+                font-size: 0.9rem;
                 line-height: 1.1;
                 cursor: pointer;
                 text-decoration: none;
@@ -490,7 +515,7 @@
                 align-items: center;
                 justify-content: center;
                 gap: 0.4rem;
-                min-height: 44px;
+                min-height: 40px;
                 white-space: nowrap;
             }
 
@@ -501,8 +526,8 @@
 
             .btn svg,
             .icon-button svg {
-                width: 18px;
-                height: 18px;
+                width: 15px;
+                height: 15px;
                 stroke: currentColor;
                 stroke-width: 2;
                 stroke-linecap: round;
@@ -512,12 +537,12 @@
             }
 
             .icon-button {
-                width: 38px;
-                height: 38px;
-                min-width: 38px;
-                min-height: 38px;
+                width: 30px;
+                height: 30px;
+                min-width: 30px;
+                min-height: 30px;
                 border: 1px solid #e2e8f0;
-                border-radius: 10px;
+                border-radius: 6px;
                 display: inline-flex;
                 align-items: center;
                 justify-content: center;
@@ -545,7 +570,7 @@
                 display: inline-flex;
                 align-items: center;
                 justify-content: flex-end;
-                gap: 0.45rem;
+                gap: 0.3rem;
                 flex-wrap: nowrap;
                 white-space: nowrap;
             }
@@ -592,10 +617,10 @@
             .kpi-card,
             .card {
                 background: #fff;
-                border-radius: 18px;
+                border-radius: 8px;
                 padding: 1.5rem;
                 border: 1px solid #e2e8f0;
-                box-shadow: 0 15px 35px rgba(15, 23, 42, 0.05);
+                box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
             }
 
             .kpi-card {
@@ -605,11 +630,24 @@
                 min-width: 0;
             }
 
+            .kpi-note {
+                font-size: 0.7rem;
+                font-weight: 600;
+                color: #94a3b8;
+                text-transform: uppercase;
+                letter-spacing: 0.06em;
+                margin: 0;
+            }
+
             .kpi-card strong {
                 display: block;
                 min-width: 0;
                 overflow-wrap: anywhere;
                 line-height: 1.2;
+                font-size: 1.45rem;
+                font-family: var(--font-display);
+                font-weight: 700;
+                color: #0f172a;
             }
 
             .kpi-card .tag {
@@ -747,50 +785,54 @@
             }
 
             .status-badge--vacant {
-                background: #fee2e2;
-                color: #b91c1c;
-                border-color: #fecaca;
+                background: #f0fdf4;
+                color: #059669;
+                border-color: #bbf7d0;
             }
 
             .status-badge--occupied {
-                background: #dbeafe;
-                color: #1d4ed8;
-                border-color: #bfdbfe;
+                background: #f0f9ff;
+                color: #0284c7;
+                border-color: #bae6fd;
             }
 
             .status-badge--reserved {
-                background: #fef3c7;
-                color: #92400e;
+                background: #fffbeb;
+                color: #b45309;
                 border-color: #fde68a;
             }
 
             .status-badge--maintenance {
-                background: #f1f5f9;
-                color: #475569;
-                border-color: #e2e8f0;
+                background: #fef2f2;
+                color: #dc2626;
+                border-color: #fecaca;
             }
 
             table {
                 width: 100%;
                 border-collapse: collapse;
-                margin-top: 1.2rem;
+                margin-top: 0.75rem;
             }
 
             th,
             td {
-                padding: 0.85rem 0.9rem;
-                border-bottom: 1px solid #edf2f7;
+                padding: 0.45rem 0.75rem;
+                border-bottom: 1px solid #f1f5f9;
                 text-align: left;
-                font-size: 0.92rem;
-                line-height: 1.45;
+                font-size: 0.84rem;
+                line-height: 1.4;
+            }
+
+            thead th {
+                padding: 0.4rem 0.75rem;
             }
 
             thead {
                 background: #f8fafc;
                 text-transform: uppercase;
                 letter-spacing: 0.07em;
-                font-size: 0.74rem;
-                color: #64748b;
+                font-size: 0.68rem;
+                color: #94a3b8;
                 font-weight: 700;
             }
 
@@ -802,16 +844,17 @@
                 display: flex;
                 flex-direction: column;
                 gap: 0.3rem;
-                color: #334155;
-                font-size: 0.9rem;
-                font-weight: 600;
+                color: #64748b;
+                font-size: 0.82rem;
+                font-weight: 400;
+                letter-spacing: 0.01em;
             }
 
             input,
             select,
             textarea {
                 border: 1px solid #e2e8f0;
-                border-radius: 12px;
+                border-radius: 6px;
                 padding: 0.65rem 0.9rem;
                 font: inherit;
                 font-size: 0.94rem;
@@ -830,7 +873,7 @@
 
             .alert {
                 padding: 0.85rem 1rem;
-                border-radius: 12px;
+                border-radius: 6px;
                 margin: 1rem 0;
                 border-left: 4px solid #10b981;
                 background: #ecfdf5;
@@ -861,7 +904,7 @@
 
             .modal-panel {
                 background: #fff;
-                border-radius: 20px;
+                border-radius: 8px;
                 padding: 2rem;
                 width: min(480px, 100%);
                 position: relative;
@@ -909,7 +952,7 @@
                 justify-content: center;
                 gap: 0.2rem;
                 padding: 0.55rem 0.35rem;
-                border-radius: 14px;
+                border-radius: 6px;
                 text-decoration: none;
                 color: #64748b;
                 font-size: 0.72rem;
@@ -1075,6 +1118,10 @@
         @php
             $navStats = $navStats ?? ['properties' => 0, 'units' => 0, 'residents' => 0, 'charges' => 0, 'invoices' => 0, 'payments' => 0, 'categories' => 0, 'reports' => 0, 'reconciliation' => 0];
             $workspace = $currentBusiness ?? auth()->user()?->business;
+            $managementMode = $workspace?->management_mode ?? 'hybrid';
+            $isRental  = $managementMode === 'rental';
+            $isEstate  = $managementMode === 'estate';
+            $isHybrid  = $managementMode === 'hybrid';
             $isPlatformAdmin = auth()->user()?->role === 'admin' && empty(auth()->user()?->business_id);
             $accountSeed = (string) (auth()->user()?->name ?? auth()->user()?->email ?? 'User');
             $accountInitial = strtoupper(substr(trim($accountSeed) !== '' ? trim($accountSeed) : 'User', 0, 1));
@@ -1086,13 +1133,27 @@
         <div class="app-shell">
             @unless ($hideNavigation)
             <aside class="sidebar">
+                @if (! $isPlatformAdmin)
+                @php
+                    $modeConfig = match($managementMode) {
+                        'rental'  => ['label' => 'Rental Mode', 'color' => '#0ea5e9'],
+                        'estate'  => ['label' => 'Estate Mode', 'color' => '#10b981'],
+                        default   => ['label' => 'Hybrid Mode', 'color' => '#8b5cf6'],
+                    };
+                @endphp
+                @endif
                 <a class="brand" href="{{ route('landing') }}" aria-label="Go to landing page">
                     @if ($systemSettings->logo_url)
                         <img src="{{ $systemSettings->logo_url }}" alt="{{ $systemSettings->site_name }}">
                     @else
                         <span class="brand-mark" aria-hidden="true">{{ strtoupper(substr($systemSettings->site_name ?? 'EstateAdmin', 0, 1)) }}</span>
                     @endif
-                    <span class="brand-text">{{ $systemSettings->site_name ?? 'EstateAdmin' }}</span>
+                    <span class="brand-info">
+                        <span class="brand-text">{{ $systemSettings->site_name ?? 'EstateAdmin' }}</span>
+                        @if (! $isPlatformAdmin)
+                        <span class="brand-mode" style="color:{{ $modeConfig['color'] }};">{{ $modeConfig['label'] }}</span>
+                        @endif
+                    </span>
                 </a>
                 <nav class="menu">
                     @if ($isPlatformAdmin)
@@ -1153,180 +1214,212 @@
                         </a>
                     @endif
                     @if (! $isPlatformAdmin)
+                        {{-- OVERVIEW --}}
                         <div class="menu-section">Overview</div>
                         <a href="{{ route('dashboard') }}" class="menu-item {{ request()->routeIs('dashboard') ? 'active' : '' }}">
-                            <span class="menu-icon" aria-hidden="true">
-                                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"></path>
-                                </svg>
-                            </span>
+                            <span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"></path></svg></span>
                             <span>Dashboard</span>
-                            <span class="menu-count">&gt;</span>
                         </a>
-                        <div class="menu-section">Property Management</div>
+
+                        {{-- PROPERTY --}}
+                        <div class="menu-section">Property</div>
                         <a href="{{ route('properties.index') }}" class="menu-item {{ request()->routeIs('properties.*') ? 'active' : '' }}">
-                            <span class="menu-icon" aria-hidden="true">
-                                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M3 22h18"></path>
-                                    <path d="M6 22V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v18"></path>
-                                    <path d="M9 8h2"></path>
-                                    <path d="M13 8h2"></path>
-                                    <path d="M9 12h2"></path>
-                                    <path d="M13 12h2"></path>
-                                </svg>
-                            </span>
+                            <span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 22h18"></path><path d="M6 22V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v18"></path><path d="M9 8h2"></path><path d="M13 8h2"></path><path d="M9 12h2"></path><path d="M13 12h2"></path></svg></span>
                             <span>Properties</span>
                             <span class="menu-count">{{ $navStats['properties'] ?? 0 }}</span>
                         </a>
                         <a href="{{ route('units.index') }}" class="menu-item {{ request()->routeIs('units.*') ? 'active' : '' }}">
-                            <span class="menu-icon" aria-hidden="true">
-                                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M4 21V5a2 2 0 0 1 2-2h8l6 6v12"></path>
-                                    <path d="M14 3v6h6"></path>
-                                    <path d="M9 21v-6h4v6"></path>
-                                    <path d="M8 11h1"></path>
-                                    <path d="M12 11h1"></path>
-                                </svg>
-                            </span>
+                            <span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a2 2 0 0 1 2-2h8l6 6v12"></path><path d="M14 3v6h6"></path><path d="M9 21v-6h4v6"></path><path d="M8 11h1"></path><path d="M12 11h1"></path></svg></span>
                             <span>Units</span>
                             <span class="menu-count">{{ $navStats['units'] ?? 0 }}</span>
                         </a>
-                        <div class="menu-section">Residents</div>
-                        <a href="{{ route('residents.index') }}" class="menu-item {{ request()->routeIs('residents.*') ? 'active' : '' }}">
-                            <span class="menu-icon" aria-hidden="true">
-                                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
-                                    <circle cx="9" cy="7" r="4"></circle>
-                                    <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
-                                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                                </svg>
-                            </span>
-                            <span>Residents</span>
-                            <span class="menu-count">{{ $navStats['residents'] ?? 0 }}</span>
+                        @if(! $isRental)
+                        <a href="{{ route('occupancy.index') }}" class="menu-item {{ request()->routeIs('occupancy.*') ? 'active' : '' }}">
+                            <span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>
+                            <span>Occupancy Board</span>
+                            @if(($navStats['units'] ?? 0) > 0)
+                            <span class="menu-count" style="background:#10b981;color:#fff;">Live</span>
+                            @endif
                         </a>
+                        <a href="{{ route('parking.index') }}" class="menu-item {{ request()->routeIs('parking.*') ? 'active' : '' }}">
+                            <span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 17V7h4a3 3 0 0 1 0 6H9"/></svg></span>
+                            <span>Parking</span>
+                        </a>
+                        @endif
+
+                        {{-- PEOPLE --}}
+                        <div class="menu-section">People</div>
+                        @if($isHybrid)
+                            {{-- Hybrid: show Tenants (block) and Residents (estate) separately --}}
+                            <a href="{{ route('residents.index', ['person_type' => 'tenant']) }}"
+                               class="menu-item {{ request()->routeIs('residents.*') && request('person_type') === 'tenant' ? 'active' : '' }}">
+                                <span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg></span>
+                                <span>Tenants</span>
+                                <span class="menu-count">{{ $navStats['tenants'] ?? 0 }}</span>
+                            </a>
+                            <a href="{{ route('residents.index', ['person_type' => 'resident']) }}"
+                               class="menu-item {{ request()->routeIs('residents.*') && request('person_type') === 'resident' ? 'active' : '' }}">
+                                <span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg></span>
+                                <span>Residents</span>
+                                <span class="menu-count">{{ $navStats['estate_residents'] ?? 0 }}</span>
+                            </a>
+                        @else
+                            <a href="{{ route('residents.index') }}" class="menu-item {{ request()->routeIs('residents.*') ? 'active' : '' }}">
+                                <span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg></span>
+                                <span>{{ $isRental ? 'Tenants' : 'Residents' }}</span>
+                                <span class="menu-count">{{ $navStats['residents'] ?? 0 }}</span>
+                            </a>
+                        @endif
+                        @if(! $isRental)
+                        <a href="{{ route('leases.index') }}" class="menu-item {{ request()->routeIs('leases.*') ? 'active' : '' }}">
+                            <span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6"></path><path d="M16 13H8"></path><path d="M16 17H8"></path><path d="M10 9H8"></path></svg></span>
+                            <span>Leases</span>
+                        </a>
+                        <a href="{{ route('visitors.index') }}" class="menu-item {{ request()->routeIs('visitors.*') ? 'active' : '' }}">
+                            <span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path><line x1="20" y1="8" x2="23" y2="8"></line><line x1="21.5" y1="6.5" x2="21.5" y2="9.5"></line></svg></span>
+                            <span>Visitors</span>
+                        </a>
+                        <a href="{{ route('staff.index') }}" class="menu-item {{ request()->routeIs('staff.*') ? 'active' : '' }}">
+                            <span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-4 0v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/></svg></span>
+                            <span>Staff</span>
+                        </a>
+                        @endif
                         <a href="{{ route('resident-categories.index') }}" class="menu-item {{ request()->routeIs('resident-categories.*') ? 'active' : '' }}">
-                            <span class="menu-icon" aria-hidden="true">
-                                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M20 12v7a2 2 0 0 1-2 2h-7l-7-7V5a2 2 0 0 1 2-2h7z"></path>
-                                    <circle cx="7.5" cy="7.5" r="1.5"></circle>
-                                </svg>
-                            </span>
+                            <span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v7a2 2 0 0 1-2 2h-7l-7-7V5a2 2 0 0 1 2-2h7z"></path><circle cx="7.5" cy="7.5" r="1.5"></circle></svg></span>
                             <span>Categories</span>
                             <span class="menu-count">{{ $navStats['categories'] ?? 0 }}</span>
                         </a>
+
+                        {{-- BILLING --}}
                         <div class="menu-section">Billing</div>
+                        @if(! $isEstate)
                         <a href="{{ route('charges.index') }}" class="menu-item {{ request()->routeIs('charges.*') ? 'active' : '' }}">
-                            <span class="menu-icon" aria-hidden="true">
-                                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M12 1v22"></path>
-                                    <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7H14.5a3.5 3.5 0 0 1 0 7H6"></path>
-                                </svg>
-                            </span>
-                            <span>Service charges</span>
+                            <span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1v22"></path><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7H14.5a3.5 3.5 0 0 1 0 7H6"></path></svg></span>
+                            <span>Service Charges</span>
                             <span class="menu-count">{{ $navStats['charges'] ?? 0 }}</span>
                         </a>
                         <a href="{{ route('invoices.index') }}" class="menu-item {{ request()->routeIs('invoices.*') ? 'active' : '' }}">
-                            <span class="menu-icon" aria-hidden="true">
-                                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                                    <path d="M14 2v6h6"></path>
-                                    <path d="M16 13H8"></path>
-                                    <path d="M16 17H8"></path>
-                                    <path d="M10 9H8"></path>
-                                </svg>
-                            </span>
+                            <span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6"></path><path d="M16 13H8"></path><path d="M16 17H8"></path><path d="M10 9H8"></path></svg></span>
                             <span>Invoices</span>
                             <span class="menu-count">{{ $navStats['invoices'] ?? 0 }}</span>
                         </a>
+                        @endif
+                        <a href="{{ route('utilities.index') }}" class="menu-item {{ request()->routeIs('utilities.*') ? 'active' : '' }}">
+                            <span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.364 5.636a9 9 0 1 1-12.728 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg></span>
+                            <span>Utilities</span>
+                        </a>
+
+                        {{-- COLLECTIONS (rental + hybrid only) --}}
+                        @if(! $isEstate)
                         <div class="menu-section">Collections</div>
                         <a href="{{ route('payments.index') }}" class="menu-item {{ request()->routeIs('payments.*') ? 'active' : '' }}">
-                            <span class="menu-icon" aria-hidden="true">
-                                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <rect x="2" y="5" width="20" height="14" rx="2"></rect>
-                                    <path d="M2 10h20"></path>
-                                    <path d="M6 15h4"></path>
-                                </svg>
-                            </span>
+                            <span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"></rect><path d="M2 10h20"></path><path d="M6 15h4"></path></svg></span>
                             <span>Payments</span>
                             <span class="menu-count">{{ $navStats['payments'] ?? 0 }}</span>
                         </a>
-                        <a href="{{ route('communications.index') }}" class="menu-item menu-item--plain {{ request()->routeIs('communications.*') ? 'active' : '' }}">
-                            <span class="menu-icon" aria-hidden="true">
-                                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M21 15a4 4 0 0 1-4 4H7l-4 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"></path>
-                                </svg>
-                            </span>
-                            <span>Communications</span>
-                            <span class="menu-count">&gt;</span>
-                        </a>
-                        <a href="{{ route('mpesa.transactions.index') }}" class="menu-item menu-item--plain {{ request()->routeIs('mpesa.transactions.*') ? 'active' : '' }}">
-                            <span class="menu-icon" aria-hidden="true">
-                                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M22 16.92V21a1 1 0 0 1-1.09 1 19.8 19.8 0 0 1-8.63-3.07A19.5 19.5 0 0 1 3.15 10.72 19.8 19.8 0 0 1 .08 2.09 1 1 0 0 1 1 1h4.09a1 1 0 0 1 1 .75c.12.45.27.9.45 1.33a1 1 0 0 1-.23 1.06L5.1 5.91a16 16 0 0 0 6.99 6.99l1.77-1.21a1 1 0 0 1 1.06-.23c.43.18.88.33 1.33.45a1 1 0 0 1 .75 1z"></path>
-                                </svg>
-                            </span>
+                        <a href="{{ route('mpesa.transactions.index') }}" class="menu-item {{ request()->routeIs('mpesa.transactions.*') ? 'active' : '' }}">
+                            <span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92V21a1 1 0 0 1-1.09 1 19.8 19.8 0 0 1-8.63-3.07A19.5 19.5 0 0 1 3.15 10.72 19.8 19.8 0 0 1 .08 2.09 1 1 0 0 1 1 1h4.09a1 1 0 0 1 1 .75c.12.45.27.9.45 1.33a1 1 0 0 1-.23 1.06L5.1 5.91a16 16 0 0 0 6.99 6.99l1.77-1.21a1 1 0 0 1 1.06-.23c.43.18.88.33 1.33.45a1 1 0 0 1 .75 1z"></path></svg></span>
                             <span>M-Pesa</span>
-                            <span class="menu-count">&gt;</span>
                         </a>
                         <a href="{{ route('reconciliation.index') }}" class="menu-item {{ request()->routeIs('reconciliation.*') ? 'active' : '' }}">
-                            <span class="menu-icon" aria-hidden="true">
-                                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M21 2v6h-6"></path>
-                                    <path d="M3 12a9 9 0 0 1 15-6.7L21 8"></path>
-                                    <path d="M3 22v-6h6"></path>
-                                    <path d="M21 12a9 9 0 0 1-15 6.7L3 16"></path>
-                                </svg>
-                            </span>
+                            <span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2v6h-6"></path><path d="M3 12a9 9 0 0 1 15-6.7L21 8"></path><path d="M3 22v-6h6"></path><path d="M21 12a9 9 0 0 1-15 6.7L3 16"></path></svg></span>
                             <span>Reconciliation</span>
                             <span class="menu-count">{{ $navStats['reconciliation'] ?? 0 }}</span>
                         </a>
+                        @endif
+
+                        {{-- MAINTENANCE --}}
+                        <div class="menu-section">Maintenance</div>
+                        <a href="{{ route('maintenance.records.index') }}" class="menu-item {{ request()->routeIs('maintenance.records.*') ? 'active' : '' }}">
+                            <span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg></span>
+                            <span>Maintenance Records</span>
+                        </a>
+                        <a href="{{ route('maintenance.services.index') }}" class="menu-item {{ request()->routeIs('maintenance.services.*') ? 'active' : '' }}">
+                            <span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg></span>
+                            <span>Scheduled Services</span>
+                        </a>
+                        @if(! $isRental)
+                        <a href="{{ route('assets.index') }}" class="menu-item {{ request()->routeIs('assets.*') ? 'active' : '' }}">
+                            <span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></span>
+                            <span>Assets</span>
+                        </a>
+                        @endif
+
+                        {{-- SECURITY (estate + hybrid only) --}}
+                        @if(! $isRental)
+                        <div class="menu-section">Security</div>
+                        <a href="{{ route('security.incidents.index') }}" class="menu-item {{ request()->routeIs('security.incidents.*') ? 'active' : '' }}">
+                            <span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></span>
+                            <span>Incidents</span>
+                        </a>
+                        <a href="{{ route('security.patrols.index') }}" class="menu-item {{ request()->routeIs('security.patrols.*') ? 'active' : '' }}">
+                            <span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
+                            <span>Patrol Logs</span>
+                        </a>
+                        @endif
+
+                        {{-- OPERATIONS (estate + hybrid only) --}}
+                        @if(! $isRental)
+                        <div class="menu-section">Operations</div>
+                        <a href="{{ route('complaints.index') }}" class="menu-item {{ request()->routeIs('complaints.*') ? 'active' : '' }}">
+                            <span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg></span>
+                            <span>Complaints</span>
+                        </a>
+                        <a href="{{ route('communications.index') }}" class="menu-item {{ request()->routeIs('communications.*') ? 'active' : '' }}">
+                            <span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a4 4 0 0 1-4 4H7l-4 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"></path></svg></span>
+                            <span>Communications</span>
+                        </a>
+                        <a href="{{ route('documents.index') }}" class="menu-item {{ request()->routeIs('documents.*') ? 'active' : '' }}">
+                            <span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg></span>
+                            <span>Documents</span>
+                        </a>
+                        @endif
+
+                        {{-- REAL ESTATE SALES (estate + hybrid only) --}}
+                        @if(! $isRental)
+                        <div class="menu-section">Real Estate</div>
+                        <a href="{{ route('sales.listings.index') }}" class="menu-item {{ request()->routeIs('sales.listings.*') ? 'active' : '' }}">
+                            <span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg></span>
+                            <span>Listings</span>
+                        </a>
+                        <a href="{{ route('sales.buyers.index') }}" class="menu-item {{ request()->routeIs('sales.buyers.*') ? 'active' : '' }}">
+                            <span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></span>
+                            <span>Buyers / Leads</span>
+                        </a>
+                        <a href="{{ route('sales.visits.index') }}" class="menu-item {{ request()->routeIs('sales.visits.*') ? 'active' : '' }}">
+                            <span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><circle cx="12" cy="13" r="3"/></svg></span>
+                            <span>Site Visits</span>
+                        </a>
+                        <a href="{{ route('sales.agreements.index') }}" class="menu-item {{ request()->routeIs('sales.agreements.*') ? 'active' : '' }}">
+                            <span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15l2 2 4-4"/></svg></span>
+                            <span>Agreements</span>
+                        </a>
+                        @endif
+
+                        {{-- INSIGHTS --}}
                         <div class="menu-section">Insights</div>
+                        <a href="{{ route('analytics.index') }}" class="menu-item {{ request()->routeIs('analytics.*') ? 'active' : '' }}">
+                            <span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg></span>
+                            <span>Analytics</span>
+                        </a>
                         <a href="{{ route('reports.index') }}" class="menu-item {{ request()->routeIs('reports.*') ? 'active' : '' }}">
-                            <span class="menu-icon" aria-hidden="true">
-                                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M3 3v18h18"></path>
-                                    <path d="M7 13v4"></path>
-                                    <path d="M12 9v8"></path>
-                                    <path d="M17 6v11"></path>
-                                </svg>
-                            </span>
+                            <span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"></path><path d="M7 13v4"></path><path d="M12 9v8"></path><path d="M17 6v11"></path></svg></span>
                             <span>Reports</span>
-                            <span class="menu-count">{{ $navStats['reports'] ?? 0 }}</span>
                         </a>
+
+                        {{-- WORKSPACE --}}
                         <div class="menu-section">Workspace</div>
-                        <a href="{{ route('users.index') }}" class="menu-item menu-item--plain {{ request()->routeIs('users.*') ? 'active' : '' }}">
-                            <span class="menu-icon" aria-hidden="true">
-                                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
-                                    <circle cx="9" cy="7" r="4"></circle>
-                                    <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
-                                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                                </svg>
-                            </span>
+                        <a href="{{ route('users.index') }}" class="menu-item {{ request()->routeIs('users.*') ? 'active' : '' }}">
+                            <span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg></span>
                             <span>Users</span>
-                            <span class="menu-count">&gt;</span>
                         </a>
-                        <a href="{{ route('settings.index') }}" class="menu-item menu-item--plain {{ request()->routeIs('settings.*') ? 'active' : '' }}">
-                            <span class="menu-icon" aria-hidden="true">
-                                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <circle cx="12" cy="12" r="3"></circle>
-                                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c0 .67.26 1.31.73 1.78.47.47 1.11.73 1.78.73H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-                                </svg>
-                            </span>
+                        <a href="{{ route('settings.index') }}" class="menu-item {{ request()->routeIs('settings.*') ? 'active' : '' }}">
+                            <span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c0 .67.26 1.31.73 1.78.47.47 1.11.73 1.78.73H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></span>
                             <span>Settings</span>
-                            <span class="menu-count">&gt;</span>
                         </a>
-                        <a href="{{ route('billing.index') }}" class="menu-item menu-item--plain {{ request()->routeIs('billing.*') ? 'active' : '' }}">
-                            <span class="menu-icon" aria-hidden="true">
-                                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"></path>
-                                    <path d="M8 7h8"></path>
-                                    <path d="M8 11h8"></path>
-                                    <path d="M8 15h5"></path>
-                                </svg>
-                            </span>
+                        <a href="{{ route('billing.index') }}" class="menu-item {{ request()->routeIs('billing.*') ? 'active' : '' }}">
+                            <span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"></path><path d="M8 7h8"></path><path d="M8 11h8"></path><path d="M8 15h5"></path></svg></span>
                             <span>Billing</span>
-                            <span class="menu-count">&gt;</span>
                         </a>
                     @endif
                 </nav>

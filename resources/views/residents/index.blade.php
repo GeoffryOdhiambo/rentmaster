@@ -1,9 +1,9 @@
 @extends('layouts.app')
 
-@section('title', 'Residents - EstateAdmin')
-@section('page-breadcrumb', 'Residents / Register')
-@section('page-title', 'Residents register')
-@section('page-subtitle', 'Search, filter, and import households in bulk.')
+@section('title', ($pageLabel ?? 'Residents') . ' - EstateAdmin')
+@section('page-breadcrumb', ($pageLabel ?? 'Residents') . ' / Register')
+@section('page-title', ($pageLabel ?? 'Residents') . ' register')
+@section('page-subtitle', 'Search, filter, and manage ' . strtolower($pageLabel ?? 'residents') . '.')
 
 @php
     $count = $residents->count();
@@ -17,15 +17,15 @@
     <section class="card resident-directory residents-page">
         <div class="resident-directory__header card-header">
             <div>
-                <p class="resident-directory__kicker">Resident directory</p>
-                <h2 class="resident-directory__title">Resident directory</h2>
+                <p class="resident-directory__kicker">{{ $pageLabel ?? 'Resident' }} directory</p>
+                <h2 class="resident-directory__title">{{ $pageLabel ?? 'Resident' }} directory</h2>
                 <div class="resident-directory__meta">
                     <span class="resident-count">{{ $count }} record{{ $count === 1 ? '' : 's' }}</span>
-                    <span class="resident-directory__hint">Search, filter, and manage households with clarity.</span>
+                    <span class="resident-directory__hint">Search, filter, and manage {{ strtolower($pageLabel ?? 'residents') }}.</span>
                 </div>
             </div>
             <div class="resident-directory__actions">
-                <a class="btn btn-secondary resident-action-btn" href="{{ route('residents.create') }}">
+                <a class="btn btn-secondary resident-action-btn" href="{{ route('residents.create', ($personType ?? null) ? ['person_type' => $personType] : []) }}">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>
                     Add member
                 </a>
@@ -36,7 +36,20 @@
             </div>
         </div>
 
+        @php
+            $isResidentView = ($personType ?? null) === 'resident' || ($managementMode ?? 'hybrid') === 'estate';
+            $isTenantView   = ($personType ?? null) === 'tenant'   || ($managementMode ?? 'hybrid') === 'rental';
+            $unitFilterLabel     = $isResidentView ? 'Plot' : 'Unit';
+            $unitFilterAllLabel  = $isResidentView ? 'All plots' : 'All units';
+            $searchPlaceholder   = $isTenantView
+                ? 'Search by name, phone, unit, email, or ID'
+                : 'Search by name, phone, plot, email, or ID';
+            $clearUrl = route('residents.index', ($personType ?? null) ? ['person_type' => $personType] : []);
+        @endphp
         <form class="resident-filters" action="{{ route('residents.index') }}" method="GET">
+            @if($personType ?? null)
+                <input type="hidden" name="person_type" value="{{ $personType }}">
+            @endif
             <div class="resident-search">
                 <span class="resident-search__icon" aria-hidden="true">
                     <svg viewBox="0 0 24 24" role="img" focusable="false">
@@ -47,8 +60,8 @@
                     type="search"
                     name="search"
                     value="{{ $search }}"
-                    placeholder="Search by name, phone, plot, email, or ID"
-                    aria-label="Search residents"
+                    placeholder="{{ $searchPlaceholder }}"
+                    aria-label="Search {{ strtolower($pageLabel ?? 'residents') }}"
                 >
             </div>
 
@@ -65,6 +78,7 @@
             </label>
 
             <button class="btn btn-secondary resident-search__button" type="submit">Search</button>
+
             <label class="resident-filter">
                 <span>Property</span>
                 <select name="property_id" data-resident-property-filter>
@@ -77,16 +91,16 @@
             </label>
 
             <label class="resident-filter">
-                <span>Unit</span>
+                <span>{{ $unitFilterLabel }}</span>
                 <select name="property_unit_id" data-resident-unit-filter onchange="this.form.submit()">
-                    <option value="">All units</option>
+                    <option value="">{{ $unitFilterAllLabel }}</option>
                     @foreach (($units ?? collect()) as $unit)
                         <option
                             value="{{ $unit->id }}"
                             data-property-id="{{ $unit->property_id }}"
                             @selected((string) $selectedUnitId === (string) $unit->id)
                         >
-                            {{ $unit->property?->name }} - {{ $unit->unit_number }}
+                            {{ $unit->property?->name }} — {{ $unit->unit_number }}
                         </option>
                     @endforeach
                 </select>
@@ -94,7 +108,7 @@
             </label>
 
             @if ($hasSearch || $hasCategoryFilter || $hasPropertyFilter || $hasUnitFilter)
-                <a href="{{ route('residents.index') }}" class="btn btn-primary resident-clear">Clear</a>
+                <a href="{{ $clearUrl }}" class="btn btn-primary resident-clear">Clear</a>
             @endif
         </form>
 
@@ -120,13 +134,19 @@
             <div class="table-wrapper resident-table">
                 <table>
                     <thead>
+                        @php
+                            $isTenantView   = ($personType ?? null) === 'tenant'   || ($managementMode ?? 'hybrid') === 'rental';
+                            $isResidentView = ($personType ?? null) === 'resident'  || ($managementMode ?? 'hybrid') === 'estate';
+                            $showUnit = ! $isResidentView;
+                            $showPlot = ! $isTenantView;
+                        @endphp
                         <tr>
                             <th>No.</th>
                             <th>Name</th>
                             <th>Category</th>
                             <th>Property</th>
-                            <th>Unit</th>
-                            <th>Plot Number</th>
+                            @if($showUnit) <th>Unit</th> @endif
+                            @if($showPlot) <th>Plot No.</th> @endif
                             <th>Mobile</th>
                             <th>Email</th>
                             <th>Actions</th>
@@ -148,14 +168,18 @@
                                         <span class="muted">Uncategorized</span>
                                     @endif
                                 </td>
-                                <td data-label="Property">{{ $resident->unit?->property?->name ?? 'N/A' }}</td>
-                                <td data-label="Unit">{{ $resident->unit?->unit_number ?? 'N/A' }}</td>
-                                <td data-label="Plot Number">{{ $resident->plot_number ?? 'N/A' }}</td>
-                                <td data-label="Mobile">{{ $resident->mobile_number ?? 'N/A' }}</td>
-                                <td data-label="Email">{{ $resident->email ?? 'N/A' }}</td>
+                                <td data-label="Property">{{ $resident->unit?->property?->name ?? '—' }}</td>
+                                @if($showUnit)
+                                    <td data-label="Unit">{{ $resident->unit?->unit_number ?? '—' }}</td>
+                                @endif
+                                @if($showPlot)
+                                    <td data-label="Plot No.">{{ $resident->plot_number ?? '—' }}</td>
+                                @endif
+                                <td data-label="Mobile">{{ $resident->mobile_number ?? '—' }}</td>
+                                <td data-label="Email">{{ $resident->email ?? '—' }}</td>
                                 <td data-label="Actions">
                                     <div class="row-actions resident-actions">
-                                        <a class="icon-button" href="{{ route('residents.show', $resident) }}" title="View resident" aria-label="View {{ $resident->name }}">
+                                        <a class="icon-button" href="{{ route('residents.show', $resident) }}" title="View" aria-label="View {{ $resident->name }}">
                                             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
                                         </a>
                                     </div>
@@ -172,150 +196,124 @@
 @push('styles')
     <style>
         .residents-page {
-            position: relative;
-            overflow: hidden;
             padding: 0;
+            overflow: hidden;
         }
 
         .resident-directory {
-            border-radius: 26px;
+            border-radius: 8px;
             border: 1px solid #e2e8f0;
-            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
-            box-shadow: 0 28px 60px rgba(15, 23, 42, 0.08);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .resident-directory::before {
-            content: '';
-            position: absolute;
-            right: -120px;
-            top: -140px;
-            width: 320px;
-            height: 320px;
-            background: radial-gradient(circle at 30% 30%, rgba(14, 165, 233, 0.2), transparent 70%);
-            pointer-events: none;
-        }
-
-        .resident-directory::after {
-            content: '';
-            position: absolute;
-            left: -160px;
-            bottom: -180px;
-            width: 360px;
-            height: 360px;
-            background: radial-gradient(circle at 70% 40%, rgba(16, 185, 129, 0.18), transparent 70%);
-            pointer-events: none;
+            background: #fff;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
         }
 
         .resident-directory__header {
-            padding: 1.8rem 1.8rem 1.2rem;
-            position: relative;
-            z-index: 1;
+            padding: 1.25rem 1.5rem 1rem;
+            border-bottom: 1px solid #f1f5f9;
         }
 
         .resident-directory__kicker {
             margin: 0;
-            text-transform: uppercase;
-            letter-spacing: 0.14em;
-            font-size: 0.75rem;
-            color: #0f172a;
-            opacity: 0.5;
+            font-size: 0.7rem;
+            font-weight: 500;
+            color: #94a3b8;
+            letter-spacing: 0.04em;
         }
 
         .resident-directory__title {
-            margin: 0.3rem 0 0.4rem;
-            font-size: clamp(1.5rem, 2.4vw, 2.1rem);
+            margin: 0.15rem 0 0.5rem;
+            font-size: clamp(1rem, 1.15vw, 1.2rem);
+            font-weight: 700;
         }
 
         .resident-directory__meta {
             display: flex;
             flex-wrap: wrap;
-            gap: 0.6rem;
+            gap: 0.5rem;
             align-items: center;
         }
 
         .resident-count {
             background: #0f172a;
             color: #fff;
-            padding: 0.3rem 0.85rem;
+            padding: 0.2rem 0.7rem;
             border-radius: 999px;
-            font-size: 0.85rem;
+            font-size: 0.78rem;
             font-weight: 600;
         }
 
         .resident-directory__hint {
-            color: #475569;
-            font-size: 0.95rem;
+            color: #94a3b8;
+            font-size: 0.82rem;
         }
 
         .resident-directory__actions {
             display: flex;
-            gap: 0.6rem;
+            gap: 0.5rem;
             flex-wrap: wrap;
             align-items: center;
         }
 
         .resident-action-btn {
-            border-radius: 999px;
-            box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.08);
+            border-radius: 6px;
         }
 
         .resident-filters {
-            margin: 0 1.8rem 1.2rem;
+            padding: 1rem 1.5rem;
             display: grid;
             grid-template-columns: minmax(200px, 1.6fr) minmax(160px, 0.8fr) auto auto;
-            gap: 0.8rem;
+            gap: 0.75rem;
             align-items: end;
-            position: relative;
-            z-index: 1;
+            border-bottom: 1px solid #f1f5f9;
         }
 
         .resident-search {
             display: flex;
             align-items: center;
-            gap: 0.6rem;
-            padding: 0.2rem 0.6rem;
-            border-radius: 14px;
+            gap: 0.5rem;
+            padding: 0 0.75rem;
+            border-radius: 6px;
             border: 1px solid #e2e8f0;
             background: #fff;
-            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
         }
 
         .resident-search__icon {
-            width: 20px;
-            height: 20px;
-            color: #64748b;
+            width: 16px;
+            height: 16px;
+            color: #94a3b8;
             display: inline-flex;
+            flex-shrink: 0;
         }
 
         .resident-search__icon svg {
-            width: 20px;
-            height: 20px;
+            width: 16px;
+            height: 16px;
         }
 
         .resident-search input {
             border: none;
-            padding: 0.6rem 0.4rem;
+            padding: 0.6rem 0.25rem;
             outline: none;
             width: 100%;
-            font-size: 0.95rem;
+            font-size: 0.875rem;
             background: transparent;
         }
 
         .resident-filter {
             display: grid;
-            gap: 0.35rem;
-            font-size: 0.9rem;
-            color: #475569;
+            gap: 0.3rem;
+            font-size: 0.82rem;
+            font-weight: 500;
+            color: #64748b;
         }
 
         .resident-filter select {
             background: #fff;
-            border-radius: 14px;
+            border-radius: 6px;
             border: 1px solid #e2e8f0;
-            padding: 0.6rem 0.8rem;
-            font-weight: 600;
+            padding: 0.55rem 0.75rem;
+            font-size: 0.875rem;
+            font-weight: 500;
             color: #0f172a;
         }
 
@@ -331,17 +329,12 @@
         }
 
         .resident-table {
-            margin: 0 1.2rem 1.4rem;
-            background: #fff;
-            border-radius: 18px;
-            padding: 0.6rem 0.8rem;
-            border: 1px solid #e2e8f0;
-            position: relative;
-            z-index: 1;
+            margin: 0;
+            padding: 0 1.5rem 1.25rem;
         }
 
         .resident-table table {
-            margin-top: 0.4rem;
+            margin-top: 0.25rem;
         }
 
         .resident-table thead {
@@ -349,18 +342,14 @@
         }
 
         .resident-table th {
-            font-size: 0.72rem;
-            letter-spacing: 0.12em;
-            color: #64748b;
-        }
-
-        .resident-table tbody tr {
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            font-size: 0.7rem;
+            letter-spacing: 0.08em;
+            color: #94a3b8;
+            font-weight: 600;
         }
 
         .resident-table tbody tr:hover {
             background: #f8fafc;
-            box-shadow: inset 0 0 0 1px rgba(14, 165, 233, 0.15);
         }
 
         .resident-table th:last-child,
@@ -382,23 +371,6 @@
             .resident-search__button,
             .resident-clear {
                 width: 100%;
-            }
-
-            .resident-directory__header,
-            .resident-filters,
-            .resident-table {
-                margin-left: 1.2rem;
-                margin-right: 1.2rem;
-            }
-        }
-
-        @media (max-width: 640px) {
-            .resident-directory__header {
-                padding: 1.4rem;
-            }
-
-            .resident-count {
-                width: fit-content;
             }
         }
     </style>

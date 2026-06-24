@@ -19,7 +19,7 @@
         </div>
 
         @if (session('status'))
-            <div style="margin-top:0.75rem;padding:0.85rem 1rem;border-radius:12px;background:#ecfdf5;color:#065f46;border-left:4px solid #34d399;">
+            <div style="margin-top:0.75rem;padding:0.85rem 1rem;border-radius:6px;background:#ecfdf5;color:#065f46;border-left:4px solid #34d399;">
                 {{ session('status') }}
             </div>
         @endif

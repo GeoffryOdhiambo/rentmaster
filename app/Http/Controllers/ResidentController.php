@@ -50,11 +50,19 @@ class ResidentController extends Controller
 
         $selectedCategoryId = $data['resident_category_id'] ?? null;
         $selectedPropertyId = $data['property_id'] ?? null;
-        $selectedUnitId = $data['property_unit_id'] ?? null;
+        $selectedUnitId     = $data['property_unit_id'] ?? null;
+        $personType         = $request->query('person_type'); // 'tenant' | 'resident' | null
 
         $residentQuery = Resident::query()->with(['category', 'unit.property']);
         if ($business) {
             $residentQuery->where('business_id', $business->id);
+        }
+
+        // Filter by person type: tenant = block property, resident = estate property
+        if ($personType === 'tenant') {
+            $residentQuery->whereHas('unit.property', fn ($q) => $q->where('property_type', 'block'));
+        } elseif ($personType === 'resident') {
+            $residentQuery->whereHas('unit.property', fn ($q) => $q->where('property_type', 'estate'));
         }
 
         $residents = $residentQuery
@@ -64,34 +72,53 @@ class ResidentController extends Controller
             ->when($selectedUnitId, fn ($query) => $query->where('property_unit_id', $selectedUnitId))
             ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($inner) use ($search) {
-                        $inner
-                            ->where('name', 'like', '%' . $search . '%')
-                            ->orWhere('mobile_number', 'like', '%' . $search . '%')
-                            ->orWhere('alternative_phone', 'like', '%' . $search . '%')
-                            ->orWhere('plot_number', 'like', '%' . $search . '%')
-                            ->orWhere('email', 'like', '%' . $search . '%')
-                            ->orWhere('id_number', 'like', '%' . $search . '%');
+                    $inner->where('name', 'like', '%' . $search . '%')
+                          ->orWhere('mobile_number', 'like', '%' . $search . '%')
+                          ->orWhere('alternative_phone', 'like', '%' . $search . '%')
+                          ->orWhere('plot_number', 'like', '%' . $search . '%')
+                          ->orWhere('email', 'like', '%' . $search . '%')
+                          ->orWhere('id_number', 'like', '%' . $search . '%');
                 });
             })
             ->orderBy('name')
             ->get();
 
+        // Page label driven by person_type or management mode
+        $managementMode = $business?->management_mode ?? 'hybrid';
+        $pageLabel = match(true) {
+            $personType === 'tenant'   => 'Tenants',
+            $personType === 'resident' => 'Residents',
+            $managementMode === 'rental' => 'Tenants',
+            default => 'Residents',
+        };
+
+        // Only show properties of the relevant type in the filter dropdown
+        $propertyTypeFilter = match($personType) {
+            'tenant'   => 'block',
+            'resident' => 'estate',
+            default    => null,
+        };
+
         return view('residents.index', [
-            'residents' => $residents,
-            'search' => $search,
+            'managementMode'     => $managementMode,
+            'residents'          => $residents,
+            'search'             => $search,
             'selectedCategoryId' => $selectedCategoryId,
             'selectedPropertyId' => $selectedPropertyId,
-            'selectedUnitId' => $selectedUnitId,
-            'navStats' => $this->navigationStats(),
-            'categories' => ResidentCategory::query()
+            'selectedUnitId'     => $selectedUnitId,
+            'personType'         => $personType,
+            'pageLabel'          => $pageLabel,
+            'navStats'           => $this->navigationStats(),
+            'categories'         => ResidentCategory::query()
                 ->when($business, fn ($query) => $query->where('business_id', $business->id))
                 ->orderBy('name')
                 ->get(),
-            'properties' => EstateProperty::query()
+            'properties'         => EstateProperty::query()
                 ->when($business, fn ($query) => $query->where('business_id', $business->id))
+                ->when($propertyTypeFilter, fn ($q) => $q->where('property_type', $propertyTypeFilter))
                 ->orderBy('name')
                 ->get(),
-            'units' => PropertyUnit::query()
+            'units'              => PropertyUnit::query()
                 ->with('property')
                 ->when($business, fn ($query) => $query->where('business_id', $business->id))
                 ->orderBy('property_id')
@@ -100,9 +127,25 @@ class ResidentController extends Controller
         ]);
     }
 
-    public function create(): View
+    public function create(Request $request): View
     {
-        $business = BusinessContext::get() ?? auth()->user()?->business;
+        $business   = BusinessContext::get() ?? auth()->user()?->business;
+        $personType = $request->query('person_type'); // 'tenant' | 'resident' | null
+
+        // Scope property type: tenants → block only, residents → estate only
+        $propertyType = match($personType) {
+            'tenant'   => 'block',
+            'resident' => 'estate',
+            default    => null,
+        };
+
+        $managementMode = $business?->management_mode ?? 'hybrid';
+        $pageLabel = match(true) {
+            $personType === 'tenant'     => 'Tenant',
+            $personType === 'resident'   => 'Resident',
+            $managementMode === 'rental' => 'Tenant',
+            default                      => 'Resident',
+        };
 
         $charges = ServiceCharge::query()
             ->when($business, fn ($q) => $q->where('business_id', $business->id))
@@ -114,14 +157,14 @@ class ResidentController extends Controller
             ->orderBy('name')
             ->get();
 
-        $properties = $this->propertyOptions($business?->id);
-
         return view('residents.create', [
-            'charges' => $charges,
-            'categories' => $categories,
-            'properties' => $properties,
-            'availableUnits' => $this->availableUnitOptions($business?->id),
-            'navStats' => $this->navigationStats(),
+            'charges'        => $charges,
+            'categories'     => $categories,
+            'properties'     => $this->propertyOptions($business?->id, $propertyType),
+            'availableUnits' => $this->availableUnitOptions($business?->id, null, $propertyType),
+            'personType'     => $personType,
+            'pageLabel'      => $pageLabel,
+            'navStats'       => $this->navigationStats(),
         ]);
     }
 
@@ -183,8 +226,11 @@ class ResidentController extends Controller
             return Resident::create($data);
         });
 
+        $personType = $request->input('person_type');
+        $redirectParams = $personType ? ['person_type' => $personType] : [];
+
         return redirect()
-            ->route('residents.index')
+            ->route('residents.index', $redirectParams)
             ->with('status', 'New member registered.');
     }
 
@@ -217,8 +263,8 @@ class ResidentController extends Controller
                 ->when($business, fn ($query) => $query->where('business_id', $business->id))
                 ->orderBy('name')
                 ->get(),
-            'properties' => $this->propertyOptions($business?->id),
-            'availableUnits' => $this->availableUnitOptions($business?->id, $resident->property_unit_id),
+            'properties' => $this->propertyOptions($business?->id, $resident->unit?->property?->property_type),
+            'availableUnits' => $this->availableUnitOptions($business?->id, $resident->property_unit_id, $resident->unit?->property?->property_type),
             'navStats' => $this->navigationStats(),
         ]);
     }
@@ -340,19 +386,21 @@ class ResidentController extends Controller
             ->with('status', 'Residents imported successfully.');
     }
 
-    private function propertyOptions(?int $businessId)
+    private function propertyOptions(?int $businessId, ?string $propertyType = null)
     {
         return EstateProperty::query()
             ->when($businessId, fn ($query) => $query->where('business_id', $businessId))
+            ->when($propertyType, fn ($query) => $query->where('property_type', $propertyType))
             ->orderBy('name')
             ->get();
     }
 
-    private function availableUnitOptions(?int $businessId, ?int $currentUnitId = null)
+    private function availableUnitOptions(?int $businessId, ?int $currentUnitId = null, ?string $propertyType = null)
     {
         return PropertyUnit::query()
             ->with('property')
             ->when($businessId, fn ($query) => $query->where('business_id', $businessId))
+            ->when($propertyType, fn ($query) => $query->whereHas('property', fn ($q) => $q->where('property_type', $propertyType)))
             ->where(function ($query) use ($currentUnitId) {
                 $query->where(function ($inner) {
                     $inner->where('occupancy_status', PropertyUnit::STATUS_VACANT)

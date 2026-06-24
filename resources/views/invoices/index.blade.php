@@ -58,7 +58,7 @@
                         Resident: {{ $selectedResident->name }}
                     </div>
                 @endif
-                <form method="GET" action="{{ route('invoices.index') }}" style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:flex-end;background:#f8fafc;padding:0.75rem;border-radius:12px;border:1px solid #e2e8f0;">
+                <form method="GET" action="{{ route('invoices.index') }}" style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:flex-end;background:#f8fafc;padding:0.75rem;border-radius:6px;border:1px solid #e2e8f0;">
                     @if (! empty($selectedResident))
                         <input type="hidden" name="resident_id" value="{{ $selectedResident->id }}">
                     @endif

@@ -46,15 +46,17 @@ class PropertyController extends Controller
                 'max:255',
                 Rule::unique('properties')->where(fn ($query) => $query->where('business_id', $business->id)),
             ],
-            'location' => ['nullable', 'string', 'max:255'],
-            'description' => ['nullable', 'string', 'max:1000'],
+            'property_type' => ['required', 'in:block,estate'],
+            'location'      => ['nullable', 'string', 'max:255'],
+            'description'   => ['nullable', 'string', 'max:1000'],
         ]);
 
         EstateProperty::create([
-            'business_id' => $business->id,
-            'name' => $data['name'],
-            'location' => $data['location'] ?? null,
-            'description' => $data['description'] ?? null,
+            'business_id'   => $business->id,
+            'name'          => $data['name'],
+            'property_type' => $data['property_type'],
+            'location'      => $data['location'] ?? null,
+            'description'   => $data['description'] ?? null,
         ]);
 
         return redirect()
@@ -85,8 +87,9 @@ class PropertyController extends Controller
                     ->where(fn ($query) => $query->where('business_id', $business->id))
                     ->ignore($property->id),
             ],
-            'location' => ['nullable', 'string', 'max:255'],
-            'description' => ['nullable', 'string', 'max:1000'],
+            'property_type' => ['required', 'in:block,estate'],
+            'location'      => ['nullable', 'string', 'max:255'],
+            'description'   => ['nullable', 'string', 'max:1000'],
         ]);
 
         $property->update($data);

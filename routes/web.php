@@ -38,8 +38,26 @@ use App\Http\Controllers\CommunicationsController;
 use App\Http\Controllers\SmsTemplateController;
 use App\Http\Controllers\WhatsAppTemplateController;
 use App\Http\Controllers\SettingsMpesaController;
+use App\Http\Controllers\AssetController;
 use App\Http\Controllers\BillingController;
+use App\Http\Controllers\BuyerController;
+use App\Http\Controllers\ComplaintController;
+use App\Http\Controllers\DocumentController;
+use App\Http\Controllers\IncidentController;
+use App\Http\Controllers\LeaseController;
+use App\Http\Controllers\OccupancyController;
+use App\Http\Controllers\MaintenanceRecordController;
 use App\Http\Controllers\OnboardingController;
+use App\Http\Controllers\ParkingSlotController;
+use App\Http\Controllers\PatrolLogController;
+use App\Http\Controllers\PropertyListingController;
+use App\Http\Controllers\ScheduledServiceController;
+use App\Http\Controllers\SalesAgreementController;
+use App\Http\Controllers\SiteVisitController;
+use App\Http\Controllers\StaffMemberController;
+use App\Http\Controllers\UtilityReadingController;
+use App\Http\Controllers\VisitorController;
+use App\Http\Controllers\ManagementModeController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('mpesa-ip')->group(function () {
@@ -130,6 +148,7 @@ Route::middleware(['auth', 'set-business', 'tenant', 'tenant-user'])->group(func
         ->name('subscription-invoices.stk');
 
     Route::get('/settings', SettingsController::class)->name('settings.index');
+    Route::post('/settings/management-mode', [ManagementModeController::class, 'update'])->name('settings.management-mode.update');
     Route::post('/settings/mpesa', [SettingsMpesaController::class, 'update'])
         ->middleware('roles:owner,admin')
         ->name('settings.mpesa.update');
@@ -199,6 +218,7 @@ Route::middleware(['auth', 'set-business', 'tenant', 'tenant-user'])->group(func
             ->middleware('capability:communications,manage')
             ->name('communications.whatsapp.destroy');
 
+        Route::get('/analytics', [\App\Http\Controllers\AnalyticsController::class, 'index'])->name('analytics.index');
         Route::get('/reports', [ReportController::class, 'index'])
             ->middleware('capability:reports,view|manage')
             ->name('reports.index');
@@ -313,6 +333,152 @@ Route::middleware(['auth', 'set-business', 'tenant', 'tenant-user'])->group(func
             ->middleware('capability:payments,manage')
             ->name('invoices.adjustments.destroy');
         Route::post('/invoices/generate', [InvoiceController::class, 'generateForCharge'])->name('invoices.generate');
+
+        // Occupancy Board
+        Route::get('/occupancy', [OccupancyController::class, 'index'])->name('occupancy.index');
+        Route::get('/occupancy/{unit}/assign', [OccupancyController::class, 'assign'])->name('occupancy.assign');
+        Route::post('/occupancy/{unit}/assign', [OccupancyController::class, 'doAssign'])->name('occupancy.assign.save');
+        Route::get('/occupancy/{unit}/release', [OccupancyController::class, 'release'])->name('occupancy.release');
+        Route::post('/occupancy/{unit}/release', [OccupancyController::class, 'doRelease'])->name('occupancy.release.save');
+
+        // Leases
+        Route::get('/leases', [LeaseController::class, 'index'])->name('leases.index');
+        Route::get('/leases/create', [LeaseController::class, 'create'])->name('leases.create');
+        Route::post('/leases', [LeaseController::class, 'store'])->name('leases.store');
+        Route::get('/leases/{lease}', [LeaseController::class, 'show'])->name('leases.show');
+        Route::get('/leases/{lease}/edit', [LeaseController::class, 'edit'])->name('leases.edit');
+        Route::put('/leases/{lease}', [LeaseController::class, 'update'])->name('leases.update');
+        Route::delete('/leases/{lease}', [LeaseController::class, 'destroy'])->name('leases.destroy');
+
+        // Complaints
+        Route::get('/complaints', [ComplaintController::class, 'index'])->name('complaints.index');
+        Route::get('/complaints/create', [ComplaintController::class, 'create'])->name('complaints.create');
+        Route::post('/complaints', [ComplaintController::class, 'store'])->name('complaints.store');
+        Route::get('/complaints/{complaint}', [ComplaintController::class, 'show'])->name('complaints.show');
+        Route::get('/complaints/{complaint}/edit', [ComplaintController::class, 'edit'])->name('complaints.edit');
+        Route::put('/complaints/{complaint}', [ComplaintController::class, 'update'])->name('complaints.update');
+        Route::delete('/complaints/{complaint}', [ComplaintController::class, 'destroy'])->name('complaints.destroy');
+
+        // Assets
+        Route::get('/assets', [AssetController::class, 'index'])->name('assets.index');
+        Route::get('/assets/create', [AssetController::class, 'create'])->name('assets.create');
+        Route::post('/assets', [AssetController::class, 'store'])->name('assets.store');
+        Route::get('/assets/{asset}', [AssetController::class, 'show'])->name('assets.show');
+        Route::get('/assets/{asset}/edit', [AssetController::class, 'edit'])->name('assets.edit');
+        Route::put('/assets/{asset}', [AssetController::class, 'update'])->name('assets.update');
+        Route::delete('/assets/{asset}', [AssetController::class, 'destroy'])->name('assets.destroy');
+
+        // Visitors
+        Route::get('/visitors', [VisitorController::class, 'index'])->name('visitors.index');
+        Route::get('/visitors/create', [VisitorController::class, 'create'])->name('visitors.create');
+        Route::post('/visitors', [VisitorController::class, 'store'])->name('visitors.store');
+        Route::get('/visitors/{visitor}', [VisitorController::class, 'show'])->name('visitors.show');
+        Route::post('/visitors/{visitor}/checkout', [VisitorController::class, 'checkout'])->name('visitors.checkout');
+        Route::delete('/visitors/{visitor}', [VisitorController::class, 'destroy'])->name('visitors.destroy');
+
+        // Security
+        Route::get('/security/incidents', [IncidentController::class, 'index'])->name('security.incidents.index');
+        Route::get('/security/incidents/create', [IncidentController::class, 'create'])->name('security.incidents.create');
+        Route::post('/security/incidents', [IncidentController::class, 'store'])->name('security.incidents.store');
+        Route::get('/security/incidents/{incident}', [IncidentController::class, 'show'])->name('security.incidents.show');
+        Route::get('/security/incidents/{incident}/edit', [IncidentController::class, 'edit'])->name('security.incidents.edit');
+        Route::put('/security/incidents/{incident}', [IncidentController::class, 'update'])->name('security.incidents.update');
+        Route::delete('/security/incidents/{incident}', [IncidentController::class, 'destroy'])->name('security.incidents.destroy');
+
+        Route::get('/security/patrols', [PatrolLogController::class, 'index'])->name('security.patrols.index');
+        Route::get('/security/patrols/create', [PatrolLogController::class, 'create'])->name('security.patrols.create');
+        Route::post('/security/patrols', [PatrolLogController::class, 'store'])->name('security.patrols.store');
+        Route::get('/security/patrols/{patrolLog}', [PatrolLogController::class, 'show'])->name('security.patrols.show');
+        Route::get('/security/patrols/{patrolLog}/edit', [PatrolLogController::class, 'edit'])->name('security.patrols.edit');
+        Route::put('/security/patrols/{patrolLog}', [PatrolLogController::class, 'update'])->name('security.patrols.update');
+        Route::delete('/security/patrols/{patrolLog}', [PatrolLogController::class, 'destroy'])->name('security.patrols.destroy');
+
+        // Staff
+        Route::get('/staff', [StaffMemberController::class, 'index'])->name('staff.index');
+        Route::get('/staff/create', [StaffMemberController::class, 'create'])->name('staff.create');
+        Route::post('/staff', [StaffMemberController::class, 'store'])->name('staff.store');
+        Route::get('/staff/{staffMember}', [StaffMemberController::class, 'show'])->name('staff.show');
+        Route::get('/staff/{staffMember}/edit', [StaffMemberController::class, 'edit'])->name('staff.edit');
+        Route::put('/staff/{staffMember}', [StaffMemberController::class, 'update'])->name('staff.update');
+        Route::delete('/staff/{staffMember}', [StaffMemberController::class, 'destroy'])->name('staff.destroy');
+
+        // Utilities
+        Route::get('/utilities', [UtilityReadingController::class, 'index'])->name('utilities.index');
+        Route::get('/utilities/create', [UtilityReadingController::class, 'create'])->name('utilities.create');
+        Route::post('/utilities', [UtilityReadingController::class, 'store'])->name('utilities.store');
+        Route::get('/utilities/{utilityReading}', [UtilityReadingController::class, 'show'])->name('utilities.show');
+        Route::get('/utilities/{utilityReading}/edit', [UtilityReadingController::class, 'edit'])->name('utilities.edit');
+        Route::put('/utilities/{utilityReading}', [UtilityReadingController::class, 'update'])->name('utilities.update');
+        Route::delete('/utilities/{utilityReading}', [UtilityReadingController::class, 'destroy'])->name('utilities.destroy');
+
+        // Parking
+        Route::get('/parking', [ParkingSlotController::class, 'index'])->name('parking.index');
+        Route::get('/parking/create', [ParkingSlotController::class, 'create'])->name('parking.create');
+        Route::post('/parking', [ParkingSlotController::class, 'store'])->name('parking.store');
+        Route::get('/parking/{parkingSlot}', [ParkingSlotController::class, 'show'])->name('parking.show');
+        Route::get('/parking/{parkingSlot}/edit', [ParkingSlotController::class, 'edit'])->name('parking.edit');
+        Route::put('/parking/{parkingSlot}', [ParkingSlotController::class, 'update'])->name('parking.update');
+        Route::delete('/parking/{parkingSlot}', [ParkingSlotController::class, 'destroy'])->name('parking.destroy');
+
+        // Documents
+        Route::get('/documents', [DocumentController::class, 'index'])->name('documents.index');
+        Route::get('/documents/create', [DocumentController::class, 'create'])->name('documents.create');
+        Route::post('/documents', [DocumentController::class, 'store'])->name('documents.store');
+        Route::get('/documents/{document}', [DocumentController::class, 'show'])->name('documents.show');
+        Route::get('/documents/{document}/download', [DocumentController::class, 'download'])->name('documents.download');
+        Route::delete('/documents/{document}', [DocumentController::class, 'destroy'])->name('documents.destroy');
+
+        // Real Estate Sales
+        Route::get('/sales/listings', [PropertyListingController::class, 'index'])->name('sales.listings.index');
+        Route::get('/sales/listings/create', [PropertyListingController::class, 'create'])->name('sales.listings.create');
+        Route::post('/sales/listings', [PropertyListingController::class, 'store'])->name('sales.listings.store');
+        Route::get('/sales/listings/{propertyListing}', [PropertyListingController::class, 'show'])->name('sales.listings.show');
+        Route::get('/sales/listings/{propertyListing}/edit', [PropertyListingController::class, 'edit'])->name('sales.listings.edit');
+        Route::put('/sales/listings/{propertyListing}', [PropertyListingController::class, 'update'])->name('sales.listings.update');
+        Route::delete('/sales/listings/{propertyListing}', [PropertyListingController::class, 'destroy'])->name('sales.listings.destroy');
+
+        Route::get('/sales/buyers', [BuyerController::class, 'index'])->name('sales.buyers.index');
+        Route::get('/sales/buyers/create', [BuyerController::class, 'create'])->name('sales.buyers.create');
+        Route::post('/sales/buyers', [BuyerController::class, 'store'])->name('sales.buyers.store');
+        Route::get('/sales/buyers/{buyer}', [BuyerController::class, 'show'])->name('sales.buyers.show');
+        Route::get('/sales/buyers/{buyer}/edit', [BuyerController::class, 'edit'])->name('sales.buyers.edit');
+        Route::put('/sales/buyers/{buyer}', [BuyerController::class, 'update'])->name('sales.buyers.update');
+        Route::delete('/sales/buyers/{buyer}', [BuyerController::class, 'destroy'])->name('sales.buyers.destroy');
+
+        Route::get('/sales/visits', [SiteVisitController::class, 'index'])->name('sales.visits.index');
+        Route::get('/sales/visits/create', [SiteVisitController::class, 'create'])->name('sales.visits.create');
+        Route::post('/sales/visits', [SiteVisitController::class, 'store'])->name('sales.visits.store');
+        Route::get('/sales/visits/{siteVisit}', [SiteVisitController::class, 'show'])->name('sales.visits.show');
+        Route::get('/sales/visits/{siteVisit}/edit', [SiteVisitController::class, 'edit'])->name('sales.visits.edit');
+        Route::put('/sales/visits/{siteVisit}', [SiteVisitController::class, 'update'])->name('sales.visits.update');
+        Route::delete('/sales/visits/{siteVisit}', [SiteVisitController::class, 'destroy'])->name('sales.visits.destroy');
+
+        Route::get('/sales/agreements', [SalesAgreementController::class, 'index'])->name('sales.agreements.index');
+        Route::get('/sales/agreements/create', [SalesAgreementController::class, 'create'])->name('sales.agreements.create');
+        Route::post('/sales/agreements', [SalesAgreementController::class, 'store'])->name('sales.agreements.store');
+        Route::get('/sales/agreements/{salesAgreement}', [SalesAgreementController::class, 'show'])->name('sales.agreements.show');
+        Route::get('/sales/agreements/{salesAgreement}/edit', [SalesAgreementController::class, 'edit'])->name('sales.agreements.edit');
+        Route::put('/sales/agreements/{salesAgreement}', [SalesAgreementController::class, 'update'])->name('sales.agreements.update');
+        Route::delete('/sales/agreements/{salesAgreement}', [SalesAgreementController::class, 'destroy'])->name('sales.agreements.destroy');
+
+        // Maintenance
+        Route::get('/maintenance/records', [MaintenanceRecordController::class, 'index'])->name('maintenance.records.index');
+        Route::get('/maintenance/records/create', [MaintenanceRecordController::class, 'create'])->name('maintenance.records.create');
+        Route::post('/maintenance/records', [MaintenanceRecordController::class, 'store'])->name('maintenance.records.store');
+        Route::get('/maintenance/records/{maintenanceRecord}', [MaintenanceRecordController::class, 'show'])->name('maintenance.records.show');
+        Route::get('/maintenance/records/{maintenanceRecord}/edit', [MaintenanceRecordController::class, 'edit'])->name('maintenance.records.edit');
+        Route::put('/maintenance/records/{maintenanceRecord}', [MaintenanceRecordController::class, 'update'])->name('maintenance.records.update');
+        Route::delete('/maintenance/records/{maintenanceRecord}', [MaintenanceRecordController::class, 'destroy'])->name('maintenance.records.destroy');
+        Route::patch('/maintenance/records/{maintenanceRecord}/status', [MaintenanceRecordController::class, 'updateStatus'])->name('maintenance.records.status');
+
+        Route::get('/maintenance/services', [ScheduledServiceController::class, 'index'])->name('maintenance.services.index');
+        Route::get('/maintenance/services/create', [ScheduledServiceController::class, 'create'])->name('maintenance.services.create');
+        Route::post('/maintenance/services', [ScheduledServiceController::class, 'store'])->name('maintenance.services.store');
+        Route::get('/maintenance/services/{scheduledService}', [ScheduledServiceController::class, 'show'])->name('maintenance.services.show');
+        Route::get('/maintenance/services/{scheduledService}/edit', [ScheduledServiceController::class, 'edit'])->name('maintenance.services.edit');
+        Route::put('/maintenance/services/{scheduledService}', [ScheduledServiceController::class, 'update'])->name('maintenance.services.update');
+        Route::delete('/maintenance/services/{scheduledService}', [ScheduledServiceController::class, 'destroy'])->name('maintenance.services.destroy');
+        Route::post('/maintenance/services/{scheduledService}/complete', [ScheduledServiceController::class, 'complete'])->name('maintenance.services.complete');
 
         Route::get('/users', [BusinessUserController::class, 'index'])
             ->middleware('capability:users,view|manage')

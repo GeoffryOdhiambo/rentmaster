@@ -224,7 +224,7 @@
 
             <div class="panel" style="grid-column: 1 / -1;">
                 <h3 style="margin-top:0;">Raw data</h3>
-                <pre style="white-space:pre-wrap;margin:0;background:#0f172a;color:#f8fafc;padding:1rem;border-radius:14px;max-height:420px;overflow:auto;">{{ json_encode($reconciliation->raw, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) }}</pre>
+                <pre style="white-space:pre-wrap;margin:0;background:#0f172a;color:#f8fafc;padding:1rem;border-radius:8px;max-height:420px;overflow:auto;">{{ json_encode($reconciliation->raw, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) }}</pre>
             </div>
         </div>
     </section>

@@ -28,6 +28,13 @@ class Resident extends Model
         'email',
         'receipt_number',
         'id_number',
+        'tenant_type',
+        'move_in_date',
+        'move_out_date',
+        'emergency_contact_name',
+        'emergency_contact_phone',
+        'occupation',
+        'id_number',
     ];
 
     protected $casts = [

@@ -18,6 +18,7 @@ class Business extends Model
         'slug',
         'subdomain',
         'estate_type',
+        'management_mode',
         'location',
         'unit_count',
         'logo_path',
