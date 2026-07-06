@@ -82,11 +82,13 @@ class PaymentController extends Controller
                 'nullable',
                 Rule::exists('service_charges', 'id')->where(fn ($query) => $query->where('business_id', $businessId)),
             ],
-            'amount' => ['required', 'numeric', 'min:0'],
-            'paid_on' => ['nullable', 'date'],
-            'reference' => ['nullable', 'string', 'max:255'],
-            'method' => ['nullable', 'string', 'max:100'],
-            'notes' => ['nullable', 'string'],
+            'type'             => ['nullable', Rule::in(array_keys(Payment::TYPES))],
+            'amount'           => ['required', 'numeric', 'min:0'],
+            'paid_on'          => ['nullable', 'date'],
+            'reference'        => ['nullable', 'string', 'max:255'],
+            'method'           => ['nullable', 'string', 'max:100'],
+            'notes'            => ['nullable', 'string'],
+            'deductions_notes' => ['nullable', 'string'],
             'invoice_id' => [
                 'nullable',
                 Rule::exists('invoices', 'id')->where(fn ($query) => $query->where('business_id', $businessId)->where('status', '!=', 'closed')),
@@ -96,6 +98,9 @@ class PaymentController extends Controller
 
         if (empty($data['paid_on'])) {
             $data['paid_on'] = now()->toDateString();
+        }
+        if (empty($data['type'])) {
+            $data['type'] = 'rent';
         }
 
         $redirectTo = $data['redirect_to'] ?? null;

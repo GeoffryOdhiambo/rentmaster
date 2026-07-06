@@ -11,15 +11,24 @@ class Payment extends Model
 {
     use BelongsToBusiness;
     use Auditable;
+    public const TYPES = [
+        'rent'    => 'Rent',
+        'deposit' => 'Deposit',
+        'refund'  => 'Refund',
+        'other'   => 'Other',
+    ];
+
     protected $fillable = [
         'business_id',
         'resident_id',
         'service_charge_id',
+        'type',
         'amount',
         'paid_on',
         'reference',
         'method',
         'notes',
+        'deductions_notes',
         'invoice_id',
         'mpesa_transaction_id',
         'reconciliation_id',

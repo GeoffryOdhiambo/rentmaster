@@ -81,6 +81,10 @@ class OccupancyController extends Controller
 
         $resident = Resident::findOrFail($data['resident_id']);
 
+        if (($resident->status ?? 'active') === 'blacklisted') {
+            return back()->withErrors(['resident_id' => 'This resident is blacklisted and cannot be assigned to a unit.']);
+        }
+
         // Free the resident's OLD unit if they are being transferred
         if ($resident->property_unit_id && $resident->property_unit_id !== $unit->id) {
             $oldUnit = PropertyUnit::find($resident->property_unit_id);

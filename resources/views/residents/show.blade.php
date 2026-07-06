@@ -6,13 +6,30 @@
 @section('page-subtitle', 'Plot ' . ($resident->plot_number ?? 'N/A') . ' - Mobile ' . ($resident->mobile_number ?? 'N/A') . ' - Alt ' . ($resident->alternative_phone ?? 'N/A'))
 
 @section('content')
+    @php
+        $statusColors = ['active'=>'background:#d1fae5;color:#065f46;','vacated'=>'background:#f1f5f9;color:#475569;','blacklisted'=>'background:#fee2e2;color:#991b1b;'];
+        $residentStatus = $resident->status ?? 'active';
+        $statusStyle = $statusColors[$residentStatus] ?? $statusColors['active'];
+    @endphp
+
+    @if($residentStatus === 'blacklisted')
+    <div style="background:#fee2e2;border:1px solid #fca5a5;border-radius:8px;padding:0.9rem 1.2rem;margin-bottom:1rem;display:flex;align-items:center;gap:0.7rem;">
+        <span style="font-size:1.2rem;">⛔</span>
+        <div>
+            <strong style="color:#991b1b;">Blacklisted Resident</strong>
+            <p style="margin:0;color:#b91c1c;font-size:0.9rem;">This resident is blacklisted and cannot be assigned to a unit.</p>
+        </div>
+    </div>
+    @endif
+
     <section class="card">
         <div class="card-header">
             <div>
                 <h2 style="margin:0;">Snapshot</h2>
                 <p class="muted">Email {{ $resident->email ?? 'N/A' }} - Mobile {{ $resident->mobile_number ?? 'N/A' }} - Alt {{ $resident->alternative_phone ?? 'N/A' }}</p>
             </div>
-            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
+                <span style="{{ $statusStyle }}padding:0.25rem 0.75rem;border-radius:999px;font-size:0.75rem;font-weight:700;text-transform:uppercase;">{{ \App\Models\Resident::STATUSES[$residentStatus] ?? ucfirst($residentStatus) }}</span>
                 <button class="btn btn-primary" type="button" id="openEditResident">Edit resident</button>
                 @if ($resident->unit)
                     <a class="btn btn-secondary" href="{{ route('invoices.create', ['property_id' => $resident->unit->property_id, 'resident_id' => $resident->id]) }}">Create invoice</a>
@@ -97,6 +114,50 @@
         </div>
     </section>
 
+    {{-- DEPOSIT SUMMARY --}}
+    @php
+        $depositExpected = (float) ($resident->deposit_amount ?? 0)
+            ?: (float) ($resident->leases()->latest()->first()?->deposit_amount ?? 0);
+        $depositPaid     = $payments->where('type', 'deposit')->sum('amount');
+        $depositRefunded = $payments->where('type', 'refund')->sum('amount');
+        $depositBalance  = $depositExpected - $depositPaid;
+    @endphp
+    @if($depositExpected > 0)
+    <section class="card" style="border-left:4px solid #0ea5e9;">
+        <div class="card-header">
+            <div>
+                <h2 style="margin:0;">Deposit</h2>
+                <p class="muted">Security deposit tracking</p>
+            </div>
+            @if($depositBalance <= 0)
+                <span style="background:#d1fae5;color:#065f46;padding:0.3rem 0.85rem;border-radius:999px;font-size:0.78rem;font-weight:700;">Fully Paid</span>
+            @else
+                <span style="background:#fef3c7;color:#92400e;padding:0.3rem 0.85rem;border-radius:999px;font-size:0.78rem;font-weight:700;">KES {{ number_format($depositBalance, 2) }} Outstanding</span>
+            @endif
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1rem;margin-top:1rem;">
+            <div class="panel" style="text-align:center;">
+                <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;color:#94a3b8;margin-bottom:0.3rem;">Expected</div>
+                <div style="font-size:1.2rem;font-weight:700;color:#0f172a;">KES {{ number_format($depositExpected, 2) }}</div>
+            </div>
+            <div class="panel" style="text-align:center;">
+                <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;color:#94a3b8;margin-bottom:0.3rem;">Received</div>
+                <div style="font-size:1.2rem;font-weight:700;color:#10b981;">KES {{ number_format($depositPaid, 2) }}</div>
+            </div>
+            <div class="panel" style="text-align:center;">
+                <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;color:#94a3b8;margin-bottom:0.3rem;">Balance</div>
+                <div style="font-size:1.2rem;font-weight:700;color:{{ $depositBalance > 0 ? '#f59e0b' : '#10b981' }};">KES {{ number_format(max(0, $depositBalance), 2) }}</div>
+            </div>
+            @if($depositRefunded > 0)
+            <div class="panel" style="text-align:center;">
+                <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;color:#94a3b8;margin-bottom:0.3rem;">Refunded</div>
+                <div style="font-size:1.2rem;font-weight:700;color:#ef4444;">KES {{ number_format($depositRefunded, 2) }}</div>
+            </div>
+            @endif
+        </div>
+    </section>
+    @endif
+
     <section class="card">
         <div class="card-header">
             <div>
@@ -113,6 +174,7 @@
                     <thead>
                         <tr>
                             <th>Date</th>
+                            <th>Type</th>
                             <th>Charge</th>
                             <th>Amount</th>
                             <th>Reference</th>
@@ -121,12 +183,64 @@
                     </thead>
                     <tbody>
                         @foreach ($payments as $payment)
+                            @php
+                                $tc2 = ['rent'=>'background:#dbeafe;color:#1e40af;','deposit'=>'background:#d1fae5;color:#065f46;','refund'=>'background:#fee2e2;color:#991b1b;','other'=>'background:#f1f5f9;color:#475569;'];
+                                $ts  = $tc2[$payment->type ?? 'rent'] ?? $tc2['other'];
+                            @endphp
                             <tr>
                                 <td data-label="Date">{{ optional($payment->paid_on)->format('d M Y') ?? '-' }}</td>
-                                <td data-label="Charge">{{ $payment->serviceCharge->name ?? '-' }}</td>
+                                <td data-label="Type"><span style="{{ $ts }}padding:0.15rem 0.5rem;border-radius:999px;font-size:0.7rem;font-weight:700;">{{ \App\Models\Payment::TYPES[$payment->type ?? 'rent'] ?? ucfirst($payment->type) }}</span></td>
+                                <td data-label="Charge">{{ $payment->serviceCharge?->name ?? '-' }}</td>
                                 <td data-label="Amount">KES {{ number_format($payment->amount, 2) }}</td>
                                 <td data-label="Reference">{{ $payment->reference ?? $payment->method ?? '-' }}</td>
-                                <td data-label="Notes">{{ $payment->notes ?? '-' }}</td>
+                                <td data-label="Notes">{{ $payment->notes ?? '-' }}{{ $payment->deductions_notes ? ' | Deductions: ' . $payment->deductions_notes : '' }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @endif
+    </section>
+    {{-- VEHICLES PANEL --}}
+    <section class="card">
+        <div class="card-header">
+            <div>
+                <h2 style="margin:0;">Registered Vehicles</h2>
+                <p class="muted">Vehicles belonging to this resident</p>
+            </div>
+            <button class="btn btn-primary" type="button" id="openAddVehicle">+ Add vehicle</button>
+        </div>
+        @if ($resident->vehicles->isEmpty())
+            <p class="empty-state">No vehicles registered.</p>
+        @else
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Plate</th>
+                            <th>Type</th>
+                            <th>Make / Model</th>
+                            <th>Color</th>
+                            <th>Year</th>
+                            <th>Notes</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($resident->vehicles as $vehicle)
+                            <tr>
+                                <td data-label="Plate"><strong>{{ $vehicle->plate_number }}</strong></td>
+                                <td data-label="Type">{{ \App\Models\ResidentVehicle::TYPES[$vehicle->vehicle_type] ?? $vehicle->vehicle_type ?? '—' }}</td>
+                                <td data-label="Make/Model">{{ $vehicle->make }} {{ $vehicle->model }}</td>
+                                <td data-label="Color">{{ $vehicle->color ?? '—' }}</td>
+                                <td data-label="Year">{{ $vehicle->year ?? '—' }}</td>
+                                <td data-label="Notes">{{ $vehicle->notes ?? '—' }}</td>
+                                <td>
+                                    <form method="POST" action="{{ route('residents.vehicles.destroy', [$resident, $vehicle]) }}" onsubmit="return confirm('Remove this vehicle?')">
+                                        @csrf @method('DELETE')
+                                        <button class="btn btn-secondary" type="submit" style="padding:0.2rem 0.6rem;font-size:0.75rem;">Remove</button>
+                                    </form>
+                                </td>
                             </tr>
                         @endforeach
                     </tbody>
@@ -245,9 +359,73 @@
                     @error('amount') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
                 </label>
 
+                <label>
+                    <span>Status</span>
+                    <select name="status">
+                        @foreach (\App\Models\Resident::STATUSES as $val => $label)
+                            <option value="{{ $val }}" {{ old('status', $resident->status ?? 'active') === $val ? 'selected' : '' }}>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                    @error('status') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+                </label>
+
                 <div class="modal-actions">
                     <button class="btn btn-secondary" type="button" data-close-edit>Cancel</button>
                     <button class="btn btn-primary" type="submit">Save changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {{-- ADD VEHICLE MODAL --}}
+    <div class="modal" id="addVehicleModal" aria-hidden="true">
+        <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="addVehicleTitle">
+            <button class="modal-close" type="button" data-close-vehicle aria-label="Close">&times;</button>
+            <h2 class="modal-title" id="addVehicleTitle">Register Vehicle</h2>
+            <form method="POST" action="{{ route('residents.vehicles.store', $resident) }}" style="display:grid;gap:0.9rem;">
+                @csrf
+                <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));">
+                    <label>
+                        <span>Plate number <span style="color:#b91c1c;">*</span></span>
+                        <input type="text" name="plate_number" required placeholder="KCB 123A">
+                    </label>
+                    <label>
+                        <span>Vehicle type</span>
+                        <select name="vehicle_type">
+                            <option value="">Select type</option>
+                            @foreach (\App\Models\ResidentVehicle::TYPES as $val => $label)
+                                <option value="{{ $val }}">{{ $label }}</option>
+                            @endforeach
+                        </select>
+                    </label>
+                </div>
+                <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));">
+                    <label>
+                        <span>Make</span>
+                        <input type="text" name="make" placeholder="Toyota">
+                    </label>
+                    <label>
+                        <span>Model</span>
+                        <input type="text" name="model" placeholder="Corolla">
+                    </label>
+                </div>
+                <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));">
+                    <label>
+                        <span>Color</span>
+                        <input type="text" name="color" placeholder="Silver">
+                    </label>
+                    <label>
+                        <span>Year</span>
+                        <input type="number" name="year" min="1950" max="{{ date('Y') + 1 }}" placeholder="{{ date('Y') }}">
+                    </label>
+                </div>
+                <label>
+                    <span>Notes</span>
+                    <textarea name="notes" rows="2" placeholder="Any additional info"></textarea>
+                </label>
+                <div class="modal-actions">
+                    <button class="btn btn-secondary" type="button" data-close-vehicle>Cancel</button>
+                    <button class="btn btn-primary" type="submit">Register vehicle</button>
                 </div>
             </form>
         </div>
@@ -272,6 +450,11 @@
 
         openEditBtn?.addEventListener('click', () => open(editModal));
         closeButtons.forEach((btn) => btn.addEventListener('click', () => close(editModal)));
+
+        const vehicleModal = document.getElementById('addVehicleModal');
+        document.getElementById('openAddVehicle')?.addEventListener('click', () => open(vehicleModal));
+        vehicleModal?.querySelectorAll('[data-close-vehicle]').forEach(btn => btn.addEventListener('click', () => close(vehicleModal)));
+        vehicleModal?.addEventListener('click', e => { if (e.target === vehicleModal) close(vehicleModal); });
 
         editModal?.addEventListener('click', (event) => {
             if (event.target === editModal) {

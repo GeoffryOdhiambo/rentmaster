@@ -75,20 +75,28 @@
                 </label>
             </div>
 
-            <label>
-                <span>Tenant rent</span>
-                <input
-                    type="number"
-                    name="amount"
-                    value="{{ old('amount') }}"
-                    step="0.01"
-                    min="0"
-                    data-tenant-rent-input
-                    placeholder="Select a unit to use its rent"
-                >
-                <small class="muted">This fills from the selected unit rent, but you can edit it for a special tenant rate.</small>
-                @error('amount') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
-            </label>
+            <div class="grid">
+                <label>
+                    <span>Monthly rent / charge</span>
+                    <input
+                        type="number"
+                        name="amount"
+                        value="{{ old('amount') }}"
+                        step="0.01"
+                        min="0"
+                        data-tenant-rent-input
+                        placeholder="Select a unit to use its rent"
+                    >
+                    <small class="muted">Fills from the selected unit rent — editable for special rates.</small>
+                    @error('amount') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+                </label>
+                <label>
+                    <span>Deposit amount</span>
+                    <input type="number" name="deposit_amount" value="{{ old('deposit_amount', 0) }}" step="0.01" min="0" placeholder="0.00">
+                    <small class="muted">Leave 0 if no deposit is required.</small>
+                    @error('deposit_amount') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+                </label>
+            </div>
 
             <label>
                 <span>Email address</span>
@@ -112,6 +120,15 @@
                 </select>
                 <small class="muted">Need a new category? <a href="{{ route('resident-categories.index') }}">Create one</a>.</small>
                 @error('resident_category_id') <span class="muted" style="color:#b91c1c;">{{ $message }}</span> @enderror
+            </label>
+
+            <label>
+                <span>Status</span>
+                <select name="status">
+                    @foreach(\App\Models\Resident::STATUSES as $val => $label)
+                        <option value="{{ $val }}" {{ old('status','active')===$val?'selected':'' }}>{{ $label }}</option>
+                    @endforeach
+                </select>
             </label>
 
             <label>

@@ -1283,6 +1283,10 @@
                             <span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-4 0v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/></svg></span>
                             <span>Staff</span>
                         </a>
+                        <a href="{{ route('vendors.index') }}" class="menu-item {{ request()->routeIs('vendors.*') ? 'active' : '' }}">
+                            <span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg></span>
+                            <span>Vendors</span>
+                        </a>
                         @endif
                         <a href="{{ route('resident-categories.index') }}" class="menu-item {{ request()->routeIs('resident-categories.*') ? 'active' : '' }}">
                             <span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v7a2 2 0 0 1-2 2h-7l-7-7V5a2 2 0 0 1 2-2h7z"></path><circle cx="7.5" cy="7.5" r="1.5"></circle></svg></span>
@@ -1405,6 +1409,10 @@
                         <a href="{{ route('reports.index') }}" class="menu-item {{ request()->routeIs('reports.*') ? 'active' : '' }}">
                             <span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"></path><path d="M7 13v4"></path><path d="M12 9v8"></path><path d="M17 6v11"></path></svg></span>
                             <span>Reports</span>
+                        </a>
+                        <a href="{{ route('expenses.index') }}" class="menu-item {{ request()->routeIs('expenses.*') ? 'active' : '' }}">
+                            <span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 1 0 0 7h5a3.5 3.5 0 1 1 0 7H6"></path></svg></span>
+                            <span>Expenses</span>
                         </a>
 
                         {{-- WORKSPACE --}}

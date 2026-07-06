@@ -23,13 +23,17 @@ class Invoice extends Model
         'balance',
         'status',
         'notes',
+        'tax_rate',
+        'tax_amount',
     ];
 
     protected $casts = [
-        'issue_date' => 'date',
-        'due_date' => 'date',
-        'total' => 'decimal:2',
-        'balance' => 'decimal:2',
+        'issue_date'  => 'date',
+        'due_date'    => 'date',
+        'total'       => 'decimal:2',
+        'balance'     => 'decimal:2',
+        'tax_rate'    => 'decimal:2',
+        'tax_amount'  => 'decimal:2',
     ];
 
     public function resident(): BelongsTo
@@ -62,20 +66,24 @@ class Invoice extends Model
      */
     public function calculateTotals(): array
     {
-        $itemsTotal = (float) $this->items()->sum('line_total');
+        $itemsTotal       = (float) $this->items()->sum('line_total');
         $adjustmentsTotal = (float) $this->adjustments()->sum('amount');
-        $total = $itemsTotal + $adjustmentsTotal;
-        $paid = (float) $this->payments()->sum('amount');
-        $balance = $total - $paid;
-        $status = $balance > 0 ? 'pending' : 'closed';
+        $subtotal         = $itemsTotal + $adjustmentsTotal;
+        $taxRate          = (float) ($this->tax_rate ?? 0);
+        $taxAmount        = round($subtotal * $taxRate / 100, 2);
+        $total            = $subtotal + $taxAmount;
+        $paid             = (float) $this->payments()->sum('amount');
+        $balance          = $total - $paid;
+        $status           = $balance > 0 ? 'pending' : 'closed';
 
         return [
-            'items_total' => $itemsTotal,
+            'items_total'       => $itemsTotal,
             'adjustments_total' => $adjustmentsTotal,
-            'paid_total' => $paid,
-            'total' => $total,
-            'balance' => $balance,
-            'status' => $status,
+            'tax_amount'        => $taxAmount,
+            'paid_total'        => $paid,
+            'total'             => $total,
+            'balance'           => $balance,
+            'status'            => $status,
         ];
     }
 
@@ -84,9 +92,10 @@ class Invoice extends Model
         $totals = $this->calculateTotals();
 
         $this->update([
-            'total' => $totals['total'],
-            'balance' => $totals['balance'],
-            'status' => $totals['status'],
+            'tax_amount' => $totals['tax_amount'],
+            'total'      => $totals['total'],
+            'balance'    => $totals['balance'],
+            'status'     => $totals['status'],
         ]);
     }
 }

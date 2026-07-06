@@ -64,7 +64,7 @@
                     <td data-label="Status" style="padding:0.9rem 1rem;">
                         <span style="background:{{ $sc['bg'] }};color:{{ $sc['color'] }};padding:0.25rem 0.65rem;border-radius:999px;font-size:0.78rem;font-weight:600;text-transform:capitalize;">{{ $slot->status }}</span>
                     </td>
-                    <td data-label="Assigned Tenant" style="padding:0.9rem 1rem;color:#334155;">{{ $slot->resident->full_name ?? '—' }}</td>
+                    <td data-label="Assigned Tenant" style="padding:0.9rem 1rem;color:#334155;">{{ $slot->resident->name ?? '—' }}</td>
                     <td data-label="Monthly Fee" style="padding:0.9rem 1rem;color:#334155;">{{ $slot->monthly_fee ? 'KES '.number_format($slot->monthly_fee,2) : '—' }}</td>
                     <td data-label="Actions" style="padding:0.9rem 1rem;">
                         <div style="display:flex;gap:0.4rem;">

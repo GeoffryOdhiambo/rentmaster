@@ -443,6 +443,60 @@
         </form>
     </section>
 
+    {{-- TAX & INVOICE SETTINGS --}}
+    <section class="panel" id="tax">
+        <div class="card-header">
+            <div>
+                <p class="eyebrow">Billing</p>
+                <h2 style="margin:0;">Tax & Invoice Settings</h2>
+                <p class="muted">Configure tax, currency, and invoice footer for your invoices.</p>
+            </div>
+        </div>
+
+        @if(session('tax_status'))
+            <div class="alert" style="margin-top:1rem;">{{ session('tax_status') }}</div>
+        @endif
+
+        <form method="POST" action="{{ route('settings.tax.update') }}" style="display:grid;gap:1rem;margin-top:1.5rem;">
+            @csrf
+
+            <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));">
+                <label>
+                    Enable Tax on Invoices
+                    <select name="tax_enabled">
+                        <option value="0" {{ old('tax_enabled', $workspace->tax_enabled ?? false) ? '' : 'selected' }}>Disabled</option>
+                        <option value="1" {{ old('tax_enabled', $workspace->tax_enabled ?? false) ? 'selected' : '' }}>Enabled</option>
+                    </select>
+                </label>
+                <label>
+                    Tax Name
+                    <input type="text" name="tax_name" value="{{ old('tax_name', $workspace->tax_name ?? 'VAT') }}" placeholder="VAT / GST / Levy">
+                </label>
+                <label>
+                    Tax Rate (%)
+                    <input type="number" name="tax_rate" value="{{ old('tax_rate', $workspace->tax_rate ?? 0) }}" min="0" max="100" step="0.01" placeholder="16.00">
+                </label>
+                <label>
+                    Tax / KRA Number
+                    <input type="text" name="tax_number" value="{{ old('tax_number', $workspace->tax_number ?? '') }}" placeholder="P051234567X">
+                </label>
+                <label>
+                    Currency Code
+                    <input type="text" name="currency" value="{{ old('currency', $workspace->currency ?? 'KES') }}" placeholder="KES" maxlength="10">
+                </label>
+            </div>
+
+            <label>
+                Invoice Footer Text
+                <textarea name="invoice_footer_text" rows="2" placeholder="Thank you for your business. Payment is due within 30 days.">{{ old('invoice_footer_text', $workspace->invoice_footer_text ?? '') }}</textarea>
+            </label>
+
+            <div>
+                <button type="submit" class="btn btn-primary">Save tax settings</button>
+            </div>
+        </form>
+    </section>
+
     <section class="panel" style="border-color: #fee2e2; background: #fff7f7;">
         <div class="card-header">
             <div>

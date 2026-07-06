@@ -14,15 +14,20 @@ class Resident extends Model
 {
     use BelongsToBusiness;
     use Auditable;
-    /**
-     * Attributes that can be mass-assigned when importing rows.
-     */
+
+    public const STATUSES = [
+        'active'      => 'Active',
+        'vacated'     => 'Vacated',
+        'blacklisted' => 'Blacklisted',
+    ];
+
     protected $fillable = [
         'business_id',
         'resident_category_id',
         'property_unit_id',
         'name',
         'amount',
+        'deposit_amount',
         'plot_number',
         'mobile_number',
         'alternative_phone',
@@ -35,11 +40,12 @@ class Resident extends Model
         'emergency_contact_name',
         'emergency_contact_phone',
         'occupation',
-        'id_number',
+        'status',
     ];
 
     protected $casts = [
-        'amount' => 'decimal:2',
+        'amount'         => 'decimal:2',
+        'deposit_amount' => 'decimal:2',
     ];
 
     public function category(): BelongsTo
@@ -65,5 +71,10 @@ class Resident extends Model
     public function leases(): HasMany
     {
         return $this->hasMany(Lease::class);
+    }
+
+    public function vehicles(): HasMany
+    {
+        return $this->hasMany(ResidentVehicle::class);
     }
 }

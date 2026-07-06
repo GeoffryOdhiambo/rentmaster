@@ -378,6 +378,16 @@
                         <span>KES {{ number_format($adjTotal, 2) }}</span>
                     </div>
                     @endif
+                    @if(($invoice->tax_rate ?? 0) > 0)
+                    <div class="totals-row">
+                        <span>Subtotal</span>
+                        <span>KES {{ number_format($itemsTotal + ($invoice->adjustments->sum('amount') ?? 0), 2) }}</span>
+                    </div>
+                    <div class="totals-row">
+                        <span>{{ $invoice->business->tax_name ?? 'Tax' }} ({{ $invoice->tax_rate }}%)</span>
+                        <span>KES {{ number_format($invoice->tax_amount, 2) }}</span>
+                    </div>
+                    @endif
                     <div class="totals-row">
                         <span>Invoice total</span>
                         <span>KES {{ number_format($invoice->total, 2) }}</span>

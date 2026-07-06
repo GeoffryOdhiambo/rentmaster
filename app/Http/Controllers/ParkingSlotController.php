@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 use App\Models\EstateProperty;
 use App\Models\ParkingSlot;
 use App\Models\Resident;
+use App\Models\PropertyUnit;
 use App\Support\BusinessContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -28,10 +29,12 @@ class ParkingSlotController extends Controller
 
     public function create(): View
     {
+        $residents = Resident::with(['unit', 'leases' => fn ($q) => $q->whereIn('status', ['active','renewed'])->with('unit')])->orderBy('name')->get();
         return view('parking.create', [
             'properties' => EstateProperty::orderBy('name')->get(),
-            'residents' => Resident::orderBy('name')->get(),
-            'navStats' => $this->navigationStats(),
+            'residents'  => $residents,
+            'residentPropertyMap' => $this->buildResidentPropertyMap($residents),
+            'navStats'   => $this->navigationStats(),
         ]);
     }
 
@@ -62,12 +65,29 @@ class ParkingSlotController extends Controller
 
     public function edit(ParkingSlot $parkingSlot): View
     {
+        $residents = Resident::with(['unit', 'leases' => fn ($q) => $q->whereIn('status', ['active','renewed'])->with('unit')])->orderBy('name')->get();
         return view('parking.edit', [
-            'slot' => $parkingSlot,
+            'slot'       => $parkingSlot,
             'properties' => EstateProperty::orderBy('name')->get(),
-            'residents' => Resident::orderBy('name')->get(),
-            'navStats' => $this->navigationStats(),
+            'residents'  => $residents,
+            'residentPropertyMap' => $this->buildResidentPropertyMap($residents),
+            'navStats'   => $this->navigationStats(),
         ]);
+    }
+
+    private function buildResidentPropertyMap($residents): array
+    {
+        $map = [];
+        foreach ($residents as $r) {
+            // Direct unit assignment
+            $propId = $r->unit?->property_id;
+            // Fallback: active/renewed lease unit
+            if (!$propId) {
+                $propId = $r->leases->first()?->unit?->property_id;
+            }
+            $map[$r->id] = $propId;
+        }
+        return $map;
     }
 
     public function update(Request $request, ParkingSlot $parkingSlot): RedirectResponse
@@ -81,6 +101,7 @@ class ParkingSlotController extends Controller
             'assigned_to_resident_id' => ['nullable', 'integer'],
             'notes' => ['nullable', 'string'],
         ]);
+        $data['status'] = !empty($data['assigned_to_resident_id']) ? 'occupied' : ($data['status'] ?? 'available');
         $parkingSlot->update($data);
         return redirect()->route('parking.index')->with('status', 'Parking slot updated.');
     }

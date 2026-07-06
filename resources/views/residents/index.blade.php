@@ -171,6 +171,11 @@
                                     <a href="{{ route('residents.show', $resident) }}" style="text-decoration:none;color:#0f172a;font-weight:600;">
                                         {{ $resident->name }}
                                     </a>
+                                    @if(($resident->status ?? 'active') === 'blacklisted')
+                                        <span style="background:#fee2e2;color:#991b1b;padding:0.1rem 0.4rem;border-radius:999px;font-size:0.65rem;font-weight:700;margin-left:0.3rem;">BLACKLISTED</span>
+                                    @elseif(($resident->status ?? 'active') === 'vacated')
+                                        <span style="background:#f1f5f9;color:#475569;padding:0.1rem 0.4rem;border-radius:999px;font-size:0.65rem;font-weight:700;margin-left:0.3rem;">VACATED</span>
+                                    @endif
                                 </td>
                                 <td data-label="Category">
                                     @if ($resident->category)

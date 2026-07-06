@@ -51,13 +51,21 @@ class Business extends Model
         'whatsapp_default_template',
         'whatsapp_default_language',
         'message_channel',
+        'tax_enabled',
+        'tax_name',
+        'tax_rate',
+        'tax_number',
+        'currency',
+        'invoice_footer_text',
     ];
 
     protected $casts = [
-        'trial_ends_at' => 'datetime',
+        'trial_ends_at'           => 'datetime',
         'onboarding_completed_at' => 'datetime',
-        'enable_sms' => 'boolean',
-        'enable_whatsapp' => 'boolean',
+        'enable_sms'              => 'boolean',
+        'enable_whatsapp'         => 'boolean',
+        'tax_enabled'             => 'boolean',
+        'tax_rate'                => 'decimal:2',
     ];
 
     public function users()

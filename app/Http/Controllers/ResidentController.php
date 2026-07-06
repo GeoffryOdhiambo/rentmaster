@@ -193,6 +193,7 @@ class ResidentController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'amount' => ['nullable', 'numeric', 'min:0'],
+            'deposit_amount' => ['nullable', 'numeric', 'min:0'],
             'plot_number' => ['nullable', 'string', 'max:100'],
             'mobile_number' => ['nullable', 'string', 'max:40'],
             'alternative_phone' => ['nullable', 'string', 'max:40'],
@@ -209,6 +210,7 @@ class ResidentController extends Controller
                     ->where('business_id', $businessId)
                     ->where('occupancy_status', PropertyUnit::STATUS_VACANT)),
             ],
+            'status' => ['nullable', Rule::in(array_keys(\App\Models\Resident::STATUSES))],
         ]);
 
         $data['amount'] = $data['amount'] ?? null;
@@ -250,7 +252,7 @@ class ResidentController extends Controller
             abort(403);
         }
 
-        $resident->load(['payments.serviceCharge', 'category', 'unit.property']);
+        $resident->load(['payments.serviceCharge', 'category', 'unit.property', 'vehicles']);
 
         $charges = ServiceCharge::query()
             ->when($business, fn ($q) => $q->where('business_id', $business->id))
@@ -287,6 +289,7 @@ class ResidentController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'amount' => ['nullable', 'numeric', 'min:0'],
+            'deposit_amount' => ['nullable', 'numeric', 'min:0'],
             'plot_number' => ['nullable', 'string', 'max:100'],
             'mobile_number' => ['nullable', 'string', 'max:40'],
             'alternative_phone' => ['nullable', 'string', 'max:40'],
@@ -310,6 +313,7 @@ class ResidentController extends Controller
                         });
                 }),
             ],
+            'status'      => ['nullable', Rule::in(array_keys(\App\Models\Resident::STATUSES))],
             'redirect_to' => ['nullable', 'string', 'max:2048'],
         ]);
 

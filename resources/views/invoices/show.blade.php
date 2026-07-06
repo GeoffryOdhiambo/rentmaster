@@ -275,7 +275,16 @@
                 <input type="hidden" name="redirect_to" value="{{ route('invoices.show', $invoice) }}">
 
                 <label>
-                    <span>Service charge</span>
+                    <span>Payment type</span>
+                    <select name="type">
+                        <option value="rent"    @selected(old('type','rent')==='rent')>Rent</option>
+                        <option value="deposit" @selected(old('type')==='deposit')>Deposit</option>
+                        <option value="refund"  @selected(old('type')==='refund')>Refund</option>
+                        <option value="other"   @selected(old('type')==='other')>Other</option>
+                    </select>
+                </label>
+                <label>
+                    <span>Service charge (optional)</span>
                     <select name="service_charge_id">
                         <option value="">No charge selected</option>
                         @foreach (($charges ?? collect()) as $charge)

@@ -19,7 +19,7 @@
         <div class="grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.25rem;">
             <label style="display:flex;flex-direction:column;gap:0.3rem;">
                 <span style="font-size:0.875rem;font-weight:500;color:#374151;">Property <span style="color:#dc2626;">*</span></span>
-                <select name="property_id" required style="border-radius:6px;border:1px solid #e2e8f0;padding:0.6rem 0.85rem;font-size:0.95rem;background:#fff;outline:none;color:#0f172a;">
+                <select name="property_id" id="parkingPropertySelect" required style="border-radius:6px;border:1px solid #e2e8f0;padding:0.6rem 0.85rem;font-size:0.95rem;background:#fff;outline:none;color:#0f172a;">
                     <option value="">Select Property</option>
                     @foreach($properties as $property)
                         <option value="{{ $property->id }}" {{ old('property_id', $slot->property_id)==$property->id?'selected':'' }}>{{ $property->name }}</option>
@@ -62,13 +62,19 @@
 
             <label style="display:flex;flex-direction:column;gap:0.3rem;">
                 <span style="font-size:0.875rem;font-weight:500;color:#374151;">Assign to Resident</span>
-                <select name="resident_id" style="border-radius:6px;border:1px solid #e2e8f0;padding:0.6rem 0.85rem;font-size:0.95rem;background:#fff;outline:none;color:#0f172a;">
+                <select name="assigned_to_resident_id" id="parkingResidentSelect" style="border-radius:6px;border:1px solid #e2e8f0;padding:0.6rem 0.85rem;font-size:0.95rem;background:#fff;outline:none;color:#0f172a;">
                     <option value="">Unassigned</option>
                     @foreach($residents as $resident)
-                        <option value="{{ $resident->id }}" {{ old('resident_id', $slot->resident_id)==$resident->id?'selected':'' }}>{{ $resident->full_name }}</option>
+                        <option value="{{ $resident->id }}"
+                            data-property-id="{{ $residentPropertyMap[$resident->id] ?? '' }}"
+                            {{ old('assigned_to_resident_id', $slot->assigned_to_resident_id)==$resident->id?'selected':'' }}
+                            hidden>
+                            {{ $resident->name }}
+                        </option>
                     @endforeach
                 </select>
-                @error('resident_id')<span style="color:#dc2626;font-size:0.8rem;">{{ $message }}</span>@enderror
+                <small class="muted">Select a property above to see residents in it.</small>
+                @error('assigned_to_resident_id')<span style="color:#dc2626;font-size:0.8rem;">{{ $message }}</span>@enderror
             </label>
         </div>
 
@@ -88,3 +94,36 @@
 </section>
 
 @endsection
+
+@push('scripts')
+<script>
+    (function () {
+        const propSelect     = document.getElementById('parkingPropertySelect');
+        const residentSelect = document.getElementById('parkingResidentSelect');
+        if (!propSelect || !residentSelect) return;
+
+        function filterResidents() {
+            const selectedProp = propSelect.value;
+            const options      = residentSelect.querySelectorAll('option[data-property-id]');
+            let visibleCount   = 0;
+
+            options.forEach(opt => {
+                const match = selectedProp && opt.dataset.propertyId === selectedProp;
+                opt.hidden = !match;
+                if (match) visibleCount++;
+            });
+
+            residentSelect.options[0].textContent = visibleCount
+                ? 'Unassigned'
+                : (selectedProp ? 'No residents in this property' : 'Unassigned');
+
+            // If current selection is now hidden, reset to unassigned
+            const current = residentSelect.selectedOptions[0];
+            if (current && current.hidden) residentSelect.value = '';
+        }
+
+        propSelect.addEventListener('change', filterResidents);
+        filterResidents(); // run on load to show correct residents for saved property
+    })();
+</script>
+@endpush

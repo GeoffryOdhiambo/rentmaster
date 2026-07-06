@@ -258,17 +258,24 @@ class InvoiceController extends Controller
             $singleServiceChargeId = (int) $uniqueChargeIds->first();
         }
 
+        $business      = $resident->business ?? \App\Models\Business::find($businessId);
+        $taxRate       = ($business?->tax_enabled && $business?->tax_rate > 0) ? (float) $business->tax_rate : 0.0;
+        $taxAmount     = round($totals * $taxRate / 100, 2);
+        $grandTotal    = $totals + $taxAmount;
+
         $invoice = Invoice::create([
-            'business_id' => $businessId,
-            'resident_id' => $data['resident_id'],
+            'business_id'       => $businessId,
+            'resident_id'       => $data['resident_id'],
             'service_charge_id' => $singleServiceChargeId,
-            'number' => $data['number'],
-            'issue_date' => $issueDate,
-            'due_date' => $data['due_date'] ?? null,
-            'total' => $totals,
-            'balance' => $totals,
-            'status' => $totals > 0 ? 'pending' : 'closed',
-            'notes' => $data['notes'] ?? null,
+            'number'            => $data['number'],
+            'issue_date'        => $issueDate,
+            'due_date'          => $data['due_date'] ?? null,
+            'tax_rate'          => $taxRate,
+            'tax_amount'        => $taxAmount,
+            'total'             => $grandTotal,
+            'balance'           => $grandTotal,
+            'status'            => $grandTotal > 0 ? 'pending' : 'closed',
+            'notes'             => $data['notes'] ?? null,
         ]);
 
         $invoice->items()->createMany($lineItems->map(fn ($item) => ['business_id' => $businessId] + $item)->all());
@@ -321,7 +328,7 @@ class InvoiceController extends Controller
 
     public function print(Invoice $invoice): View
     {
-        $invoice->load(['resident', 'items.serviceCharge', 'adjustments']);
+        $invoice->load(['resident', 'items.serviceCharge', 'adjustments', 'business', 'payments']);
 
         return view('invoices.print', [
             'invoice' => $invoice,

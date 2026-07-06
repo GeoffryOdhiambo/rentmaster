@@ -155,6 +155,7 @@ Route::middleware(['auth', 'set-business', 'tenant', 'tenant-user'])->group(func
     Route::post('/settings/communications', [SettingsCommunicationsController::class, 'update'])
         ->middleware('capability:communications,manage')
         ->name('settings.communications.update');
+    Route::post('/settings/tax', [\App\Http\Controllers\SettingsTaxController::class, 'update'])->name('settings.tax.update');
 
     Route::middleware(['subscription', 'onboarding'])->group(function () {
         Route::get('/onboarding', [OnboardingController::class, 'start'])->name('onboarding.start');
@@ -479,6 +480,24 @@ Route::middleware(['auth', 'set-business', 'tenant', 'tenant-user'])->group(func
         Route::put('/maintenance/services/{scheduledService}', [ScheduledServiceController::class, 'update'])->name('maintenance.services.update');
         Route::delete('/maintenance/services/{scheduledService}', [ScheduledServiceController::class, 'destroy'])->name('maintenance.services.destroy');
         Route::post('/maintenance/services/{scheduledService}/complete', [ScheduledServiceController::class, 'complete'])->name('maintenance.services.complete');
+
+        // Income & Expense Ledger
+        Route::get('/expenses', [\App\Http\Controllers\ExpenseController::class, 'index'])->name('expenses.index');
+        Route::post('/expenses', [\App\Http\Controllers\ExpenseController::class, 'store'])->name('expenses.store');
+        Route::delete('/expenses/{entry}', [\App\Http\Controllers\ExpenseController::class, 'destroy'])->name('expenses.destroy');
+
+        // Resident Vehicles (nested under residents)
+        Route::post('/residents/{resident}/vehicles', [\App\Http\Controllers\ResidentVehicleController::class, 'store'])->name('residents.vehicles.store');
+        Route::delete('/residents/{resident}/vehicles/{vehicle}', [\App\Http\Controllers\ResidentVehicleController::class, 'destroy'])->name('residents.vehicles.destroy');
+
+        // Vendor / Contractor management
+        Route::get('/vendors', [\App\Http\Controllers\VendorContractorController::class, 'index'])->name('vendors.index');
+        Route::get('/vendors/create', [\App\Http\Controllers\VendorContractorController::class, 'create'])->name('vendors.create');
+        Route::post('/vendors', [\App\Http\Controllers\VendorContractorController::class, 'store'])->name('vendors.store');
+        Route::get('/vendors/{vendor}', [\App\Http\Controllers\VendorContractorController::class, 'show'])->name('vendors.show');
+        Route::get('/vendors/{vendor}/edit', [\App\Http\Controllers\VendorContractorController::class, 'edit'])->name('vendors.edit');
+        Route::put('/vendors/{vendor}', [\App\Http\Controllers\VendorContractorController::class, 'update'])->name('vendors.update');
+        Route::delete('/vendors/{vendor}', [\App\Http\Controllers\VendorContractorController::class, 'destroy'])->name('vendors.destroy');
 
         Route::get('/users', [BusinessUserController::class, 'index'])
             ->middleware('capability:users,view|manage')

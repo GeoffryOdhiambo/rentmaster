@@ -47,7 +47,16 @@
                     @enderror
                 </label>
                 <label>
-                    <span>Charge</span>
+                    <span>Payment type</span>
+                    <select name="type" id="paymentType">
+                        <option value="rent"    @selected(old('type','rent')==='rent')>Rent</option>
+                        <option value="deposit" @selected(old('type')==='deposit')>Deposit</option>
+                        <option value="refund"  @selected(old('type')==='refund')>Refund</option>
+                        <option value="other"   @selected(old('type')==='other')>Other</option>
+                    </select>
+                </label>
+                <label>
+                    <span>Charge (optional)</span>
                     <select name="service_charge_id" id="chargeSelect">
                         <option value="">No charge selected</option>
                         @foreach ($charges as $charge)
@@ -104,6 +113,11 @@
                         <span class="muted" style="color:#b91c1c;">{{ $message }}</span>
                     @enderror
                 </label>
+                <label id="deductionsRow" style="display:none;">
+                    <span>Deductions breakdown (for refund)</span>
+                    <textarea name="deductions_notes" placeholder="e.g. Damage KES 2,000 | Unpaid rent KES 5,000">{{ old('deductions_notes') }}</textarea>
+                    <small class="muted">List what was deducted from the deposit before refunding.</small>
+                </label>
                 <label>
                     <span>Notes</span>
                     <textarea name="notes" placeholder="Optional comments">{{ old('notes') }}</textarea>
@@ -129,6 +143,7 @@
                             <tr>
                                 <th>Date</th>
                                 <th>Resident</th>
+                                <th>Type</th>
                                 <th>Charge</th>
                                 <th>Amount</th>
                                 <th>Reference / Invoice</th>
@@ -139,6 +154,20 @@
                                 <tr>
                                     <td data-label="Date">{{ optional($payment->paid_on)->format('d M Y') ?? '-' }}</td>
                                     <td data-label="Resident">{{ $payment->resident->name }}</td>
+                                    <td data-label="Type">
+                                        @php
+                                            $typeColors = [
+                                                'rent'    => 'background:#dbeafe;color:#1e40af;',
+                                                'deposit' => 'background:#d1fae5;color:#065f46;',
+                                                'refund'  => 'background:#fee2e2;color:#991b1b;',
+                                                'other'   => 'background:#f1f5f9;color:#475569;',
+                                            ];
+                                            $tc = $typeColors[$payment->type ?? 'rent'] ?? $typeColors['other'];
+                                        @endphp
+                                        <span style="{{ $tc }}padding:0.18rem 0.55rem;border-radius:999px;font-size:0.72rem;font-weight:700;text-transform:capitalize;">
+                                            {{ \App\Models\Payment::TYPES[$payment->type ?? 'rent'] ?? ucfirst($payment->type) }}
+                                        </span>
+                                    </td>
                                     <td data-label="Charge">{{ $payment->serviceCharge?->name ?? '—' }}</td>
                                     <td data-label="Amount">KES {{ number_format($payment->amount, 2) }}</td>
                                     <td data-label="Reference">
@@ -201,6 +230,17 @@
                 amountInput.value = option.dataset.amount;
             }
         });
+
+        // Show deductions field only for refund type
+        const paymentTypeSelect = document.getElementById('paymentType');
+        const deductionsRow     = document.getElementById('deductionsRow');
+        const toggleDeductions  = () => {
+            if (deductionsRow) {
+                deductionsRow.style.display = paymentTypeSelect?.value === 'refund' ? '' : 'none';
+            }
+        };
+        paymentTypeSelect?.addEventListener('change', toggleDeductions);
+        toggleDeductions();
 
         function openPaymentsImportModal() {
             paymentsImportModal?.classList.add('open');
