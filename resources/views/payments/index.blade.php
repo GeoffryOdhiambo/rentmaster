@@ -48,8 +48,8 @@
                 </label>
                 <label>
                     <span>Charge</span>
-                    <select name="service_charge_id" id="chargeSelect" required>
-                        <option value="">Choose fee...</option>
+                    <select name="service_charge_id" id="chargeSelect">
+                        <option value="">No charge selected</option>
                         @foreach ($charges as $charge)
                             <option value="{{ $charge->id }}" data-amount="{{ $charge->amount }}" @selected(old('service_charge_id') == $charge->id)>
                                 {{ $charge->name }} (KES {{ number_format($charge->amount, 2) }})
@@ -139,7 +139,7 @@
                                 <tr>
                                     <td data-label="Date">{{ optional($payment->paid_on)->format('d M Y') ?? '-' }}</td>
                                     <td data-label="Resident">{{ $payment->resident->name }}</td>
-                                    <td data-label="Charge">{{ $payment->serviceCharge->name }}</td>
+                                    <td data-label="Charge">{{ $payment->serviceCharge?->name ?? '—' }}</td>
                                     <td data-label="Amount">KES {{ number_format($payment->amount, 2) }}</td>
                                     <td data-label="Reference">
                                         @if ($payment->reference)

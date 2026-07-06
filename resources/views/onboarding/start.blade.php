@@ -9,7 +9,6 @@
     <section class="card">
         <div class="card-header">
             <div>
-                <h2 style="margin:0;">Step 1 of 4</h2>
                 <p class="muted">Tell us what kind of estate you manage.</p>
             </div>
         </div>

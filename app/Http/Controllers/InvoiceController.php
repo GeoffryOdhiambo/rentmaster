@@ -7,6 +7,7 @@ use App\Models\InvoiceItem;
 use App\Models\EstateProperty;
 use App\Models\Resident;
 use App\Models\ServiceCharge;
+use App\Models\UtilityReading;
 use App\Support\BusinessContext;
 use App\Support\CommunicationService;
 use App\Support\Billing\ServiceChargeInvoiceGenerator;
@@ -134,9 +135,24 @@ class InvoiceController extends Controller
             ->orderBy('name')
             ->get();
 
+        // Load unbilled utility readings grouped by unit_id for the create form preview
+        $pendingUtilities = UtilityReading::where('business_id', $business->id)
+            ->where('billed', false)
+            ->orderBy('reading_date')
+            ->get()
+            ->groupBy('unit_id')
+            ->map(fn ($group) => $group->map(fn ($r) => [
+                'utility_type'   => $r->utility_type,
+                'reading_date'   => $r->reading_date,
+                'units_consumed' => $r->units_consumed,
+                'rate_per_unit'  => $r->rate_per_unit,
+                'amount'         => $r->amount,
+            ])->values());
+
         return view('invoices.create', [
             'residents' => $residents,
             'charges' => $charges,
+            'pendingUtilities' => $pendingUtilities,
             'chargeOptions' => $charges
                 ->map(fn ($charge) => [
                     'id' => $charge->id,
@@ -256,6 +272,32 @@ class InvoiceController extends Controller
         ]);
 
         $invoice->items()->createMany($lineItems->map(fn ($item) => ['business_id' => $businessId] + $item)->all());
+
+        // Attach any unbilled utility readings for this resident's unit
+        $unitId = $resident->unit?->id
+            ?? $resident->leases()->whereIn('status', ['active', 'renewed'])->latest('start_date')->value('unit_id');
+
+        if ($unitId) {
+            $utilityReadings = UtilityReading::where('unit_id', $unitId)
+                ->where('billed', false)
+                ->orderBy('reading_date')
+                ->get();
+
+            foreach ($utilityReadings as $reading) {
+                $invoice->items()->create([
+                    'business_id'      => $businessId,
+                    'service_charge_id' => null,
+                    'description'      => ucfirst($reading->utility_type) . ' - ' . \Carbon\Carbon::parse($reading->reading_date)->format('d M Y')
+                                       . ' (' . number_format($reading->units_consumed, 2) . ' units @ KES ' . number_format($reading->rate_per_unit, 2) . ')',
+                    'quantity'         => 1,
+                    'unit_price'       => $reading->amount,
+                    'line_total'       => $reading->amount,
+                ]);
+
+                $reading->update(['billed' => true, 'invoice_id' => $invoice->id]);
+            }
+        }
+
         $invoice->syncTotals();
 
         return redirect()

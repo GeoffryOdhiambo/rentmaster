@@ -276,8 +276,8 @@
 
                 <label>
                     <span>Service charge</span>
-                    <select name="service_charge_id" required>
-                        <option value="">Select charge</option>
+                    <select name="service_charge_id">
+                        <option value="">No charge selected</option>
                         @foreach (($charges ?? collect()) as $charge)
                             <option value="{{ $charge->id }}" {{ (string) old('service_charge_id', $defaultChargeId) === (string) $charge->id ? 'selected' : '' }}>
                                 {{ $charge->name }}

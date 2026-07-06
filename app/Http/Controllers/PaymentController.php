@@ -79,7 +79,7 @@ class PaymentController extends Controller
                 Rule::exists('residents', 'id')->where(fn ($query) => $query->where('business_id', $businessId)),
             ],
             'service_charge_id' => [
-                'required',
+                'nullable',
                 Rule::exists('service_charges', 'id')->where(fn ($query) => $query->where('business_id', $businessId)),
             ],
             'amount' => ['required', 'numeric', 'min:0'],

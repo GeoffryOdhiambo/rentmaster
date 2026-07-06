@@ -30,6 +30,23 @@
             </div>
         @enderror
 
+        @php $unlinkedCharges = $charges->whereNull('property_id'); @endphp
+        @if($unlinkedCharges->count() > 0)
+        <div style="margin-top:1rem;padding:0.9rem 1.1rem;border-radius:6px;background:#fffbeb;border-left:4px solid #f59e0b;display:flex;gap:0.75rem;align-items:flex-start;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:1px;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <div style="font-size:0.85rem;color:#92400e;">
+                <strong>{{ $unlinkedCharges->count() }} service charge{{ $unlinkedCharges->count() > 1 ? 's are' : ' is' }} not linked to any property</strong>
+                — when invoices are auto-generated this charge will apply to <em>all residents</em> in your account.
+                Please edit each charge below and assign it to the correct property, or confirm it is intentionally global.
+                <div style="margin-top:0.4rem;display:flex;flex-wrap:wrap;gap:0.3rem;">
+                    @foreach($unlinkedCharges as $uc)
+                    <span style="background:#fef3c7;padding:0.15rem 0.5rem;border-radius:4px;font-size:0.78rem;">{{ $uc->name }}</span>
+                    @endforeach
+                </div>
+            </div>
+        </div>
+        @endif
+
         <div class="charge-table-wrap" aria-label="Service charge list">
             <table class="charge-table">
                 <thead>

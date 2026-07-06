@@ -32,6 +32,7 @@ return Application::configure(basePath: dirname(__DIR__))
         \App\Console\Commands\ApplyInvoicePenalties::class,
         \App\Console\Commands\GenerateSubscriptionInvoices::class,
         \App\Console\Commands\QueryMpesaStkTransactions::class,
+        \App\Console\Commands\ExpireOverdueLeases::class,
     ])
     ->withSchedule(function (Schedule $schedule): void {
         $schedule->command('subscriptions:generate')
@@ -51,6 +52,10 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $schedule->command('invoices:send-reminders --overdue-only --days=0')
             ->dailyAt(env('ARREARS_REMINDER_TIME', '09:30'))
+            ->withoutOverlapping();
+
+        $schedule->command('leases:expire-overdue')
+            ->dailyAt('00:05')
             ->withoutOverlapping();
     })
     ->withMiddleware(function (Middleware $middleware): void {

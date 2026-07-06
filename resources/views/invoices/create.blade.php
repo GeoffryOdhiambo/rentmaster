@@ -42,6 +42,7 @@
                                 data-property-id="{{ $resident->unit?->property_id }}"
                                 data-property-name="{{ $resident->unit?->property?->name }}"
                                 data-unit-number="{{ $resident->unit?->unit_number }}"
+                                data-unit-id="{{ $resident->unit?->id }}"
                                 data-rent-amount="{{ $resident->amount ?: $resident->unit?->rent_amount }}"
                                 @selected((string) $oldResidentId === (string) $resident->id)
                             >
@@ -69,6 +70,14 @@
                 <span>Notes (optional)</span>
                 <input type="text" name="notes" value="{{ old('notes') }}" placeholder="Instructions for the resident">
             </label>
+
+            {{-- Pending utility readings notice --}}
+            @if(($pendingUtilities ?? collect())->isNotEmpty())
+            <div id="utilityNotice" style="display:none;background:#eff6ff;border:1px solid #bfdbfe;border-radius:6px;padding:0.85rem 1rem;font-size:0.83rem;color:#1e40af;">
+                <strong>Pending utility readings will be added automatically:</strong>
+                <ul id="utilityList" style="margin:0.4rem 0 0;padding-left:1.25rem;line-height:1.8;"></ul>
+            </div>
+            @endif
 
             <h3>Invoice items</h3>
             <div class="panel" id="itemsContainer" style="background:#fafafa;border:2px dashed #e2e8f0;">
@@ -280,6 +289,29 @@
             }
         });
         residentSelect?.addEventListener('change', loadDefaultLines);
+
+        // Show pending utility readings for the selected resident's unit
+        const pendingUtilities = @json($pendingUtilities ?? []);
+
+        const utilityNotice = document.getElementById('utilityNotice');
+        const utilityList   = document.getElementById('utilityList');
+
+        const updateUtilityNotice = () => {
+            if (!utilityNotice || !utilityList) return;
+            const unitId = residentSelect?.selectedOptions?.[0]?.dataset.unitId || '';
+            const readings = unitId && pendingUtilities[unitId] ? pendingUtilities[unitId] : [];
+            if (readings.length === 0) {
+                utilityNotice.style.display = 'none';
+                return;
+            }
+            utilityList.innerHTML = readings.map(r =>
+                `<li>${r.utility_type.charAt(0).toUpperCase() + r.utility_type.slice(1)} — ${r.reading_date} (${parseFloat(r.units_consumed).toFixed(2)} units × KES ${parseFloat(r.rate_per_unit).toFixed(2)}) = <strong>KES ${parseFloat(r.amount).toFixed(2)}</strong></li>`
+            ).join('');
+            utilityNotice.style.display = 'block';
+        };
+
+        residentSelect?.addEventListener('change', updateUtilityNotice);
+        updateUtilityNotice();
 
         const existing = @json(old('items', []));
         if (residentSelect?.value) {

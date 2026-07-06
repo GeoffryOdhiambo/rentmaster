@@ -99,16 +99,24 @@ class ResidentController extends Controller
             default    => null,
         };
 
+        // Count residents with no unit and no active/renewed lease (floating records)
+        $unlinkedResidentsCount = Resident::query()
+            ->when($business, fn ($q) => $q->where('business_id', $business->id))
+            ->whereNull('property_unit_id')
+            ->whereDoesntHave('leases', fn ($q) => $q->whereIn('status', ['active', 'renewed']))
+            ->count();
+
         return view('residents.index', [
-            'managementMode'     => $managementMode,
-            'residents'          => $residents,
-            'search'             => $search,
-            'selectedCategoryId' => $selectedCategoryId,
-            'selectedPropertyId' => $selectedPropertyId,
-            'selectedUnitId'     => $selectedUnitId,
-            'personType'         => $personType,
-            'pageLabel'          => $pageLabel,
-            'navStats'           => $this->navigationStats(),
+            'managementMode'          => $managementMode,
+            'residents'               => $residents,
+            'search'                  => $search,
+            'selectedCategoryId'      => $selectedCategoryId,
+            'selectedPropertyId'      => $selectedPropertyId,
+            'selectedUnitId'          => $selectedUnitId,
+            'personType'              => $personType,
+            'pageLabel'               => $pageLabel,
+            'unlinkedResidentsCount'  => $unlinkedResidentsCount,
+            'navStats'                => $this->navigationStats(),
             'categories'         => ResidentCategory::query()
                 ->when($business, fn ($query) => $query->where('business_id', $business->id))
                 ->orderBy('name')

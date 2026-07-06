@@ -1,10 +1,12 @@
 <?php
 namespace App\Http\Controllers;
 
+use App\Models\AuditLog;
 use App\Models\EstateProperty;
 use App\Models\Lease;
 use App\Models\PropertyUnit;
 use App\Models\Resident;
+use App\Support\BusinessContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -13,10 +15,13 @@ class OccupancyController extends Controller
 {
     public function index(): View
     {
+        $business   = BusinessContext::get();
         $properties = EstateProperty::with([
             'units.resident',
             'units.leases' => fn ($q) => $q->whereIn('status', ['active', 'renewed'])->with('resident')->latest('start_date')->limit(1),
-        ])->orderBy('name')->get();
+        ])
+        ->when($business, fn ($q) => $q->where('business_id', $business->id))
+        ->orderBy('name')->get();
 
         $allUnits = $properties->flatMap->units;
         $stats = [
@@ -157,7 +162,31 @@ class OccupancyController extends Controller
 
         // Terminate active lease
         if ($activeLease) {
+            $oldLeaseStatus = $activeLease->status;
             $activeLease->update(['status' => 'terminated', 'end_date' => $data['move_out_date']]);
+
+            // Audit trail for lease termination via Occupancy Board
+            AuditLog::create([
+                'business_id'     => $unit->property?->business_id,
+                'actor_user_id'   => auth()->id(),
+                'action'          => 'lease.terminated_via_occupancy_board',
+                'auditable_type'  => Lease::class,
+                'auditable_id'    => $activeLease->id,
+                'old_values'      => ['status' => $oldLeaseStatus, 'end_date' => $activeLease->getOriginal('end_date')],
+                'new_values'      => ['status' => 'terminated', 'end_date' => $data['move_out_date']],
+                'meta'            => [
+                    'unit_id'        => $unit->id,
+                    'unit_number'    => $unit->unit_number,
+                    'resident_name'  => $residentName,
+                    'notes'          => $data['notes'] ?? null,
+                    'move_out_date'  => $data['move_out_date'],
+                ],
+                'route'           => request()->route()?->getName(),
+                'method'          => request()->method(),
+                'url'             => request()->fullUrl(),
+                'ip'              => request()->ip(),
+                'user_agent'      => request()->userAgent(),
+            ]);
         }
 
         $unit->update(['occupancy_status' => PropertyUnit::STATUS_VACANT]);

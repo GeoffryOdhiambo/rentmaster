@@ -36,6 +36,17 @@
             </div>
         </div>
 
+        @if(($unlinkedResidentsCount ?? 0) > 0)
+        <div style="margin:0.75rem 0 0;padding:0.85rem 1.1rem;border-radius:6px;background:#fffbeb;border-left:4px solid #f59e0b;display:flex;gap:0.75rem;align-items:flex-start;">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:1px;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <div style="font-size:0.83rem;color:#92400e;">
+                <strong>{{ $unlinkedResidentsCount }} {{ $unlinkedResidentsCount === 1 ? 'resident has' : 'residents have' }} no unit or active lease assigned.</strong>
+                They will still receive any service charge invoices that have no property filter.
+                Use the search or filter below to find them, then assign them to a unit or create a lease.
+            </div>
+        </div>
+        @endif
+
         @php
             $isResidentView = ($personType ?? null) === 'resident' || ($managementMode ?? 'hybrid') === 'estate';
             $isTenantView   = ($personType ?? null) === 'tenant'   || ($managementMode ?? 'hybrid') === 'rental';
