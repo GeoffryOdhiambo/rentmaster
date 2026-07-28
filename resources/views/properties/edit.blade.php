@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Edit property - EstateAdmin')
+@section('title', 'Edit property - RentalMaster')
 @section('page-breadcrumb', 'Property Management / Properties / Edit')
 @section('page-title', 'Edit property')
 @section('page-subtitle', 'Update property details and keep unit records organized.')

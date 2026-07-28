@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Arrears aging - EstateAdmin')
+@section('title', 'Arrears aging - RentalMaster')
 @section('page-breadcrumb', 'Reports / Arrears')
 @section('page-title', 'Arrears aging')
 @section('page-subtitle', 'See outstanding balances grouped by overdue period.')

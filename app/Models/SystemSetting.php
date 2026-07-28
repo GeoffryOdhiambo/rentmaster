@@ -23,7 +23,7 @@ class SystemSetting extends Model
     public static function current(): self
     {
         return static::query()->firstOrCreate([], [
-            'site_name' => 'EstateAdmin',
+            'site_name' => 'RentalMaster',
         ]);
     }
 

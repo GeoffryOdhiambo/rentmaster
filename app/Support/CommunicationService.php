@@ -199,7 +199,7 @@ class CommunicationService
 
         $subject = trim((string) ($meta['subject'] ?? ''));
         if ($subject === '') {
-            $subject = trim((string) ($business->name ?? config('app.name', 'EstateAdmin'))) . ' notice';
+            $subject = trim((string) ($business->name ?? config('app.name', 'RentalMaster'))) . ' notice';
         }
 
         try {

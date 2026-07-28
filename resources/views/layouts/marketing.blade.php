@@ -1,7 +1,7 @@
 @php
     /** @var \App\Support\SystemSettings $systemSettings */
     $systemSettings = \App\Support\SystemSettings::get();
-    $siteName = $systemSettings->site_name ?? 'EstateAdmin';
+    $siteName = $systemSettings->site_name ?? 'RentalMaster';
     $defaultTitle = $siteName . ' — Estate management system';
     $title = trim((string) ($siteName ? $siteName . ' — ' : '') . trim((string) $__env->yieldContent('meta_title')));
     if ($title === ($siteName ? $siteName . ' — ' : '')) {
@@ -10,7 +10,7 @@
 
     $description = trim((string) $__env->yieldContent('meta_description'));
     if ($description === '') {
-        $description = 'EstateAdmin is an estate management system for gated communities: service charge management, billing, invoicing, payments, and reporting in one workspace.';
+        $description = 'RentalMaster is an estate management system for gated communities: service charge management, billing, invoicing, payments, and reporting in one workspace.';
     }
 
     $keywords = trim((string) $__env->yieldContent('meta_keywords'));
@@ -156,8 +156,8 @@
         <div>
             <h3 class="text-sm font-semibold text-white">Support</h3>
             <ul class="mt-3 space-y-2 text-sm text-white/70">
-                <li><a class="hover:text-white" href="https://estateadmin.co.ke/docs" target="_blank" rel="noopener">Docs</a></li>
-                <li><a class="hover:text-white" href="mailto:hello@estateadmin.test">hello@estateadmin.test</a></li>
+                <li><a class="hover:text-white" href="https://rentalmaster.co.ke/docs" target="_blank" rel="noopener">Docs</a></li>
+                <li><a class="hover:text-white" href="mailto:hello@rentalmaster.test">hello@rentalmaster.test</a></li>
                 <li><a class="hover:text-white" href="tel:+254725345345">+254 725 345 345</a></li>
                 <li><a class="hover:text-white" href="{{ route('landing') }}#trial">Start trial</a></li>
             </ul>

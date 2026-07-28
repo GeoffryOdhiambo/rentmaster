@@ -5,8 +5,10 @@ namespace App\Support\Billing;
 use App\Models\Business;
 use App\Models\Plan;
 use App\Models\SubscriptionInvoice;
+use App\Support\Zivo\ZivoPayClient;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
+use RuntimeException;
 
 class SubscriptionInvoiceService
 {
@@ -21,7 +23,7 @@ class SubscriptionInvoiceService
             $periodEnd = $issuedOn->copy()->endOfMonth()->toDateString();
             $amount = (float) $plan->price_kes;
 
-            return SubscriptionInvoice::create([
+            $invoice = SubscriptionInvoice::create([
                 'business_id' => $business->id,
                 'plan_id' => $plan->id,
                 'number' => $number,
@@ -38,7 +40,41 @@ class SubscriptionInvoiceService
                     'plan_slug' => $plan->slug,
                 ],
             ]);
+
+            $this->syncToZivo($invoice, $business, $plan);
+
+            return $invoice;
         });
+    }
+
+    public function syncToZivo(SubscriptionInvoice $invoice, Business $business, Plan $plan): SubscriptionInvoice
+    {
+        $externalId = 'BIZ' . $business->id . '-' . $invoice->number;
+
+        $response = ZivoPayClient::createInvoice(
+            customerName: (string) $business->name,
+            phone: (string) $business->phone,
+            items: [[
+                'description' => 'Subscription - ' . $plan->name,
+                'quantity' => 1,
+                'unit_price' => (float) $invoice->amount,
+            ]],
+            externalId: $externalId,
+        );
+
+        if (($response['status'] ?? null) !== 'success') {
+            throw new RuntimeException('Failed to create ZivoPay invoice for business #' . $business->id . ': ' . ($response['message'] ?? 'unknown error'));
+        }
+
+        $data = $response['data'] ?? [];
+
+        $invoice->update([
+            'zivo_invoice_number' => $data['invoice_number'] ?? null,
+            'zivo_public_url' => $data['public_url'] ?? null,
+            'zivo_external_id' => $externalId,
+        ]);
+
+        return $invoice;
     }
 
     protected function nextNumber(int $businessId, Carbon $issuedOn): string

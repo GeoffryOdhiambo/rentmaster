@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Reports - EstateAdmin')
+@section('title', 'Reports - RentalMaster')
 @section('page-breadcrumb', 'Home / Reports')
 @section('page-title', 'Reports workspace')
 @section('page-subtitle', 'Jump into ledger snapshots or invoice insights.')

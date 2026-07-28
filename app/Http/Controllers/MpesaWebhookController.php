@@ -9,9 +9,7 @@ use App\Models\Payment;
 use App\Models\Reconciliation;
 use App\Models\Resident;
 use App\Models\ServiceCharge;
-use App\Models\SubscriptionInvoice;
 use App\Support\BusinessContext;
-use App\Support\Billing\SubscriptionPaymentService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -76,30 +74,6 @@ class MpesaWebhookController extends Controller
                 'ResultCode' => 0,
                 'ResultDesc' => 'Accepted',
             ]);
-        }
-
-        if ($business && $billRef) {
-            $subscriptionInvoice = SubscriptionInvoice::query()
-                ->withoutGlobalScopes()
-                ->where('business_id', $business->id)
-                ->where('number', $billRef)
-                ->first();
-
-            if ($subscriptionInvoice) {
-                app(SubscriptionPaymentService::class)->recordPayment(
-                    invoice: $subscriptionInvoice,
-                    amount: $amount,
-                    reference: $transId,
-                    method: 'M-Pesa C2B',
-                    paidOn: $transactionDate ?? now(),
-                    mpesaTransaction: $tx,
-                );
-
-                return response()->json([
-                    'ResultCode' => 0,
-                    'ResultDesc' => 'Accepted',
-                ]);
-            }
         }
 
         if (! $business) {

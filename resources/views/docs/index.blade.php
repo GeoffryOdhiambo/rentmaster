@@ -1,15 +1,15 @@
 @extends('layouts.app')
 
-@section('title', 'Docs - EstateAdmin')
+@section('title', 'Docs - RentalMaster')
 @section('page-breadcrumb', 'Home / Docs')
-@section('page-title', 'EstateAdmin guide')
+@section('page-title', 'RentalMaster guide')
 @section('page-subtitle', 'How residents, billing, collections, and reports flow together in one workspace.')
 
 @section('hero')
     <section class="hero">
         <div>
             <p class="eyebrow">Documentation</p>
-            <h2 style="margin:0;font-size:2rem;">How EstateAdmin works end to end</h2>
+            <h2 style="margin:0;font-size:2rem;">How RentalMaster works end to end</h2>
             <p>Use this guide to understand the monthly billing cycle, where data lives, and what each menu item controls.</p>
             <div class="hero-tags">
                 <span class="tag">Setup</span>

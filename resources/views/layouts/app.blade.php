@@ -6,7 +6,7 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>@yield('title', $systemSettings->site_name ?? 'EstateAdmin')</title>
+        <title>@yield('title', $systemSettings->site_name ?? 'RentalMaster')</title>
         @if ($systemSettings->favicon_url)
             <link rel="icon" type="image/png" href="{{ $systemSettings->favicon_url }}">
         @else
@@ -1118,7 +1118,7 @@
         @php
             $navStats = $navStats ?? ['properties' => 0, 'units' => 0, 'residents' => 0, 'charges' => 0, 'invoices' => 0, 'payments' => 0, 'categories' => 0, 'reports' => 0, 'reconciliation' => 0];
             $workspace = $currentBusiness ?? auth()->user()?->business;
-            $managementMode = $workspace?->management_mode ?? 'hybrid';
+            $managementMode = $workspace?->management_mode ?? 'rental';
             $isRental  = $managementMode === 'rental';
             $isEstate  = $managementMode === 'estate';
             $isHybrid  = $managementMode === 'hybrid';
@@ -1146,10 +1146,10 @@
                     @if ($systemSettings->logo_url)
                         <img src="{{ $systemSettings->logo_url }}" alt="{{ $systemSettings->site_name }}">
                     @else
-                        <span class="brand-mark" aria-hidden="true">{{ strtoupper(substr($systemSettings->site_name ?? 'EstateAdmin', 0, 1)) }}</span>
+                        <span class="brand-mark" aria-hidden="true">{{ strtoupper(substr($systemSettings->site_name ?? 'RentalMaster', 0, 1)) }}</span>
                     @endif
                     <span class="brand-info">
-                        <span class="brand-text">{{ $systemSettings->site_name ?? 'EstateAdmin' }}</span>
+                        <span class="brand-text">{{ $systemSettings->site_name ?? 'RentalMaster' }}</span>
                         @if (! $isPlatformAdmin)
                         <span class="brand-mode" style="color:{{ $modeConfig['color'] }};">{{ $modeConfig['label'] }}</span>
                         @endif
@@ -1524,7 +1524,7 @@
 
                 if (!sidebar) return;
 
-                const sidebarScrollKey = 'estate-admin:sidebar-scroll';
+                const sidebarScrollKey = 'rentalmaster:sidebar-scroll';
                 const restoreSidebarScroll = () => {
                     const savedScroll = Number(window.sessionStorage.getItem(sidebarScrollKey) || 0);
 

@@ -1,5 +1,5 @@
 <x-mail::message>
-# {{ optional(optional($invoice->resident)->business)->name ?? config('app.name', 'EstateAdmin') }} Invoice {{ $invoice->number }}
+# {{ optional(optional($invoice->resident)->business)->name ?? config('app.name', 'RentalMaster') }} Invoice {{ $invoice->number }}
 
 Hello {{ $resident->name }},
 

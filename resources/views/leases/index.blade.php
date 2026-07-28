@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Leases - EstateAdmin')
+@section('title', 'Leases - RentalMaster')
 @section('page-title', 'Leases')
 @section('page-subtitle', 'Manage all lease agreements across rental blocks and gated estates.')
 @section('page-breadcrumb', 'Leases')

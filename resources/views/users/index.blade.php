@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Manage business users - EstateAdmin')
+@section('title', 'Manage business users - RentalMaster')
 @section('page-breadcrumb', 'Workspace / Users')
 @section('page-title', 'Manage business users')
 @section('page-subtitle', 'Invite teammates to help with collections, service charges, or accounting.')

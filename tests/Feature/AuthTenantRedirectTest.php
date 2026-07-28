@@ -14,7 +14,7 @@ class AuthTenantRedirectTest extends TestCase
 
     public function test_tenant_user_logging_in_on_base_domain_is_redirected_to_tenant_login(): void
     {
-        config(['app.url' => 'http://estateadmin.co.ke']);
+        config(['app.url' => 'http://rentalmaster.co.ke']);
 
         $business = Business::create([
             'name' => 'Business A',
@@ -34,10 +34,10 @@ class AuthTenantRedirectTest extends TestCase
             'role' => 'owner',
         ]);
 
-        $this->post('http://estateadmin.co.ke/login', [
+        $this->post('http://rentalmaster.co.ke/login', [
             'email' => 'tenant@example.test',
             'password' => 'secret-password',
-        ])->assertRedirect('http://business-a.estateadmin.co.ke/login?notice=tenant&email=tenant%40example.test');
+        ])->assertRedirect('http://business-a.rentalmaster.co.ke/login?notice=tenant&email=tenant%40example.test');
     }
 }
 

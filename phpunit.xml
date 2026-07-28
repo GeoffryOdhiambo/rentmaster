@@ -28,6 +28,9 @@
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
+        <env name="ZIVOPAY_BASE_URL" value="https://zivo.test"/>
+        <env name="ZIVOPAY_PARTNER_ID" value="1376"/>
+        <env name="ZIVOPAY_API_KEY" value="zivopay_test_key"/>
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', ($pageLabel ?? 'Residents') . ' - EstateAdmin')
+@section('title', ($pageLabel ?? 'Residents') . ' - RentalMaster')
 @section('page-breadcrumb', ($pageLabel ?? 'Residents') . ' / Register')
 @section('page-title', ($pageLabel ?? 'Residents') . ' register')
 @section('page-subtitle', 'Search, filter, and manage ' . strtolower($pageLabel ?? 'residents') . '.')

@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('system_settings', function (Blueprint $table) {
             $table->id();
-            $table->string('site_name')->default('EstateAdmin');
+            $table->string('site_name')->default('RentalMaster');
             $table->string('logo_path')->nullable();
             $table->string('favicon_path')->nullable();
             $table->timestamps();

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Add property - EstateAdmin')
+@section('title', 'Add property - RentalMaster')
 @section('page-breadcrumb', 'Property Management / Properties / Add')
 @section('page-title', 'Add property')
 @section('page-subtitle', 'Capture the property name, location, and description.')

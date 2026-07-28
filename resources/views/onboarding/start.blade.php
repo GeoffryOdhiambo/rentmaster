@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Onboarding - EstateAdmin')
+@section('title', 'Onboarding - RentalMaster')
 @section('page-breadcrumb', 'Onboarding / Basics')
 @section('page-title', 'Set up your estate')
 @section('page-subtitle', 'Answer a few quick questions to get started.')

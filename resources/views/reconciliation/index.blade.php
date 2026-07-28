@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Reconciliation - EstateAdmin')
+@section('title', 'Reconciliation - RentalMaster')
 @section('page-breadcrumb', 'Reconciliation / Import')
 @section('page-title', 'Reconciliation')
 @section('page-subtitle', 'Import bank/M-Pesa statements, then auto-match to residents and invoices.')
@@ -10,7 +10,7 @@
         <div class="card-header">
             <div>
                 <h2 style="margin:0;">Statement reconciliation</h2>
-                <p class="muted">Upload statement rows (date, amount, reference, name, plot_number) and let EstateAdmin create payments.</p>
+                <p class="muted">Upload statement rows (date, amount, reference, name, plot_number) and let RentalMaster create payments.</p>
             </div>
             <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
                 <a class="btn btn-secondary" href="{{ route('reconciliation.import-mapping') }}">Import with mapping</a>

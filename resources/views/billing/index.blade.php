@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Billing - EstateAdmin')
+@section('title', 'Billing - RentalMaster')
 @section('page-breadcrumb', 'Billing / Subscription')
 @section('page-title', 'Billing')
 @section('page-subtitle', 'Manage your plan, invoices, and renewals.')
@@ -95,10 +95,14 @@
                         <div class="muted">Amount: KES {{ number_format((float) $latestInvoice->amount, 2) }} &middot; Balance: KES {{ number_format((float) $latestInvoice->balance, 2) }}</div>
                         <div class="muted">Due: {{ optional($latestInvoice->due_on)->format('d M Y') ?? '-' }}</div>
                     </div>
-                    <div style="display:flex;gap:0.5rem;align-items:center;">
+                    <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
                         <span class="tag" style="background:#f1f5f9;color:#0f172a;">{{ strtoupper($latestInvoice->status) }}</span>
                         @if ($latestInvoice->status !== 'paid' && (float) $latestInvoice->balance > 0)
-                            <button class="btn btn-primary" type="button" id="openSubStkModal">Pay via STK</button>
+                            @if ($latestInvoice->zivo_public_url)
+                                <a class="btn btn-secondary" href="{{ $latestInvoice->zivo_public_url }}" target="_blank" rel="noopener">Pay now</a>
+                            @endif
+                            <button class="btn btn-primary" type="button" id="openSubStkModal" data-action="{{ route('subscription-invoices.stk', $latestInvoice) }}" data-label="Send STK">Pay via STK</button>
+                            <button class="btn btn-secondary" type="button" id="openSubLinkModal" data-action="{{ route('subscription-invoices.send-link', $latestInvoice) }}" data-label="Send link">Send payment link</button>
                         @endif
                     </div>
                 </div>
@@ -142,8 +146,8 @@
     @if ($latestInvoice)
         <div class="modal" id="subStkModal" aria-hidden="true">
             <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="subStkTitle">
-                <button class="modal-close" type="button" data-close-sub-stk aria-label="Close STK modal">&times;</button>
-                <h2 class="modal-title" id="subStkTitle">Pay subscription via STK</h2>
+                <button class="modal-close" type="button" data-close-sub-stk aria-label="Close modal">&times;</button>
+                <h2 class="modal-title" id="subStkTitle">Pay subscription</h2>
                 <p class="muted" style="margin-bottom:1rem;">
                     Invoice <strong>{{ $latestInvoice->number }}</strong> &middot; Amount KES {{ number_format((float) $latestInvoice->balance, 2) }}
                 </p>
@@ -154,7 +158,7 @@
                     </div>
                 @enderror
 
-                <form method="POST" action="{{ route('subscription-invoices.stk', $latestInvoice) }}" style="display:grid;gap:0.8rem;">
+                <form method="POST" action="{{ route('subscription-invoices.stk', $latestInvoice) }}" id="subStkForm" style="display:grid;gap:0.8rem;">
                     @csrf
                     <label>
                         <span>Phone number</span>
@@ -163,7 +167,7 @@
                     </label>
                     <div class="modal-actions">
                         <button class="btn btn-secondary" type="button" data-close-sub-stk>Cancel</button>
-                        <button class="btn btn-primary" type="submit">Send STK</button>
+                        <button class="btn btn-primary" type="submit" id="subStkSubmit">Send STK</button>
                     </div>
                 </form>
             </div>
@@ -174,7 +178,10 @@
 @push('scripts')
     <script>
         const subStkModal = document.getElementById('subStkModal');
+        const subStkForm = document.getElementById('subStkForm');
+        const subStkSubmit = document.getElementById('subStkSubmit');
         const openSubStkBtn = document.getElementById('openSubStkModal');
+        const openSubLinkBtn = document.getElementById('openSubLinkModal');
         const closeSubStkButtons = subStkModal?.querySelectorAll('[data-close-sub-stk]') ?? [];
 
         const open = (target) => {
@@ -187,7 +194,18 @@
             target?.setAttribute('aria-hidden', 'true');
         };
 
-        openSubStkBtn?.addEventListener('click', () => open(subStkModal));
+        const configureAndOpen = (button) => {
+            if (subStkForm && button?.dataset.action) {
+                subStkForm.action = button.dataset.action;
+            }
+            if (subStkSubmit && button?.dataset.label) {
+                subStkSubmit.textContent = button.dataset.label;
+            }
+            open(subStkModal);
+        };
+
+        openSubStkBtn?.addEventListener('click', () => configureAndOpen(openSubStkBtn));
+        openSubLinkBtn?.addEventListener('click', () => configureAndOpen(openSubLinkBtn));
         closeSubStkButtons.forEach((btn) => btn.addEventListener('click', () => close(subStkModal)));
 
         subStkModal?.addEventListener('click', (event) => {

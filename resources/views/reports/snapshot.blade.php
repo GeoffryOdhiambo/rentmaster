@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Financial reports - EstateAdmin')
+@section('title', 'Financial reports - RentalMaster')
 @section('page-breadcrumb', 'Home / Reports')
 @section('page-title', 'Financial snapshot')
 @section('page-subtitle', 'Keep an eye on receivables, payables, and cash position.')

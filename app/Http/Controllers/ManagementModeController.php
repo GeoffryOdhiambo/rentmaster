@@ -11,7 +11,7 @@ class ManagementModeController extends Controller
     public function update(Request $request): RedirectResponse
     {
         $request->validate([
-            'management_mode' => ['required', 'in:rental,estate,hybrid'],
+            'management_mode' => ['required', 'in:rental'],
         ]);
 
         $business = BusinessContext::get() ?? $request->user()?->business;
@@ -20,14 +20,8 @@ class ManagementModeController extends Controller
             return back()->with('status', 'Could not determine workspace.');
         }
 
-        $business->update(['management_mode' => $request->management_mode]);
+        $business->update(['management_mode' => 'rental']);
 
-        $labels = [
-            'rental'  => 'Rental Management',
-            'estate'  => 'Estate Management',
-            'hybrid'  => 'Hybrid (Full Platform)',
-        ];
-
-        return back()->with('mode_status', 'Mode switched to ' . ($labels[$request->management_mode] ?? $request->management_mode) . '. Navigation has been updated.');
+        return back()->with('mode_status', 'Rentmaster is a rental-management workspace.');
     }
 }

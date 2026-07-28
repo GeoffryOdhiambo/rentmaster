@@ -60,7 +60,7 @@ return [
     |--------------------------------------------------------------------------
     |
     | When using tenant-by-subdomain, set this to the base domain used for
-    | resolving tenants (e.g. "estateadmin.test"). If omitted, the host from
+    | resolving tenants (e.g. "rentalmaster.test"). If omitted, the host from
     | APP_URL is used.
     |
     */

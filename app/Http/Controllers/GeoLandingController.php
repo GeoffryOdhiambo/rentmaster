@@ -55,7 +55,7 @@ class GeoLandingController extends Controller
         return [
             'estate-management-system' => [
                 'title' => 'Estate management system Kenya',
-                'description' => 'EstateAdmin is an estate management system in Kenya for gated communities: residents, service charges, invoicing, payments, arrears, and reporting.',
+                'description' => 'RentalMaster is an estate management system in Kenya for gated communities: residents, service charges, invoicing, payments, arrears, and reporting.',
                 'keywords' => 'estate management system Kenya, property management software Kenya, gated community management Kenya',
                 'h1' => 'Estate management system Kenya',
                 'lede' => 'Premium estate management software for Kenya: automate service charge billing, track payments, reduce arrears, and generate board-ready reports.',

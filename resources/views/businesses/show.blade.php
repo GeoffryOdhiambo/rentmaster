@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Business - EstateAdmin')
+@section('title', 'Business - RentalMaster')
 @section('page-breadcrumb', 'Admin / Businesses / View')
 @section('page-title', $business->name)
 @section('page-subtitle', 'Workspace details and quick actions.')

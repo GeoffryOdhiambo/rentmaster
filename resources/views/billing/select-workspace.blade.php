@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Billing - EstateAdmin')
+@section('title', 'Billing - RentalMaster')
 @section('page-breadcrumb', 'Billing')
 @section('page-title', 'Billing')
 @section('page-subtitle', 'Select a workspace to view its subscription invoices.')

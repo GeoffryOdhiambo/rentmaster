@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Onboarding - EstateAdmin')
+@section('title', 'Onboarding - RentalMaster')
 @section('page-breadcrumb', 'Onboarding / Charges')
 @section('page-title', 'Create your first service charge')
 @section('page-subtitle', 'This is the contribution members pay (e.g. maintenance).')

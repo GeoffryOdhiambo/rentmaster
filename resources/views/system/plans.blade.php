@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Plans - EstateAdmin')
+@section('title', 'Plans - RentalMaster')
 @section('page-breadcrumb', 'Admin / Plans')
 @section('page-title', 'Manage plans')
 @section('page-subtitle', 'Create and update your subscription tiers.')

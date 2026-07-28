@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'EstateAdmin - Dashboard')
+@section('title', 'RentalMaster - Dashboard')
 @section('page-breadcrumb', 'Home / Dashboard')
 @section('page-title', ($currentBusiness->name ?? 'Estate') . ' overview')
 @section('page-subtitle', 'Stay ahead of occupancy, inflows, and open balances.')

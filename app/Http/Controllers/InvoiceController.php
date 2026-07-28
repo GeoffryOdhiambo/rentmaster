@@ -431,7 +431,7 @@ class InvoiceController extends Controller
                 'name' => $resident?->name ?? 'Resident',
                 'invoice_number' => $invoice->number,
                 'invoice' => $invoice->number,
-                'estate' => $business->name ?? config('app.name', 'EstateAdmin'),
+                'estate' => $business->name ?? config('app.name', 'RentalMaster'),
                 'due_date' => optional($invoice->due_date)->format('d M Y') ?? '-',
                 'issue_date' => optional($invoice->issue_date)->format('d M Y') ?? '-',
                 'total' => number_format((float) $invoice->total, 2),

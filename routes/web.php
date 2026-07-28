@@ -34,6 +34,8 @@ use App\Http\Controllers\ReconciliationController;
 use App\Http\Controllers\MpesaStkController;
 use App\Http\Controllers\MpesaTransactionController;
 use App\Http\Controllers\MpesaWebhookController;
+use App\Http\Controllers\ZivoPaySubscriptionController;
+use App\Http\Controllers\ZivoPayWebhookController;
 use App\Http\Controllers\CommunicationsController;
 use App\Http\Controllers\SmsTemplateController;
 use App\Http\Controllers\WhatsAppTemplateController;
@@ -65,6 +67,10 @@ Route::middleware('mpesa-ip')->group(function () {
     Route::post('/mpesa/confirmation', [MpesaWebhookController::class, 'confirmation'])->name('mpesa.confirmation');
     Route::post('/mpesa/stk/callback', [MpesaStkController::class, 'callback'])->name('mpesa.stk.callback');
 });
+
+// Scaffolded for ZivoPay's invoice-paid webhook; returns 404 until ZIVOPAY_WEBHOOK_ENABLED is set
+// (see App\Http\Controllers\ZivoPayWebhookController). Payment confirmation currently uses polling.
+Route::post('/zivopay/webhook', [ZivoPayWebhookController::class, 'paymentEvent'])->name('zivopay.webhook');
 
 Route::middleware('redirect-tenant-to-app')->group(function () {
     Route::get('/', [LandingController::class, 'index'])->name('landing');
@@ -110,7 +116,7 @@ Route::middleware('auth')->group(function () {
         abort_unless(file_exists($path), 404, 'Guide not found.');
 
         return response()->file($path, [
-            'Content-Disposition' => 'attachment; filename="EstateAdmin-MRA-Secretary-Guide.pdf"',
+            'Content-Disposition' => 'attachment; filename="RentalMaster-MRA-Secretary-Guide.pdf"',
         ]);
     })->name('guides.mra-secretary');
 });
@@ -143,9 +149,12 @@ Route::middleware(['auth', 'set-business', 'tenant', 'tenant-user'])->group(func
         ->middleware('roles:owner,admin,client')
         ->name('billing.change-plan');
 
-    Route::post('/subscription-invoices/{subscriptionInvoice}/stk', [MpesaStkController::class, 'sendForSubscriptionInvoice'])
+    Route::post('/subscription-invoices/{subscriptionInvoice}/stk', [ZivoPaySubscriptionController::class, 'stkPush'])
         ->middleware('roles:owner,admin,client')
         ->name('subscription-invoices.stk');
+    Route::post('/subscription-invoices/{subscriptionInvoice}/send-link', [ZivoPaySubscriptionController::class, 'sendLink'])
+        ->middleware('roles:owner,admin,client')
+        ->name('subscription-invoices.send-link');
 
     Route::get('/settings', SettingsController::class)->name('settings.index');
     Route::post('/settings/management-mode', [ManagementModeController::class, 'update'])->name('settings.management-mode.update');

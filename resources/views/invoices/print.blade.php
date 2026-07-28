@@ -253,7 +253,7 @@
 
     @php
         $business        = optional($invoice->resident)->business;
-        $businessName    = $business->name ?? config('app.name', 'EstateAdmin');
+        $businessName    = $business->name ?? config('app.name', 'RentalMaster');
         $paybill         = trim((string) ($business?->mpesa_paybill_number ?? ''));
         $accountRef      = $business?->paymentAccountReference($invoice->resident);
         $paymentParts    = [];

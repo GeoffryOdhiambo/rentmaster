@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Businesses - EstateAdmin')
+@section('title', 'Businesses - RentalMaster')
 @section('page-breadcrumb', 'Admin / Businesses')
 @section('page-title', 'Manage businesses')
 @section('page-subtitle', 'Choose a workspace to manage residents, charges, and payments.')

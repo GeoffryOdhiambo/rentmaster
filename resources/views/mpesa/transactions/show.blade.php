@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'M-Pesa Transaction - EstateAdmin')
+@section('title', 'M-Pesa Transaction - RentalMaster')
 @section('page-breadcrumb', 'Payments / M-Pesa / Transaction')
 @section('page-title', 'M-Pesa transaction')
 @section('page-subtitle', 'Inspect payloads, statuses, and links to payments.')

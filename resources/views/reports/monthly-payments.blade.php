@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Payments by month - EstateAdmin')
+@section('title', 'Payments by month - RentalMaster')
 @section('page-breadcrumb', 'Reports / Payments')
 @section('page-title', 'Payments by month')
 @section('page-subtitle', 'Track inflows month over month.')

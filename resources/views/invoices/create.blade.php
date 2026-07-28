@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Create invoice - EstateAdmin')
+@section('title', 'Create invoice - RentalMaster')
 @section('page-breadcrumb', 'Invoices / Create')
 @section('page-title', 'Create invoice')
 @section('page-subtitle', 'Select a property, choose a tenant, then add rent, fixed charges, and variable bills.')

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Reconciliation Row - EstateAdmin')
+@section('title', 'Reconciliation Row - RentalMaster')
 @section('page-breadcrumb', 'Reconciliation / Review')
 @section('page-title', 'Reconciliation review')
 @section('page-subtitle', 'Match a statement row into a payment, or ignore it.')

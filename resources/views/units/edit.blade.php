@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Edit unit - EstateAdmin')
+@section('title', 'Edit unit - RentalMaster')
 @section('page-breadcrumb', 'Property Management / Units / Edit')
 @section('page-title', 'Edit unit')
 @section('page-subtitle', 'Update unit assignment, rent details, and occupancy status.')

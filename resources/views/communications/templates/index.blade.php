@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'SMS Templates - EstateAdmin')
+@section('title', 'SMS Templates - RentalMaster')
 @section('page-breadcrumb', 'Communications / SMS templates')
 @section('page-title', 'SMS Templates')
 @section('page-subtitle', 'Save reusable messages for SMS broadcasts.')

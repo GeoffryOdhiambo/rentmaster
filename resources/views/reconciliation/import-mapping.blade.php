@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Reconciliation Import Mapping - EstateAdmin')
+@section('title', 'Reconciliation Import Mapping - RentalMaster')
 @section('page-breadcrumb', 'Reconciliation / Import Mapping')
 @section('page-title', 'Import mapping')
 @section('page-subtitle', 'Map your statement columns (date, amount, reference, name, plot) before importing.')
@@ -20,7 +20,7 @@
         <div class="card-header">
             <div>
                 <h2 style="margin:0;">Load statement columns</h2>
-                <p class="muted">Upload a file to see its headers, then map them to the fields EstateAdmin understands.</p>
+                <p class="muted">Upload a file to see its headers, then map them to the fields RentalMaster understands.</p>
             </div>
             <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
                 <a class="btn btn-secondary" href="{{ route('reconciliation.index') }}">Back</a>

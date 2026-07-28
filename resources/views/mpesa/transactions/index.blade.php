@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'M-Pesa Transactions - EstateAdmin')
+@section('title', 'M-Pesa Transactions - RentalMaster')
 @section('page-breadcrumb', 'Payments / M-Pesa')
 @section('page-title', 'M-Pesa transactions')
 @section('page-subtitle', 'Review STK and C2B transactions, and query pending STK requests.')

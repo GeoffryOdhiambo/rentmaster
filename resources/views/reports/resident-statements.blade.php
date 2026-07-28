@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Resident statements - EstateAdmin')
+@section('title', 'Resident statements - RentalMaster')
 @section('page-breadcrumb', 'Reports / Residents')
 @section('page-title', 'Resident statements')
 @section('page-subtitle', 'One place to compare what every household has been billed versus paid.')

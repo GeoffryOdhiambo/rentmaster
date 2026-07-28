@@ -5,9 +5,7 @@ namespace App\Support\Mpesa;
 use App\Models\Invoice;
 use App\Models\MpesaTransaction;
 use App\Models\Payment;
-use App\Models\SubscriptionInvoice;
 use App\Support\SafaricomDaraja;
-use App\Support\Billing\SubscriptionPaymentService;
 use Illuminate\Support\Facades\DB;
 
 class MpesaStkQueryService
@@ -43,13 +41,6 @@ class MpesaStkQueryService
         }
 
         $context = $transaction->meta ?? [];
-        $subscriptionInvoiceId = $context['subscription_invoice_id'] ?? null;
-
-        if ($subscriptionInvoiceId) {
-            $this->settleSubscriptionInvoice($transaction, $subscriptionInvoiceId);
-            return $response;
-        }
-
         $invoiceId = $context['invoice_id'] ?? null;
         $residentId = $context['resident_id'] ?? null;
         $serviceChargeId = $context['service_charge_id'] ?? null;
@@ -128,26 +119,4 @@ class MpesaStkQueryService
         });
     }
 
-    protected function settleSubscriptionInvoice(MpesaTransaction $transaction, int $subscriptionInvoiceId): void
-    {
-        $businessId = (int) $transaction->business_id;
-
-        $invoice = SubscriptionInvoice::query()
-            ->withoutGlobalScopes()
-            ->where('business_id', $businessId)
-            ->find($subscriptionInvoiceId);
-
-        if (! $invoice) {
-            return;
-        }
-
-        app(SubscriptionPaymentService::class)->recordPayment(
-            invoice: $invoice,
-            amount: (float) $transaction->amount,
-            reference: $transaction->trans_id,
-            method: 'M-Pesa STK (query)',
-            paidOn: now(),
-            mpesaTransaction: $transaction,
-        );
-    }
 }

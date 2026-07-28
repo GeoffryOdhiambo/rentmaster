@@ -37,7 +37,7 @@ class SolutionsLandingController extends Controller
         return [
             'estate-managers' => [
                 'title' => 'Estate management software for estate managers',
-                'description' => 'EstateAdmin is estate management software for estate managers: service charges, invoicing, payments, arrears visibility, and reporting in one workflow.',
+                'description' => 'RentalMaster is estate management software for estate managers: service charges, invoicing, payments, arrears visibility, and reporting in one workflow.',
                 'keywords' => 'estate management software for estate managers, estate management system, service charge billing system',
                 'h1' => 'Estate management software for estate managers',
                 'lede' => 'Run resident operations and service charge billing with clarity: invoices, payments, arrears, and committee-ready reporting.',

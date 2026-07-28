@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Units - EstateAdmin')
+@section('title', 'Units - RentalMaster')
 @section('page-breadcrumb', 'Property Management / Units')
 @section('page-title', 'Units')
 @section('page-subtitle', 'View units by property and track vacant or occupied homes.')

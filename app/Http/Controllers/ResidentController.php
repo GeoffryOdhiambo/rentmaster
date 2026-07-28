@@ -84,7 +84,7 @@ class ResidentController extends Controller
             ->get();
 
         // Page label driven by person_type or management mode
-        $managementMode = $business?->management_mode ?? 'hybrid';
+        $managementMode = $business?->management_mode ?? 'rental';
         $pageLabel = match(true) {
             $personType === 'tenant'   => 'Tenants',
             $personType === 'resident' => 'Residents',
@@ -147,7 +147,7 @@ class ResidentController extends Controller
             default    => null,
         };
 
-        $managementMode = $business?->management_mode ?? 'hybrid';
+        $managementMode = $business?->management_mode ?? 'rental';
         $pageLabel = match(true) {
             $personType === 'tenant'     => 'Tenant',
             $personType === 'resident'   => 'Resident',

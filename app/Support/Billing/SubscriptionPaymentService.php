@@ -3,7 +3,6 @@
 namespace App\Support\Billing;
 
 use App\Models\Business;
-use App\Models\MpesaTransaction;
 use App\Models\SubscriptionInvoice;
 use App\Models\SubscriptionPayment;
 use Illuminate\Support\Carbon;
@@ -17,11 +16,11 @@ class SubscriptionPaymentService
         ?string $reference,
         ?string $method,
         ?Carbon $paidOn = null,
-        ?MpesaTransaction $mpesaTransaction = null,
+        ?array $providerMeta = null,
     ): SubscriptionPayment {
         $paidOn = $paidOn ?: now();
 
-        return DB::transaction(function () use ($invoice, $amount, $reference, $method, $paidOn, $mpesaTransaction) {
+        return DB::transaction(function () use ($invoice, $amount, $reference, $method, $paidOn, $providerMeta) {
             $payment = SubscriptionPayment::create([
                 'business_id' => $invoice->business_id,
                 'subscription_invoice_id' => $invoice->id,
@@ -29,16 +28,9 @@ class SubscriptionPaymentService
                 'paid_on' => $paidOn->toDateString(),
                 'reference' => $reference,
                 'method' => $method,
-                'notes' => $mpesaTransaction ? 'M-Pesa settlement' : null,
-                'meta' => $mpesaTransaction ? ['mpesa_transaction_id' => $mpesaTransaction->id] : null,
+                'notes' => $providerMeta ? 'ZivoPay settlement' : null,
+                'meta' => $providerMeta,
             ]);
-
-            if ($mpesaTransaction) {
-                $mpesaTransaction->update([
-                    'subscription_payment_id' => $payment->id,
-                    'status' => MpesaTransaction::STATUS_COMPLETED,
-                ]);
-            }
 
             $paid = SubscriptionPayment::query()
                 ->withoutGlobalScopes()

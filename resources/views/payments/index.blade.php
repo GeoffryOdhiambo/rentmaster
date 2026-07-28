@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Payments - EstateAdmin')
+@section('title', 'Payments - RentalMaster')
 @section('page-breadcrumb', 'Payments / Record')
 @section('page-title', 'Payment tracking')
 @section('page-subtitle', 'Record contributions for registration, subscriptions, and the war chest.')

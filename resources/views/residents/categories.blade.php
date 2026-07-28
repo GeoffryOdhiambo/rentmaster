@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Resident categories - EstateAdmin')
+@section('title', 'Resident categories - RentalMaster')
 @section('page-breadcrumb', 'Residents / Categories')
 @section('page-title', 'Resident categories')
 @section('page-subtitle', 'Group households for reporting, billing, or notices.')

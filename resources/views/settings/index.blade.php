@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Workspace settings - EstateAdmin')
+@section('title', 'Workspace settings - RentalMaster')
 @section('page-breadcrumb', 'Workspace / Settings')
 @section('page-title', 'Workspace settings')
 @section('page-subtitle', 'Keep your workspace profile and ownership details up to date.')
@@ -9,7 +9,7 @@
     @php
         $workspace = $currentBusiness ?? auth()->user()?->business;
         $owner = auth()->user();
-        $currentMode = $workspace?->management_mode ?? 'hybrid';
+        $currentMode = 'rental';
     @endphp
 
     @if (session('status'))
@@ -29,106 +29,32 @@
         </div>
     @enderror
 
-    {{-- MANAGEMENT MODE SELECTOR --}}
+    {{-- MANAGEMENT MODE (locked) --}}
     <section class="panel" id="mode" style="scroll-margin-top:2rem;">
         <div class="card-header">
             <div>
                 <p class="eyebrow">Platform Mode</p>
                 <h2 style="margin:0;">Management Mode</h2>
-                <p class="muted">Choose what this workspace primarily manages. The sidebar navigation adapts instantly — your data is never affected.</p>
+                <p class="muted">Rentmaster is a rental-management workspace.</p>
             </div>
-            @php
-                $modeBadges = ['rental'=>['#0ea5e9','#e0f2fe','Rental'],'estate'=>['#10b981','#d1fae5','Estate'],'hybrid'=>['#8b5cf6','#ede9fe','Hybrid']];
-                $cb = $modeBadges[$currentMode] ?? $modeBadges['hybrid'];
-            @endphp
-            <span style="background:{{ $cb[1] }};color:{{ $cb[0] }};padding:0.35rem 1rem;border-radius:99px;font-size:0.8rem;font-weight:700;">{{ $cb[2] }} Mode Active</span>
+            <span style="background:#e0f2fe;color:#0ea5e9;padding:0.35rem 1rem;border-radius:99px;font-size:0.8rem;font-weight:700;">Rental Mode Active</span>
         </div>
 
-        <form method="POST" action="{{ route('settings.management-mode.update') }}" style="margin-top:1.5rem;">
-            @csrf
-            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.5rem;">
-
-                {{-- RENTAL --}}
-                <label style="cursor:pointer;display:block;">
-                    <input type="radio" name="management_mode" value="rental" {{ $currentMode === 'rental' ? 'checked' : '' }} style="position:absolute;opacity:0;width:0;height:0;" onchange="this.form.submit()">
-                    <div style="border:2px solid {{ $currentMode==='rental' ? '#0ea5e9' : '#e2e8f0' }};border-radius:8px;padding:1.25rem;background:{{ $currentMode==='rental' ? '#f0f9ff' : '#fff' }};transition:all .15s;position:relative;height:100%;box-sizing:border-box;">
-                        @if($currentMode === 'rental')
-                        <div style="position:absolute;top:0.75rem;right:0.75rem;width:20px;height:20px;background:#0ea5e9;border-radius:50%;display:flex;align-items:center;justify-content:center;">
-                            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                        </div>
-                        @endif
-                        <div style="width:38px;height:38px;background:{{ $currentMode==='rental' ? '#0ea5e9' : '#f1f5f9' }};border-radius:6px;display:flex;align-items:center;justify-content:center;margin-bottom:0.875rem;">
-                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="{{ $currentMode==='rental' ? '#fff' : '#64748b' }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/></svg>
-                        </div>
-                        <div style="font-family:'Sora',sans-serif;font-size:0.95rem;font-weight:700;color:{{ $currentMode==='rental' ? '#0ea5e9' : '#0f172a' }};margin-bottom:0.35rem;">Rental Management</div>
-                        <div style="font-size:0.78rem;color:#64748b;line-height:1.5;margin-bottom:0.75rem;">For apartments, bedsitters &amp; serviced properties focused on rent collection.</div>
-                        <div style="display:flex;flex-direction:column;gap:0.3rem;">
-                            @foreach(['Properties & Units','Tenants','Service Charges &amp; Invoices','M-Pesa &amp; Reconciliation','Maintenance'] as $feat)
-                            <div style="display:flex;align-items:center;gap:0.4rem;font-size:0.76rem;color:#475569;">
-                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                                {!! $feat !!}
-                            </div>
-                            @endforeach
-                        </div>
-                    </div>
-                </label>
-
-                {{-- ESTATE --}}
-                <label style="cursor:pointer;display:block;">
-                    <input type="radio" name="management_mode" value="estate" {{ $currentMode === 'estate' ? 'checked' : '' }} style="position:absolute;opacity:0;width:0;height:0;" onchange="this.form.submit()">
-                    <div style="border:2px solid {{ $currentMode==='estate' ? '#10b981' : '#e2e8f0' }};border-radius:8px;padding:1.25rem;background:{{ $currentMode==='estate' ? '#f0fdf4' : '#fff' }};transition:all .15s;position:relative;height:100%;box-sizing:border-box;">
-                        @if($currentMode === 'estate')
-                        <div style="position:absolute;top:0.75rem;right:0.75rem;width:20px;height:20px;background:#10b981;border-radius:50%;display:flex;align-items:center;justify-content:center;">
-                            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                        </div>
-                        @endif
-                        <div style="width:38px;height:38px;background:{{ $currentMode==='estate' ? '#10b981' : '#f1f5f9' }};border-radius:6px;display:flex;align-items:center;justify-content:center;margin-bottom:0.875rem;">
-                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="{{ $currentMode==='estate' ? '#fff' : '#64748b' }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
-                        </div>
-                        <div style="font-family:'Sora',sans-serif;font-size:0.95rem;font-weight:700;color:{{ $currentMode==='estate' ? '#10b981' : '#0f172a' }};margin-bottom:0.35rem;">Estate Management</div>
-                        <div style="font-size:0.78rem;color:#64748b;line-height:1.5;margin-bottom:0.75rem;">For gated communities &amp; compounds focused on occupancy &amp; community management.</div>
-                        <div style="display:flex;flex-direction:column;gap:0.3rem;">
-                            @foreach(['Occupancy Board &amp; Parking','Residents, Leases &amp; Visitors','Security &amp; Patrols','Assets &amp; Operations','Real Estate Sales'] as $feat)
-                            <div style="display:flex;align-items:center;gap:0.4rem;font-size:0.76rem;color:#475569;">
-                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                                {!! $feat !!}
-                            </div>
-                            @endforeach
-                        </div>
-                    </div>
-                </label>
-
-                {{-- HYBRID --}}
-                <label style="cursor:pointer;display:block;">
-                    <input type="radio" name="management_mode" value="hybrid" {{ $currentMode === 'hybrid' ? 'checked' : '' }} style="position:absolute;opacity:0;width:0;height:0;" onchange="this.form.submit()">
-                    <div style="border:2px solid {{ $currentMode==='hybrid' ? '#8b5cf6' : '#e2e8f0' }};border-radius:8px;padding:1.25rem;background:{{ $currentMode==='hybrid' ? '#f5f3ff' : '#fff' }};transition:all .15s;position:relative;height:100%;box-sizing:border-box;">
-                        @if($currentMode === 'hybrid')
-                        <div style="position:absolute;top:0.75rem;right:0.75rem;width:20px;height:20px;background:#8b5cf6;border-radius:50%;display:flex;align-items:center;justify-content:center;">
-                            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                        </div>
-                        @endif
-                        <div style="width:38px;height:38px;background:{{ $currentMode==='hybrid' ? '#8b5cf6' : '#f1f5f9' }};border-radius:6px;display:flex;align-items:center;justify-content:center;margin-bottom:0.875rem;">
-                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="{{ $currentMode==='hybrid' ? '#fff' : '#64748b' }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-                        </div>
-                        <div style="font-family:'Sora',sans-serif;font-size:0.95rem;font-weight:700;color:{{ $currentMode==='hybrid' ? '#8b5cf6' : '#0f172a' }};margin-bottom:0.35rem;">Hybrid (Full Platform)</div>
-                        <div style="font-size:0.78rem;color:#64748b;line-height:1.5;margin-bottom:0.75rem;">Everything visible. Best for property managers handling both rental units and estate homes.</div>
-                        <div style="display:flex;flex-direction:column;gap:0.3rem;">
-                            @foreach(['All rental features','All estate features','Full sidebar navigation','Switch mode anytime'] as $feat)
-                            <div style="display:flex;align-items:center;gap:0.4rem;font-size:0.76rem;color:#475569;">
-                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                                {{ $feat }}
-                            </div>
-                            @endforeach
-                        </div>
-                    </div>
-                </label>
-
+        <div style="border:2px solid #0ea5e9;border-radius:8px;padding:1.25rem;background:#f0f9ff;margin-top:1.5rem;max-width:320px;">
+            <div style="width:38px;height:38px;background:#0ea5e9;border-radius:6px;display:flex;align-items:center;justify-content:center;margin-bottom:0.875rem;">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/></svg>
             </div>
-            <p style="font-size:0.8rem;color:#94a3b8;margin:0;">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:middle;margin-right:0.25rem;"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
-                Switching mode never deletes data. Routes remain active — only the sidebar navigation changes.
-            </p>
-        </form>
+            <div style="font-family:'Sora',sans-serif;font-size:0.95rem;font-weight:700;color:#0ea5e9;margin-bottom:0.35rem;">Rental Management</div>
+            <div style="font-size:0.78rem;color:#64748b;line-height:1.5;margin-bottom:0.75rem;">For apartments, bedsitters &amp; serviced properties focused on rent collection.</div>
+            <div style="display:flex;flex-direction:column;gap:0.3rem;">
+                @foreach(['Properties & Units','Tenants','Service Charges &amp; Invoices','M-Pesa &amp; Reconciliation','Maintenance'] as $feat)
+                <div style="display:flex;align-items:center;gap:0.4rem;font-size:0.76rem;color:#475569;">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    {!! $feat !!}
+                </div>
+                @endforeach
+            </div>
+        </div>
     </section>
 
     <section class="panel">
@@ -507,7 +433,7 @@
             <button class="btn btn-primary" style="background: #ef4444; border: none;" disabled>Disable workspace</button>
         </div>
         <p class="muted" style="margin-top: 1rem;">
-            Contact EstateAdmin support for permanent deletions. This safeguard protects invoice and payment history tied to
+            Contact RentalMaster support for permanent deletions. This safeguard protects invoice and payment history tied to
             your residents.
         </p>
     </section>

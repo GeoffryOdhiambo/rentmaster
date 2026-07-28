@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Communications - EstateAdmin')
+@section('title', 'Communications - RentalMaster')
 @section('page-breadcrumb', 'Communications')
 @section('page-title', 'Communications')
 @section('page-subtitle', 'Send SMS/WhatsApp/Email notices and track delivery logs.')

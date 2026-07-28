@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'WhatsApp Templates - EstateAdmin')
+@section('title', 'WhatsApp Templates - RentalMaster')
 @section('page-breadcrumb', 'Communications / WhatsApp templates')
 @section('page-title', 'WhatsApp Templates')
 @section('page-subtitle', 'Configure approved templates for WhatsApp delivery.')

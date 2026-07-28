@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Add Lease - EstateAdmin')
+@section('title', 'Add Lease - RentalMaster')
 @section('page-title', 'Add Lease')
 @section('page-subtitle', 'Create a new lease agreement for a unit or plot.')
 @section('page-breadcrumb', 'Leases / Add')

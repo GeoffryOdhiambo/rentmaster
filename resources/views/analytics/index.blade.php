@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Analytics - EstateAdmin')
+@section('title', 'Analytics - RentalMaster')
 @section('page-breadcrumb', 'Insights / Analytics')
 @section('page-title', 'Analytics')
 @section('page-subtitle', 'Visual overview of collections, occupancy, and resident data.')

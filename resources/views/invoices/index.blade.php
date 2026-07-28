@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Invoices - EstateAdmin')
+@section('title', 'Invoices - RentalMaster')
 @section('page-breadcrumb', 'Invoices / Overview')
 @section('page-title', 'Invoices')
 @section('page-subtitle', 'Invoices are either pending (unpaid) or closed (settled).')
@@ -13,7 +13,7 @@
             $bulkDefaultChannel = 'sms';
         }
         $bulkMessageDefault = 'Hello {{name}}, invoice {{invoice_number}} for {{estate}} is due on {{due_date}}. Balance KES {{balance}}.';
-        $bulkSubjectDefault = 'Invoice reminder from ' . ($workspace?->name ?? config('app.name', 'EstateAdmin'));
+        $bulkSubjectDefault = 'Invoice reminder from ' . ($workspace?->name ?? config('app.name', 'RentalMaster'));
         $invoiceCount = $invoices->count();
         $pendingCountLocal = $invoices->filter(fn ($invoice) => (float) $invoice->balance > 0)->count();
         $closedCount = $invoiceCount - $pendingCountLocal;

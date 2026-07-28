@@ -33,6 +33,8 @@ return Application::configure(basePath: dirname(__DIR__))
         \App\Console\Commands\GenerateSubscriptionInvoices::class,
         \App\Console\Commands\QueryMpesaStkTransactions::class,
         \App\Console\Commands\ExpireOverdueLeases::class,
+        \App\Console\Commands\PollZivoPaySubscriptionInvoices::class,
+        \App\Console\Commands\BackfillZivoSubscriptionInvoices::class,
     ])
     ->withSchedule(function (Schedule $schedule): void {
         $schedule->command('subscriptions:generate')
@@ -45,6 +47,7 @@ return Application::configure(basePath: dirname(__DIR__))
             ->withoutOverlapping();
         $schedule->command('reconciliation:auto-match')->everyThirtyMinutes()->withoutOverlapping();
         $schedule->command('mpesa:query-stk')->everyTenMinutes()->withoutOverlapping();
+        $schedule->command('zivopay:poll-invoices')->everyTenMinutes()->withoutOverlapping();
 
         $schedule->command('invoices:send-reminders --days=3')
             ->dailyAt(env('INVOICE_REMINDER_TIME', '09:00'))
@@ -89,6 +92,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'mpesa/validation',
             'mpesa/confirmation',
             'mpesa/stk/callback',
+            'zivopay/webhook',
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

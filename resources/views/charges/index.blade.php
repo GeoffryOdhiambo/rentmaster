@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Service charges - EstateAdmin')
+@section('title', 'Service charges - RentalMaster')
 @section('page-breadcrumb', 'Service charges / Update')
 @section('page-title', 'Set your estate fees')
 @section('page-subtitle', 'These values appear on sign-up, invoices, and reminders. Keep them in sync with the noticeboard.')

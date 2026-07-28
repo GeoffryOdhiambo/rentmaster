@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'System options - EstateAdmin')
+@section('title', 'System options - RentalMaster')
 @section('page-breadcrumb', 'Admin / System options')
 @section('page-title', 'System options')
 @section('page-subtitle', 'Manage the global site name, primary logo, and favicon.')
@@ -61,7 +61,7 @@
                 </div>
             </div>
 
-            <p class="muted">Logos are stored securely and will override the default "EstateAdmin" text logo.</p>
+            <p class="muted">Logos are stored securely and will override the default "RentalMaster" text logo.</p>
 
             <div class="modal-actions" style="justify-content:flex-start;">
                 <button class="btn btn-primary" type="submit">Save changes</button>

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Invoices by month - EstateAdmin')
+@section('title', 'Invoices by month - RentalMaster')
 @section('page-breadcrumb', 'Reports / Invoices')
 @section('page-title', 'Invoices by month')
 @section('page-subtitle', 'Monitor billed amounts and outstanding balances per month.')

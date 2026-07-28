@@ -19,7 +19,7 @@
             . ' is due on ' . $dueDateLabel
             . '. Total KES ' . number_format($invoice->total, 2)
             . '. Balance KES ' . number_format($invoice->balance, 2) . '.';
-        $emailSubjectDefault = 'Invoice ' . $invoice->number . ' from ' . ($workspace?->name ?? config('app.name', 'EstateAdmin'));
+        $emailSubjectDefault = 'Invoice ' . $invoice->number . ' from ' . ($workspace?->name ?? config('app.name', 'RentalMaster'));
         $paybill = trim((string) ($workspace?->mpesa_paybill_number ?? ''));
         $accountReference = $workspace?->paymentAccountReference($invoice->resident);
         $paymentParts = [];
